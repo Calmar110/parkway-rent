@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-body:has(dialog[open]){overflow:hidden}
+body:has(dialog:modal){overflow:hidden}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 h1,h2,h3{line-height:1.05;margin:0}
 h1{font-size:clamp(26px,5vw,44px);font-weight:800;letter-spacing:-.02em}
@@ -208,6 +208,16 @@ dialog .body{padding:16px 20px 20px}
 .stbl th,.stbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 .stbl .n{text-align:right}
 .stbl .tot td{font-weight:800;border-top:2px solid var(--ink)}
+.sidex{display:none}
+@media(min-width:1000px){
+  body.side main.wrap{max-width:none;margin:0 min(500px,42vw) 0 0;padding-left:24px}
+  body.side .top .wrap{max-width:none;margin-right:min(500px,42vw)}
+  dialog.side{position:fixed;top:0;right:0;left:auto;bottom:0;height:100dvh;max-height:none;width:min(500px,42vw);margin:0;border-radius:0;border-width:0 0 0 2px;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  dialog.side header{padding-right:64px}
+  .sidex{position:absolute;top:12px;right:12px;width:44px;height:44px;border:2px solid #04140d;border-radius:12px;background:transparent;color:#04140d;font-size:22px;font-weight:800;display:none}
+  dialog.side .sidex{display:block}
+  .sel,.row.sel,#grid td.c button.sel{outline:3px solid var(--em);outline-offset:-3px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -291,7 +301,7 @@ dialog .body{padding:16px 20px 20px}
 </main>
 
 <dialog id="pd">
-  <header><h3 id="pdh" tabindex="-1" autofocus>Record payment</h3><p id="pdp"></p></header>
+  <header><button type="button" class="sidex" data-close="pd" aria-label="Close panel">×</button><h3 id="pdh" tabindex="-1" autofocus>Record payment</h3><p id="pdp"></p></header>
   <div class="body">
     <div class="f" style="margin-bottom:14px">
       <label class="w">Tenant<select id="pu"></select></label>
@@ -309,7 +319,7 @@ dialog .body{padding:16px 20px 20px}
 </dialog>
 
 <dialog id="ud">
-  <header><h3 id="udh" tabindex="-1" autofocus>Tenant</h3><p>Changes save for everyone.</p></header>
+  <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Tenant</h3><p>Changes save for everyone.</p></header>
   <form class="body f" id="uf">
     <label class="w">Tenant name<input id="un" required maxlength="120"></label>
     <label>Account #<input id="ua" maxlength="20" inputmode="numeric"></label>
@@ -335,7 +345,7 @@ dialog .body{padding:16px 20px 20px}
 </dialog>
 
 <dialog id="sd">
-  <header><h3 id="sdh" tabindex="-1" autofocus>Statement</h3><p id="sdp"></p></header>
+  <header><button type="button" class="sidex" data-close="sd" aria-label="Close panel">×</button><h3 id="sdh" tabindex="-1" autofocus>Statement</h3><p id="sdp"></p></header>
   <div class="body f">
     <div class="w scroll"><table class="stbl" id="stbl"></table></div>
     <p class="w" id="sbal" style="margin:0;font-weight:800"></p>
@@ -346,7 +356,7 @@ dialog .body{padding:16px 20px 20px}
 </dialog>
 
 <dialog id="dd">
-  <header><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
+  <header><button type="button" class="sidex" data-close="dd" aria-label="Close panel">×</button><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
   <form class="body f" id="df">
     <label class="w">What needs doing<textarea id="dt" rows="2" required maxlength="500"></textarea></label>
     <label>Assigned to<select id="dw"><option>Rich</option><option>Ken</option><option>Rob</option></select></label>
@@ -360,7 +370,7 @@ dialog .body{padding:16px 20px 20px}
 </dialog>
 
 <dialog id="td">
-  <header><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
+  <header><button type="button" class="sidex" data-close="td" aria-label="Close panel">×</button><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
   <div class="body">
     <form id="tdf" class="f">
       <label class="w">Tax / parcel ID<input id="tid" maxlength="60" autocomplete="off"></label>
@@ -446,7 +456,7 @@ function handle(e){
   sync(navigator.onLine?'Not saved':'Offline');toast(navigator.onLine?'Could not save. Try again in a moment.':'You are offline. Changes need a connection.');
 }
 async function refresh(quiet){
-  if(!cfg||busy||$('dialog[open]'))return;
+  if(!cfg||busy||$('dialog:modal')||(document.activeElement&&document.activeElement.closest('dialog[open]')&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
   if(!quiet)sync('Checking…');
   try{const old=sha;await load();if(sha!==old||!quiet)render();sync('Up to date')}
   catch(e){if(e.status===401||e.status===404||e.message==='repo')handle(e);else sync(navigator.onLine?'Could not reach GitHub':'Offline, showing saved copy')}
@@ -482,6 +492,7 @@ function render(){
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
   if($('#ud').open)fillLog();
+  applySel();
 }
 function renderMonth(){
   $('#chips').innerHTML=MON.map((m,i)=>`<button data-m="${i+1}" aria-pressed="${i+1===M}" class="${Y===CY&&i+1===CM?'now':''}">${m}</button>`).join('');
@@ -580,7 +591,7 @@ function openTodo(id){
   $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
   $('#dmeta').textContent=id?[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. '):'';
   $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;
-  $('#dd').showModal();$('#dd').scrollTop=0;
+  openPanel('#dd');$('#dd').scrollTop=0;
 }
 $('#addt').onclick=()=>openTodo(null);
 $('#dclose').onclick=()=>$('#dd').close();
@@ -657,7 +668,7 @@ function openStmt(id){
   $('#stbl').innerHTML='<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Paid</th><th>Date paid</th><th class="n">Balance</th></tr></thead><tbody>'+r.rows.map(x=>`<tr><td>${MON[x.m-1]}</td><td class="n">${x.due?money(x.due):'—'}</td><td class="n">${x.paid?money(x.paid):'—'}</td><td>${esc(x.dates)}</td><td class="n">${Math.abs(x.bal)>0.5?money(x.bal):'—'}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td class="n">${money(r.dueT)}</td><td class="n">${money(r.paidT)}</td><td></td><td class="n">${money(r.bal)}</td></tr></tbody>`;
   $('#sbal').textContent=r.bal>0.5?`Balance due: ${money(r.bal)}`:r.bal<-0.5?`Credit on account: ${money(-r.bal)}`:'Paid in full';
   $('#smsg').value=stmtDefault(u,r);$('#ssig').value=LS.get('pw-sig','')||(cfg.name+', Parkway Associates');
-  $('#sd').showModal();$('#sd').scrollTop=0;
+  openPanel('#sd');$('#sd').scrollTop=0;
 }
 $('#ustmt').onclick=()=>{const id=editing;$('#ud').close();openStmt(id)};
 $('#sclose').onclick=()=>$('#sd').close();
@@ -674,10 +685,28 @@ $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
   try{await navigator.clipboard.writeText(t);toast('Statement copied. Paste it into an email or text.')}catch(e){toast('Copy was blocked by the browser.')}};
 
+/* ---------- side panel (wide screens) vs popup (phones) ---------- */
+const wideQ=matchMedia('(min-width:1000px)'),wide=()=>wideQ.matches;
+let selQ=null;
+function applySel(){$$('.sel').forEach(e=>e.classList.remove('sel'));if(selQ&&wide())$$(selQ).forEach(e=>e.classList.add('sel'))}
+function openPanel(sel){
+  const d=$(sel);
+  $$('dialog[open]').forEach(x=>{if(x!==d)x.close()});
+  if(d.open)d.close();
+  if(wide()){d.classList.add('side');document.body.classList.add('side');d.show()}
+  else{d.classList.remove('side');d.showModal()}
+  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`}[sel];
+  selQ=k?k()||null:null;applySel();
+}
+$$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)$('#'+c.dataset.close).close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.side[open]');if(d){e.preventDefault();d.close()}}});
+wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
+
 /* ---------- views ---------- */
 function route(){const v=['month','grid','tenants','taxes','todo'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
 /* ---------- toast ---------- */
 let undoFn=null,tt=null;
@@ -702,12 +731,12 @@ function openPay(id,m){
   $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#pm').innerHTML=FULL.map((f,i)=>`<option value="${i+1}">${f} ${Y}</option>`).join('');
   $('#pdt').value=today();$('#pn').value='';
-  fillPay();$('#pd').showModal();$('#pd').scrollTop=0;
+  fillPay();openPanel('#pd');$('#pd').scrollTop=0;
 }
 async function addPay(amount,date,note){
   const u=data.units.find(x=>x.id===cur.u);if(!u)return;
   const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};
-  $('#pd').close();
+  if(!wide())$('#pd').close();else{$('#pn').value=''}
   const y=Y;
   const ok=await mutate(`${money(amount)} from ${u.name} for ${MON[m-1]} ${y}`,n=>{const L=n.ledger[y]=n.ledger[y]||{};const r=L[u.id]=L[u.id]||{};r['m'+m]=[...(r['m'+m]||[]),item]});
   if(ok)toast(`Saved ${money(amount)} for ${u.name}, ${MON[m-1]}`);
@@ -742,7 +771,7 @@ function openUnit(id){
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
-  $('#ud').showModal();$('#ud').scrollTop=0;
+  openPanel('#ud');$('#ud').scrollTop=0;
 }
 $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
@@ -791,7 +820,7 @@ function openTax(id){
   taxU=id;const u=data.units.find(x=>x.id===id);if(!u)return;const t=tx(u),n=t.next||{};
   $('#tid').value=t.id||'';$('#tnd').value=n.d||'';$('#tna').value=n.a??'';$('#tno').value=t.notes||'';
   $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpc').checked=!!n.d;
-  fillTax();$('#td').showModal();$('#td').scrollTop=0;
+  fillTax();openPanel('#td');$('#td').scrollTop=0;
 }
 const taxDetails=()=>{const a=num($('#tna').value),d=$('#tnd').value;return{id:$('#tid').value.trim(),notes:$('#tno').value.trim(),next:d||a>0?{d,a:a>0?a:null}:null}};
 $('#tclose').onclick=()=>$('#td').close();
