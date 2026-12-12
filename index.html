@@ -216,9 +216,9 @@ dialog .body{padding:16px 20px 20px}
 nav.tabs .sm{display:none}
 @media(max-width:700px){nav.tabs .sm{display:inline}nav.tabs .lg{display:none}}
 @media(min-width:1000px){
-  body.side main.wrap{max-width:none;margin:0 min(500px,42vw) 0 0;padding-left:24px}
+  body.side main.wrap{max-width:none;margin:0 var(--pw) 0 0;padding-left:24px}
   body.side .top{position:sticky;top:0;z-index:21}
-  dialog.side{position:fixed;top:var(--toph,0px);right:0;left:auto;bottom:0;height:calc(100dvh - var(--toph,0px));max-height:none;width:min(500px,42vw);margin:0;border-radius:0;border-width:0 0 0 2px;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  dialog.side{position:fixed;top:var(--toph,0px);right:0;left:auto;bottom:0;height:calc(100dvh - var(--toph,0px));max-height:none;width:var(--pw);container-type:inline-size;margin:0;border-radius:0;border-width:0 0 0 2px;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
   dialog.side header{padding-right:64px}
   .sidex{position:absolute;top:12px;right:12px;width:44px;height:44px;border:2px solid #04140d;border-radius:12px;background:transparent;color:#04140d;font-size:22px;font-weight:800;display:none}
   dialog.side .sidex{display:block}
@@ -251,6 +251,11 @@ nav.tabs .sm{display:none}
 .sum small{font-size:12px}.sum strong{font-size:clamp(18px,2.2vw,22px);margin:0}.sum span{font-size:12px}
 @media(max-width:760px){.sum>div{padding:6px 10px}.sum strong{font-size:18px}#tsum strong,#plsum strong{font-size:16px}}
 @media(min-width:701px){.chips{gap:4px;padding-bottom:8px}.chips button{min-width:44px;min-height:32px;border-radius:16px;border-width:1.5px;padding:0 10px;font-size:14px}}
+/* wider side panel with two columns (Ken 12/12) */
+:root{--pw:min(500px,42vw)}
+@media(min-width:1300px){:root{--pw:min(880px,52vw)}body.side nav.tabs a{white-space:nowrap;padding:12px 10px}body.side .sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ucols>.f+.f{margin-top:12px}
+@container (min-width:700px){.ucols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.ucols>.f+.f{margin-top:0}.ucols h4.h1st{border-top:0;padding-top:0;margin-top:0}}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -399,7 +404,7 @@ nav.tabs .sm{display:none}
 
 <dialog id="ud">
   <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Unit</h3><p id="udp">Changes save for everyone.</p></header>
-  <form class="body f" id="uf">
+  <form class="body ucols" id="uf"><div class="f">
     <div class="w" id="upl"></div>
     <h4 style="border:0;padding-top:0;margin-top:0">Unit and current tenant</h4>
     <label class="w">Current tenant<input id="un" required maxlength="120"></label>
@@ -411,21 +416,23 @@ nav.tabs .sm{display:none}
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
-    <h4>Rent history and lease</h4>
-    <div class="w" id="urh"></div>
-    <h4>Maintenance</h4>
-    <div class="w" id="umx"></div>
     <h4>Lease</h4>
     <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
     <p class="w note" id="uleasel" hidden></p>
     <div class="acts w"><button type="button" class="btn ghost" id="ustmt" style="width:100%">Tenant statement</button></div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
+    </div><div class="f ucol2">
+    <h4 class="h1st">Rent history and lease</h4>
+    <div class="w" id="urh"></div>
+    <h4>Maintenance</h4>
+    <div class="w" id="umx"></div>
     <div class="w" id="ulogw" style="display:contents">
       <h4>Status log</h4>
       <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
       <div class="row2"><input id="ulogt" maxlength="2000" placeholder="Add an update, e.g. called about late rent" aria-label="New status log entry"><button type="button" class="btn em" id="ulogb">Add</button></div>
       <ul class="log" id="ulog"></ul>
     </div>
+  </div>
   </form>
 </dialog>
 
@@ -471,7 +478,7 @@ nav.tabs .sm{display:none}
 
 <dialog id="td">
   <header><button type="button" class="sidex" data-close="td" aria-label="Close panel">×</button><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
-  <div class="body">
+  <div class="body ucols"><div>
     <form id="tdf" class="f">
       <label class="w">Tax / parcel ID<input id="tid" maxlength="60" autocomplete="off"></label>
       <label>Next due date<input type="date" id="tnd"></label>
@@ -480,7 +487,8 @@ nav.tabs .sm{display:none}
       <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
     </form>
     <div id="tinfo"></div>
-    <div class="f"><h4>Tax bills</h4></div>
+    </div><div>
+    <div class="f"><h4 class="h1st">Tax bills</h4></div>
     <ul class="plist" id="tbl" style="margin-top:12px"></ul>
     <form id="tbf" class="f" style="margin-bottom:8px">
       <label>Bill<select id="tbt"><option>County</option><option>Municipal</option><option>School</option><option>Other</option></select></label>
@@ -499,6 +507,7 @@ nav.tabs .sm{display:none}
       <label class="chk w"><input type="checkbox" id="tpc"> This pays the next due bill (clears the next due date)</label>
       <div class="acts w"><button class="btn em">Add tax payment</button></div>
     </form>
+    </div>
   </div>
 </dialog>
 <datalist id="locs"></datalist>
@@ -507,7 +516,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.9';
+const BUILD='2026-12-12.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
