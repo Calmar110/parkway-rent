@@ -179,6 +179,9 @@ dialog .body{padding:16px 20px 20px}
 .todo .od{color:light-dark(#b0223f,#ffa9bd);font-weight:700}
 @media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
 @media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
+#tbl li{grid-template-columns:minmax(0,1fr) auto}
+.bl{display:flex;gap:4px;align-items:center}
+.bl .btn{min-height:36px;padding:0 10px;font-size:14px}
 .pill.soon{border:2px dashed var(--em)}
 #printArea{display:none}
 @media print{
@@ -377,6 +380,8 @@ nav.tabs .sm{display:none}
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
+    <h4>Rent history and lease</h4>
+    <div class="w" id="urh"></div>
     <h4>Maintenance</h4>
     <div class="w" id="umx"></div>
     <h4>Lease</h4>
@@ -443,6 +448,17 @@ nav.tabs .sm{display:none}
       <label class="w">Tax notes<input id="tno" maxlength="300" placeholder="e.g. county + township in spring, school in fall"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
     </form>
+    <div id="tinfo"></div>
+    <div class="f"><h4>Tax bills</h4></div>
+    <ul class="plist" id="tbl" style="margin-top:12px"></ul>
+    <form id="tbf" class="f" style="margin-bottom:8px">
+      <label>Bill<select id="tbt"><option>County</option><option>Municipal</option><option>School</option><option>Other</option></select></label>
+      <label>Tax year<input id="tby" inputmode="numeric" maxlength="9"></label>
+      <label>Due date<input type="date" id="tbd" required></label>
+      <label>Amount<input id="tba" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label class="w">Note<input id="tbn" maxlength="200" placeholder="e.g. 1st installment, discount amount"></label>
+      <div class="acts w"><button class="btn ghost">Add bill</button></div>
+    </form>
     <div class="f"><h4>Tax payments</h4></div>
     <ul class="plist" id="tpl" style="margin-top:12px"></ul>
     <form id="tpf" class="f">
@@ -465,6 +481,7 @@ const FULL=['January','February','March','April','May','June','July','August','S
 const FILE='data.json';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money2=n=>'$'+(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return (+m)+'/'+(+d)+'/'+y.slice(2)};
@@ -491,7 +508,7 @@ async function load(){
   const j=await r.json();let txt;
   if(j.content)txt=b64d(j.content);
   else{const raw=await api('/contents/'+FILE,{headers:{Accept:'application/vnd.github.raw+json'}});txt=await raw.text()}
-  const d=JSON.parse(txt);d.units=d.units||[];d.ledger=d.ledger||{};
+  const d=JSON.parse(txt);d.units=d.units||[];d.ledger=d.ledger||{};d.parcels=d.parcels||[];
   data=d;sha=j.sha;LS.set('pw-cache',data);LS.set('pw-sha',sha);
 }
 async function put(next,msg){
@@ -540,9 +557,15 @@ const locs=()=>[...new Set(units().map(u=>u.loc||'Other'))];
 const match=(u,q)=>!q||[u.name,u.addr,u.acct,u.notes].join(' ').toLowerCase().includes(q.toLowerCase());
 const daysTo=s=>{if(!s)return NaN;const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()))/864e5)};
 const tx=u=>u.tax||{};
-const txPays=u=>[...(tx(u).pays||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+const txBills=u=>[...(tx(u).bills||[])].sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+const billName=b=>[b.type,b.yr].filter(Boolean).join(' ')+(b.n?' · '+b.n:'');
+const txPays=u=>[...(tx(u).pays||[]),...txBills(u).filter(b=>b.paidOn).map(b=>({i:'bill:'+b.i,d:b.paidOn,a:b.a,n:billName(b),bill:1}))].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+const openBills=u=>txBills(u).filter(b=>!b.paidOn);
+const nextDue=u=>{const o=openBills(u)[0];if(o&&o.due)return{d:o.due,a:o.a,b:o};const n=tx(u).next;return n&&n.d?n:null};
+const parcels=()=>[...(data.parcels||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const ent=(D,id)=>D.units.find(x=>x.id===id)||(D.parcels||[]).find(x=>x.id===id);
 const txPaidIn=(u,y)=>sum(txPays(u).filter(p=>String(p.d).startsWith(y+'-')));
-function txState(u){const n=tx(u).next;if(n&&n.d){const k=daysTo(n.d);return k<0?'over':k<=30?'soon':'later'}return txPaidIn(u,Y)>0?'paid':'none'}
+function txState(u){const n=nextDue(u);if(n&&n.d){const k=daysTo(n.d);return k<0?'over':k<=30?'soon':'later'}return txPaidIn(u,Y)>0?'paid':'none'}
 const fmtStamp=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const lastLog=u=>(u.log||[]).reduce((a,b)=>!a||b.at>a.at?b:a,null);
 const safeUrl=s=>/^https?:\/\//i.test(s||'')?s:'';
@@ -555,7 +578,7 @@ function render(){
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
-  if($('#ud').open){fillLog();fillUnitMx();fillPL()}
+  if($('#ud').open){fillLog();fillUnitMx();fillPL();fillRentHist()}
   if($('#md').open)fillMx();
   applySel();
 }
@@ -618,24 +641,24 @@ function renderTenants(){
 }
 
 function renderTaxes(){
-  const U=units().filter(u=>!(st.thide&&u.status==='sold'));
+  const U=[...units().filter(u=>!(st.thide&&u.status==='sold')),...parcels()];
   const over=U.filter(u=>txState(u)==='over'),soon=U.filter(u=>txState(u)==='soon');
-  const amt=a=>a.reduce((s,u)=>s+(+tx(u).next.a||0),0);
+  const amt=a=>a.reduce((s,u)=>s+(+nextDue(u).a||0),0);
   const paid=U.reduce((s,u)=>s+txPaidIn(u,Y),0),paidN=U.filter(u=>txPaidIn(u,Y)>0).length;
-  $('#tsum').innerHTML=`<div class="a"><small>Taxes paid in ${Y}</small><strong>${money(paid)}</strong><span>${paidN} ${paidN===1?'unit':'units'}</span></div>
-   <div class="b"><small>Overdue</small><strong>${over.length} ${over.length===1?'unit':'units'}</strong><span>${over.length?money(amt(over))+' past due':'Nothing overdue.'}</span></div>
-   <div><small>Due in the next 30 days</small><strong>${soon.length} ${soon.length===1?'unit':'units'}</strong><span>${soon.length?money(amt(soon)):'Nothing due soon.'}</span></div>`;
+  $('#tsum').innerHTML=`<div class="a"><small>Taxes paid in ${Y}</small><strong>${money(paid)}</strong><span>${paidN} ${paidN===1?'property':'properties'}</span></div>
+   <div class="b"><small>Overdue</small><strong>${over.length} ${over.length===1?'property':'properties'}</strong><span>${over.length?money(amt(over))+' past due':'Nothing overdue.'}</span></div>
+   <div><small>Due in the next 30 days</small><strong>${soon.length} ${soon.length===1?'property':'properties'}</strong><span>${soon.length?money(amt(soon)):'Nothing due soon.'}</span></div>`;
   $('#thide').checked=st.thide;
   const q=$('#q3').value;let h='';
-  for(const l of locs()){
-    const g=U.filter(u=>(u.loc||'Other')===l&&(!q||[u.name,u.addr,u.acct,tx(u).id].join(' ').toLowerCase().includes(q.toLowerCase()))).filter(u=>{const k=txState(u);return st.tf==='all'||(st.tf==='due'?['over','soon'].includes(k):k==='none'&&!(tx(u).pays||[]).length)});
+  for(const l of [...locs(),'__parcels']){
+    const g=U.filter(u=>(l==='__parcels'?u.parcel:(!u.parcel&&(u.loc||'Other')===l))&&(!q||[u.name,u.addr,u.acct,tx(u).id].join(' ').toLowerCase().includes(q.toLowerCase()))).filter(u=>{const k=txState(u);return st.tf==='all'||(st.tf==='due'?['over','soon'].includes(k):k==='none'&&!txPays(u).length&&!txBills(u).length)});
     if(!g.length)continue;
-    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const t=tx(u),k=txState(u),last=txPays(u)[0],n=t.next||{};
+    h+=`<div class="grp">${l==='__parcels'?'Shared buildings and land (tax only)':esc(l)}</div><div class="rows">`+g.map(u=>{const t=tx(u),k=txState(u),last=txPays(u)[0],n=nextDue(u)||{};
       const pill=k==='over'?`<span class="pill part">Overdue<em>${n.a?money(n.a)+' · ':''}was due ${esc(fmtD(n.d))}</em></span>`
         :k==='soon'?`<span class="pill soon">Due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):'amount not set'}</em></span>`
         :k==='later'?`<span class="pill none">Next due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):''}</em></span>`
         :k==='paid'?`<span class="pill full">${money(txPaidIn(u,Y))}<em>paid in ${Y}</em></span>`:`<span class="pill none">No tax info</span>`;
-      return `<button class="row${live(u)?'':' dim'}" data-tx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${t.id?' · parcel '+esc(t.id):''}${last?' · last paid '+money(+last.a||0)+' on '+esc(fmtD(last.d)):''}</small></span>${pill}</button>`}).join('')+'</div>';
+      return `<button class="row${live(u)||u.parcel?'':' dim'}" data-tx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${t.id?' · parcel '+esc(t.id):''}${last?' · last paid '+money(+last.a||0)+' on '+esc(fmtD(last.d)):''}${openBills(u).length>1?' · '+openBills(u).length+' open bills':''}</small></span>${pill}</button>`}).join('')+'</div>';
   }
   $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
 }
@@ -713,6 +736,13 @@ function renderMaint(){
       return `<button class="row${live(u)?'':' dim'}" data-mx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${last?' · last: '+esc(fmtD(last.d))+' '+esc(last.n.slice(0,60)):''}</small></span><span class="pill ${t?'full':'none'}">${t?money(t):'$0'}<em>${it.length} ${it.length===1?'job':'jobs'} in ${Y}</em></span></button>`}).join('')+'</div>';
   }
   $('#mxlist').innerHTML=h||`<p class="empty">${st.mf2==='year'?'No maintenance recorded for '+Y+'. Choose All units to add some.':'No units match.'}</p>`;
+}
+function fillRentHist(){
+  const u=data.units.find(x=>x.id===editing),el=$('#urh');
+  if(!u){el.innerHTML='<p class="note" style="margin:0">Save the unit first.</p>';return}
+  const H=[...(u.rentHist||[])].sort((a,b)=>String(b.period).localeCompare(String(a.period)));
+  const facts=[u.sqft&&Number(u.sqft).toLocaleString('en-US')+' sq ft',u.sqft&&u.rent&&'$'+(u.rent*12/u.sqft).toFixed(2)+'/sq ft/yr at current rent'].filter(Boolean);
+  el.innerHTML=(facts.length?`<p style="margin:0 0 8px">${esc(facts.join(' · '))}</p>`:'')+(H.length?`<div class="scroll"><table class="stbl"><thead><tr><th>Period</th><th class="n">Old rent</th><th class="n">New rent</th><th class="n">Increase</th><th>Lease date</th><th>Renewed</th></tr></thead><tbody>${H.map(h=>`<tr><td>${esc(h.period)}</td><td class="n">${h.old?money(h.old):'—'}</td><td class="n">${h.new?money(h.new):esc(h.newNote||'—')}</td><td class="n">${h.inc?money(h.inc):esc(h.incNote||'—')}${h.pct?' ('+esc(h.pct)+')':''}</td><td>${esc(h.lease||'')}</td><td>${esc(h.renewed||'')}</td></tr>${h.note||h.rate?`<tr><td colspan="6" class="note" style="padding-top:0">${esc([h.rate&&'Sheet rate '+h.rate+'/sq ft',h.target&&'target at $7/sq ft: '+h.target,h.note].filter(Boolean).join(' · '))}</td></tr>`:''}`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">No rent history recorded.</p>');
 }
 function fillUnitMx(){
   const u=data.units.find(x=>x.id===editing);
@@ -898,7 +928,7 @@ function openUnit(id){
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
-  $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();
+  $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();fillRentHist();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
   openPanel('#ud');$('#ud').scrollTop=0;
 }
@@ -920,7 +950,7 @@ $('#udel').onclick=async()=>{
 /* ---------- P&L tab ---------- */
 st.pls=st.pls||'net';if(st.plhide===undefined)st.plhide=true;
 function renderPL(){
-  let R=units().map(u=>({u,...plYear(u)}));
+  let R=[...units(),...parcels()].map(u=>({u,...plYear(u)}));
   const T=R.reduce((a,r)=>({inc:a.inc+r.inc,exp:a.exp+r.exp,net:a.net+r.net}),{inc:0,exp:0,net:0});
   $('#plsum').innerHTML=`<div class="a"><small>Rent collected ${Y}</small><strong>${money(T.inc)}</strong><span>All units</span></div>
    <div class="b"><small>Maintenance + taxes ${Y}</small><strong>${money(T.exp)}</strong><span>${T.inc?Math.round(T.exp/T.inc*100)+'% of rent':'—'}</span></div>
@@ -930,13 +960,13 @@ function renderPL(){
   if(st.pls==='net')R.sort((a,b)=>b.net-a.net);
   const mx=Math.max(1,...R.map(r=>Math.max(r.inc,r.exp)));
   $('#plrows').innerHTML=R.map(r=>{const u=r.u,tip=`${u.addr?'Unit '+u.addr:u.name}, ${Y}: rent ${money(r.inc)}, maintenance ${money(r.mxT)}, taxes ${money(r.txT)}, net ${money(r.net)}`;
-    return `<button class="plr" data-e="${esc(u.id)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span><b>${esc(u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.name)} · ${esc(u.loc||'')}</small></span>
+    return `<button class="plr" data-e="${esc(u.id)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span><b>${esc(u.parcel?u.name:u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.parcel?'Tax-only parcel':u.name)} · ${esc(u.loc||'')}</small></span>
     <span class="tr"><s style="width:${r.inc/mx*100}%;background:var(--em)"></s><s style="width:${r.exp/mx*100}%;background:light-dark(#d8577a,#ff8fab)"></s></span>
     <span class="nt${r.net<0?' neg':''}">${money(r.net)}</span></button>`}).join('')||'<p class="empty">No rent, maintenance or taxes recorded for this year.</p>';
 }
 $('#pls').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.pls=b.dataset.s;renderPL()});
 $('#plhide').onchange=e=>{st.plhide=e.target.checked;renderPL()};
-$('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(r)openUnit(r.dataset.e)});
+$('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(!r)return;if(data.units.some(u=>u.id===r.dataset.e))openUnit(r.dataset.e);else openTax(r.dataset.e)});
 
 /* ---------- unit profit / loss ---------- */
 function fillPL(){
@@ -985,12 +1015,16 @@ $('#ulog').addEventListener('click',async e=>{const b=e.target.closest('.x');if(
 /* ---------- taxes ---------- */
 let taxU=null;
 function fillTax(){
-  const u=data.units.find(x=>x.id===taxU);if(!u)return;const P=txPays(u);
-  $('#tdh').textContent=u.name;$('#tdp').textContent=[u.addr,u.loc].filter(Boolean).join(' · ')||'Taxes';
-  $('#tpl').innerHTML=P.length?P.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove tax payment">×</button></li>`).join(''):'<li class="empty">No tax payments recorded yet.</li>';
+  const u=ent(data,taxU);if(!u)return;const P=txPays(u);
+  const t0=tx(u);$('#tdh').textContent=u.parcel?u.name:(u.addr?'Unit '+u.addr+' · ':'')+u.name;$('#tdp').textContent=[u.parcel?'Tax-only parcel':'',u.loc,t0.muni&&'Municipality: '+t0.muni,t0.school&&'School: '+t0.school].filter(Boolean).join(' · ')||'Taxes';
+  $('#tinfo').innerHTML=[t0.mv?`<b>Market value ${money(t0.mv)}</b>${t0.mvNote?' <span class="note">('+esc(t0.mvNote)+')</span>':''}`:'',u.parcel&&u.notes?esc(u.notes):'',u.parcel&&(u.units||[]).length?'Units: '+esc(u.units.map(i=>{const x=data.units.find(v=>v.id===i);return x?x.addr+' '+x.name:''}).filter(Boolean).join(', ')):''].filter(Boolean).map(x=>`<p style="margin:0 0 6px">${x}</p>`).join('');
+  $('#tpl').innerHTML=P.length?P.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div>${x.bill?'':`<button class="x" data-i="${esc(x.i)}" aria-label="Remove tax payment">×</button>`}</li>`).join(''):'<li class="empty">No tax payments recorded yet.</li>';
+  const B=txBills(u);
+  $('#tbl').innerHTML=B.length?B.map(b=>{const k=b.paidOn?'':daysTo(b.due);return `<li><div><b>${money2(+b.a||0)}</b> ${esc(billName(b))}<span>${b.paidOn?'Paid '+esc(fmtD(b.paidOn)):(k<0?'Overdue, was due ':'Due ')+esc(fmtD(b.due))}${b.alt?' · '+esc(Object.entries(b.alt).map(([k,v])=>k+' '+money2(v)).join(' · ')):''}</span></div><div class="bl">${b.paidOn?`<button type="button" class="btn ghost" data-unpay="${esc(b.i)}">Undo</button>`:`<button type="button" class="btn em" data-pay="${esc(b.i)}">Mark paid</button>`}<button class="x" data-bx="${esc(b.i)}" aria-label="Remove bill">×</button></div></li>`}).join(''):'<li class="empty">No bills yet. Add each County, Municipal and School bill below.</li>';
 }
 function openTax(id){
-  taxU=id;const u=data.units.find(x=>x.id===id);if(!u)return;const t=tx(u),n=t.next||{};
+  $('#tby').value=String(Y);$('#tbd').value='';$('#tba').value='';$('#tbn').value='';
+  taxU=id;const u=ent(data,id);if(!u)return;const t=tx(u),n=t.next||{};
   $('#tid').value=t.id||'';$('#tnd').value=n.d||'';$('#tna').value=n.a??'';$('#tno').value=t.notes||'';
   $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpc').checked=!!n.d;
   fillTax();openPanel('#td');$('#td').scrollTop=0;
@@ -998,22 +1032,36 @@ function openTax(id){
 const taxDetails=()=>{const a=num($('#tna').value),d=$('#tnd').value;return{id:$('#tid').value.trim(),notes:$('#tno').value.trim(),next:d||a>0?{d,a:a>0?a:null}:null}};
 $('#tclose').onclick=()=>$('#td').close();
 $('#tdf').addEventListener('submit',async e=>{e.preventDefault();
-  const id=taxU,u=data.units.find(x=>x.id===id),d=taxDetails();
-  if(await mutate('tax details for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.tax={...(x.tax||{}),...d}}))toast('Tax details saved');
+  const id=taxU,u=ent(data,id),d=taxDetails();
+  if(await mutate('tax details for '+u.name,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...d}}))toast('Tax details saved');
 });
 $('#tpf').addEventListener('submit',async e=>{e.preventDefault();
   const a=num($('#tpa').value);if(!(a>0)){$('#tpa').focus();return}
-  const id=taxU,u=data.units.find(x=>x.id===id),d=taxDetails(),clear=$('#tpc').checked;
+  const id=taxU,u=ent(data,id),d=taxDetails(),clear=$('#tpc').checked;
   const item={i:uid('t'),d:$('#tpd').value||today(),a,n:$('#tpn').value.trim(),by:cfg.name,at:Date.now()};
   if(clear)d.next=null;
-  if(await mutate(`tax payment ${money(a)} for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.tax={...(x.tax||{}),...d,pays:[...((x.tax||{}).pays||[]),item]}})){
+  if(await mutate(`tax payment ${money(a)} for ${u.name}`,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...d,pays:[...((x.tax||{}).pays||[]),item]}})){
     toast(`Saved ${money(a)} tax payment`);$('#tpa').value='';$('#tpn').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value=''}}
 });
 $('#tpl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
-  const id=taxU,u=data.units.find(x=>x.id===id),gone=txPays(u).find(x=>x.i===b.dataset.i);if(!gone)return;
-  const put1=(n,f)=>{const x=n.units.find(v=>v.id===id);if(x){x.tax=x.tax||{};x.tax.pays=f(x.tax.pays||[])}};
+  const id=taxU,u=ent(data,id),gone=txPays(u).find(x=>x.i===b.dataset.i);if(!gone)return;
+  const put1=(n,f)=>{const x=ent(n,id);if(x){x.tax=x.tax||{};x.tax.pays=f(x.tax.pays||[])}};
   if(await mutate(`removed tax payment ${money(+gone.a||0)} for ${u.name}`,n=>put1(n,p=>p.filter(v=>v.i!==gone.i))))
     toast(`Removed ${money(+gone.a||0)}`,()=>mutate(`restored tax payment for ${u.name}`,n=>put1(n,p=>p.some(v=>v.i===gone.i)?p:[...p,gone])));
+});
+
+const setBills=(n,id,f)=>{const x=ent(n,id);if(x){x.tax=x.tax||{};x.tax.bills=f(x.tax.bills||[])}};
+$('#tbf').addEventListener('submit',async e=>{e.preventDefault();
+  const a=num($('#tba').value);if(!(a>0)){$('#tba').focus();return}
+  const id=taxU,u=ent(data,id),b={i:uid('b'),type:$('#tbt').value,yr:$('#tby').value.trim(),due:$('#tbd').value,a,n:$('#tbn').value.trim(),paidOn:'',by:cfg.name,at:Date.now()};
+  if(await mutate(`tax bill ${b.type} ${money(a)} for ${u.name}`,n=>setBills(n,id,L=>[...L,b]))){toast('Bill added');$('#tba').value='';$('#tbn').value='';$('#tbd').value=''}
+});
+$('#tbl').addEventListener('click',async e=>{
+  const id=taxU,u=ent(data,id);if(!u)return;
+  const p=e.target.closest('[data-pay]'),up=e.target.closest('[data-unpay]'),x=e.target.closest('[data-bx]');
+  if(p){const bi=p.dataset.pay,d=today();if(await mutate(`paid tax bill for ${u.name}`,n=>setBills(n,id,L=>L.map(b=>b.i===bi?{...b,paidOn:d,paidBy:cfg.name}:b))))toast('Marked paid',()=>mutate(`undo paid bill for ${u.name}`,n=>setBills(n,id,L=>L.map(b=>b.i===bi?{...b,paidOn:''}:b))))}
+  if(up){const bi=up.dataset.unpay;await mutate(`reopened tax bill for ${u.name}`,n=>setBills(n,id,L=>L.map(b=>b.i===bi?{...b,paidOn:''}:b)))}
+  if(x){const bi=x.dataset.bx,gone=(tx(u).bills||[]).find(b=>b.i===bi);if(gone&&await mutate(`removed tax bill for ${u.name}`,n=>setBills(n,id,L=>L.filter(b=>b.i!==bi))))toast('Bill removed',()=>mutate(`restored tax bill for ${u.name}`,n=>setBills(n,id,L=>L.some(b=>b.i===bi)?L:[...L,gone])))}
 });
 
 /* ---------- filters, year, tools ---------- */
