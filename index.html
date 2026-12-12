@@ -179,6 +179,35 @@ dialog .body{padding:16px 20px 20px}
 .todo .od{color:light-dark(#b0223f,#ffa9bd);font-weight:700}
 @media(max-width:700px){nav.tabs a{font-size:13px;padding:12px 2px}}
 .pill.soon{border:2px dashed var(--em)}
+#printArea{display:none}
+@media print{
+  @page{margin:.4in}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
+  body.printing{background:#fff;color:#000;font:10pt/1.25 Arial,Helvetica,sans-serif;padding:0}
+}
+#printArea table{border-collapse:collapse;width:100%}
+#printArea.ledger{font-size:9pt}
+#printArea.ledger h1{font-size:13pt;margin:0 0 6px}
+#printArea.ledger th,#printArea.ledger td{border:1px solid #999;padding:2px 4px;text-align:left;white-space:nowrap}
+#printArea.ledger td.n,#printArea.ledger th.n{text-align:right}
+#printArea.ledger .mh{background:#c9daf8;text-align:center}
+#printArea.ledger .nm,#printArea.ledger .ad{font-weight:700;white-space:normal}
+#printArea.ledger .nm{min-width:1.9in}
+#printArea.ledger .sec td{font-weight:700;background:#eee}
+#printArea.ledger .tot td{font-weight:700;border-top:2px solid #000}
+#printArea.stmt{font-size:11pt;line-height:1.45;max-width:7in}
+#printArea.stmt h1{font-size:18pt;margin:0}
+#printArea.stmt .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
+#printArea.stmt th,#printArea.stmt td{border-bottom:1px solid #bbb;padding:4px 6px;text-align:left}
+#printArea.stmt .n{text-align:right}
+#printArea.stmt .tot td{font-weight:700;border-top:2px solid #000;border-bottom:0}
+#printArea.stmt .bal{font-size:13pt;font-weight:700;margin:14px 0;padding:8px 10px;border:2px solid #000}
+#printArea.stmt .msg{white-space:pre-wrap;margin:14px 0}
+.stbl{width:100%;font-size:14px;margin:0 0 12px}
+.stbl th,.stbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.stbl .n{text-align:right}
+.stbl .tot td{font-weight:800;border-top:2px solid var(--ink)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -218,6 +247,7 @@ dialog .body{padding:16px 20px 20px}
       <input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
       <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label>
+      <button class="btn ghost" id="pr1">Print Jan–Jun</button><button class="btn ghost" id="pr2">Print Jul–Dec</button>
     </div>
     <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #f0a8ba"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
     <div class="scroll"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
@@ -293,7 +323,8 @@ dialog .body{padding:16px 20px 20px}
     <h4>Lease</h4>
     <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
     <p class="w note" id="uleasel" hidden></p>
-    <div class="acts w"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
+    <div class="acts w"><button type="button" class="btn ghost" id="ustmt" style="width:100%">Tenant statement</button></div>
+    <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
     <div class="w" id="ulogw" style="display:contents">
       <h4>Status log</h4>
       <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
@@ -301,6 +332,17 @@ dialog .body{padding:16px 20px 20px}
       <ul class="log" id="ulog"></ul>
     </div>
   </form>
+</dialog>
+
+<dialog id="sd">
+  <header><h3 id="sdh" tabindex="-1" autofocus>Statement</h3><p id="sdp"></p></header>
+  <div class="body f">
+    <div class="w scroll"><table class="stbl" id="stbl"></table></div>
+    <p class="w" id="sbal" style="margin:0;font-weight:800"></p>
+    <label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
+    <label class="w">Signed<input id="ssig" maxlength="120"></label>
+    <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
+  </div>
 </dialog>
 
 <dialog id="dd">
@@ -339,6 +381,7 @@ dialog .body{padding:16px 20px 20px}
   </div>
 </dialog>
 <datalist id="locs"></datalist>
+<div id="printArea"></div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
 <script>
@@ -564,6 +607,73 @@ $('#todos').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');i
 $('#tdw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;st.tw=b.dataset.w;keep();renderTodos()});
 $('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
 
+/* ---------- printing ---------- */
+function doPrint(html,cls){
+  const a=$('#printArea');a.className=cls;a.innerHTML=html;
+  document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
+}
+const sheetD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return m+'/'+d+'/'+y.slice(2)};
+const dollars=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'';
+function printLedger(half){
+  const ms=half===1?[1,2,3,4,5,6]:[7,8,9,10,11,12];
+  let h=`<style>@page{size:landscape}</style><h1>Parkway Associates ${Y}, ${half===1?'January to June':'July to December'}</h1><table><thead><tr><th></th><th></th><th></th><th class="mh">Rent</th>${ms.map(m=>`<th class="mh" colspan="2">${FULL[m-1]} ${Y}</th>`).join('')}</tr><tr><th>ACCT.</th><th>NAME</th><th>ADDRESS</th><th></th>${ms.map(()=>'<th>Paid</th><th class="n">Amount</th>').join('')}</tr></thead><tbody>`;
+  const tot=Array(13).fill(0);let rentTot=0;
+  for(const l of locs()){
+    h+=`<tr class="sec"><td colspan="${4+ms.length*2}">${esc(String(l).toUpperCase())}</td></tr>`;
+    for(const u of units().filter(u=>(u.loc||'Other')===l)){
+      if(live(u)&&u.rent)rentTot+=+u.rent;
+      h+=`<tr><td>${esc(u.acct||'')}</td><td class="nm">${esc(u.name)}</td><td class="ad">${esc(u.addr||'')}</td><td class="n">${u.rent?dollars(u.rent):''}</td>`;
+      for(const m of ms){const p=pays(u,m),s=sum(p),d=p.reduce((a,x)=>String(x.d||'')>a?String(x.d):a,'');tot[m]+=s;h+=`<td>${esc(sheetD(d))}</td><td class="n">${dollars(s)}</td>`}
+      h+='</tr>';
+    }
+  }
+  const all=[];for(let m=1;m<=12;m++)all.push(units().reduce((a,u)=>a+sum(pays(u,m)),0));const mx=Math.max(...all);
+  h+=`<tr class="tot"><td></td><td></td><td>Total</td><td class="n">${dollars(rentTot)}</td>${ms.map(m=>`<td></td><td class="n">${dollars(tot[m])}</td>`).join('')}</tr>`;
+  h+=`<tr><td></td><td></td><td>Variance from highest month</td><td></td>${ms.map(m=>{const v=all[m-1]-mx;return `<td></td><td class="n">${all[m-1]?(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'):''}</td>`}).join('')}</tr>`;
+  doPrint(h+'</tbody></table>','ledger');
+}
+$('#pr1').onclick=()=>printLedger(1);$('#pr2').onclick=()=>printLedger(2);
+
+/* ---------- tenant statements ---------- */
+let stU=null;
+function stmtRows(u){
+  const last=Y<CY?12:Y>CY?0:CM,rows=[];let dueT=0,paidT=0;
+  for(let m=1;m<=12;m++){const p=pays(u,m),s=sum(p);if(m>last&&!s)continue;
+    const d=m<=last&&live(u)&&u.rent?+u.rent:0;dueT+=d;paidT+=s;
+    rows.push({m,due:d,paid:s,dates:p.map(x=>fmtD(x.d)).filter(Boolean).join(', '),bal:d-s});}
+  return{rows,dueT,paidT,bal:dueT-paidT,last};
+}
+function stmtDefault(u,r){
+  const nm=u.name,short=r.rows.filter(x=>x.bal>0.5).map(x=>FULL[x.m-1]);
+  const by=new Date(NOW.getTime()+10*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  if(r.bal>0.5)return `Dear ${nm},\n\nOur records show an outstanding balance of ${money(r.bal)} on your account as of ${NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}${short.length?', for '+short.join(', '):''}. Please send payment of ${money(r.bal)} by ${by}, payable to Parkway Associates.\n\nIf you believe a payment is missing from this statement, please send us the check number and date so we can update our records. Thank you for your prompt attention.`;
+  return `Dear ${nm},\n\nThank you. Your account is paid in full${r.last?' through '+FULL[r.last-1]+' '+Y:''}, and no balance is due at this time.\n\nPlease continue to send rent by the first of each month. If anything about your space or lease needs attention, let us know.`;
+}
+function openStmt(id){
+  stU=id;const u=data.units.find(x=>x.id===id);if(!u)return;const r=stmtRows(u);
+  $('#sdh').textContent='Statement for '+u.name;$('#sdp').textContent=`${Y}${u.addr?' · '+u.addr:''}${u.rent?' · '+money(u.rent)+' a month':''}`;
+  $('#stbl').innerHTML='<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Paid</th><th>Date paid</th><th class="n">Balance</th></tr></thead><tbody>'+r.rows.map(x=>`<tr><td>${MON[x.m-1]}</td><td class="n">${x.due?money(x.due):'—'}</td><td class="n">${x.paid?money(x.paid):'—'}</td><td>${esc(x.dates)}</td><td class="n">${Math.abs(x.bal)>0.5?money(x.bal):'—'}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td class="n">${money(r.dueT)}</td><td class="n">${money(r.paidT)}</td><td></td><td class="n">${money(r.bal)}</td></tr></tbody>`;
+  $('#sbal').textContent=r.bal>0.5?`Balance due: ${money(r.bal)}`:r.bal<-0.5?`Credit on account: ${money(-r.bal)}`:'Paid in full';
+  $('#smsg').value=stmtDefault(u,r);$('#ssig').value=LS.get('pw-sig','')||(cfg.name+', Parkway Associates');
+  $('#sd').showModal();$('#sd').scrollTop=0;
+}
+$('#ustmt').onclick=()=>{const id=editing;$('#ud').close();openStmt(id)};
+$('#sclose').onclick=()=>$('#sd').close();
+function stmtHtml(){
+  const u=data.units.find(x=>x.id===stU),r=stmtRows(u);LS.set('pw-sig',$('#ssig').value);
+  return `<div class="hd"><div><h1>Parkway Associates</h1><div>Tenant statement</div></div><div style="text-align:right">${esc(NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}<br>Statement year ${Y}</div></div>
+  <p><b>${esc(u.name)}</b><br>${esc([u.addr,u.loc].filter(Boolean).join(', '))}${u.acct?'<br>Account #'+esc(u.acct):''}</p>
+  <table><thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Paid</th><th>Date paid</th><th class="n">Balance</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${FULL[x.m-1]} ${Y}</td><td class="n">${x.due?money(x.due):'—'}</td><td class="n">${x.paid?money(x.paid):'—'}</td><td>${esc(x.dates)}</td><td class="n">${Math.abs(x.bal)>0.5?money(x.bal):'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${money(r.dueT)}</td><td class="n">${money(r.paidT)}</td><td></td><td class="n">${money(r.bal)}</td></tr></tbody></table>
+  <div class="bal">${r.bal>0.5?'Balance due: '+money(r.bal):r.bal<-0.5?'Credit on account: '+money(-r.bal):'Paid in full. Thank you.'}</div>
+  <div class="msg">${esc($('#smsg').value)}</div><p>${esc($('#ssig').value)}</p>`;
+}
+$('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
+$('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
+  const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
+  try{await navigator.clipboard.writeText(t);toast('Statement copied. Paste it into an email or text.')}catch(e){toast('Copy was blocked by the browser.')}};
+
 /* ---------- views ---------- */
 function route(){const v=['month','grid','tenants','taxes','todo'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
@@ -631,7 +741,7 @@ function openUnit(id){
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();
-  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;
+  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
   $('#ud').showModal();$('#ud').scrollTop=0;
 }
 $('#addu').onclick=()=>openUnit(null);
