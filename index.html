@@ -268,7 +268,7 @@ nav.tabs .sm{display:none}
   </section>
 
   <section data-view="tenants">
-    <div class="bar"><button class="btn pri" id="addu">Add tenant</button></div>
+    <div class="bar"><button class="btn pri" id="addu">Add tenant</button><input type="search" id="q5" placeholder="Search name, address, account, phone, email or notes" aria-label="Search tenants"></div>
     <div class="rows" id="tlist"></div>
     <div class="card">
       <p><b>This device</b><br><span id="who"></span></p>
@@ -569,7 +569,8 @@ function renderGrid(){
 }
 function renderTenants(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
-  $('#tlist').innerHTML=units().map(u=>{const l=lastLog(u);return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}${safeUrl(u.lease)?' · lease on file':''}</small>${l?`<span class="last">${esc(new Date(l.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(l.t)}</span>`:''}</span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')||'<p class="empty">No tenants yet.</p>';
+  const q5=($('#q5').value||'').toLowerCase();
+  $('#tlist').innerHTML=units().filter(u=>!q5||[u.name,u.addr,u.acct,u.loc,u.phone,u.email,u.notes,...(u.log||[]).map(x=>x.t)].join(' ').toLowerCase().includes(q5)).map(u=>{const l=lastLog(u);return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}${safeUrl(u.lease)?' · lease on file':''}</small>${l?`<span class="last">${esc(new Date(l.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(l.t)}</span>`:''}</span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')||`<p class="empty">${data.units.length?'No tenants match.':'No tenants yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo}`;
 }
 
@@ -687,6 +688,7 @@ function openMx(id){mxU=id;$('#mdd').value=today();$('#mda').value='';$('#mdv').
 $('#mdclose').onclick=()=>$('#md').close();
 document.addEventListener('click',e=>{const b=e.target.closest('#umxb');if(b){const id=editing;openMx(id)}const r=e.target.closest('#mxlist [data-mx]');if(r)openMx(r.dataset.mx);const f=e.target.closest('#mfx [data-f]');if(f){st.mf2=f.dataset.f;renderMaint()}});
 $('#q4').oninput=()=>renderMaint();
+$('#q5').oninput=()=>{renderTenants();applySel()};
 $('#mdf').addEventListener('submit',async e=>{e.preventDefault();
   const id=mxU,u=data.units.find(x=>x.id===id);if(!u)return;const a=num($('#mda').value);
   const item={i:uid('m'),d:$('#mdd').value||today(),a:a>0?a:0,v:$('#mdv').value.trim(),n:$('#mdn').value.trim(),by:cfg.name,at:Date.now()};
