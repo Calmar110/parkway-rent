@@ -211,8 +211,8 @@ dialog .body{padding:16px 20px 20px}
 .sidex{display:none}
 @media(min-width:1000px){
   body.side main.wrap{max-width:none;margin:0 min(500px,42vw) 0 0;padding-left:24px}
-  body.side .top .wrap{max-width:none;margin-right:min(500px,42vw)}
-  dialog.side{position:fixed;top:0;right:0;left:auto;bottom:0;height:100dvh;max-height:none;width:min(500px,42vw);margin:0;border-radius:0;border-width:0 0 0 2px;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  body.side .top{position:sticky;top:0;z-index:21}
+  dialog.side{position:fixed;top:var(--toph,0px);right:0;left:auto;bottom:0;height:calc(100dvh - var(--toph,0px));max-height:none;width:min(500px,42vw);margin:0;border-radius:0;border-width:0 0 0 2px;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
   dialog.side header{padding-right:64px}
   .sidex{position:absolute;top:12px;right:12px;width:44px;height:44px;border:2px solid #04140d;border-radius:12px;background:transparent;color:#04140d;font-size:22px;font-weight:800;display:none}
   dialog.side .sidex{display:block}
@@ -686,6 +686,8 @@ $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(
   try{await navigator.clipboard.writeText(t);toast('Statement copied. Paste it into an email or text.')}catch(e){toast('Copy was blocked by the browser.')}};
 
 /* ---------- side panel (wide screens) vs popup (phones) ---------- */
+const setTopH=()=>document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px');
+addEventListener('resize',setTopH);
 const wideQ=matchMedia('(min-width:1000px)'),wide=()=>wideQ.matches;
 let selQ=null;
 function applySel(){$$('.sel').forEach(e=>e.classList.remove('sel'));if(selQ&&wide())$$(selQ).forEach(e=>e.classList.add('sel'))}
@@ -693,7 +695,7 @@ function openPanel(sel){
   const d=$(sel);
   $$('dialog[open]').forEach(x=>{if(x!==d)x.close()});
   if(d.open)d.close();
-  if(wide()){d.classList.add('side');document.body.classList.add('side');d.show()}
+  if(wide()){d.classList.add('side');document.body.classList.add('side');setTopH();d.show()}
   else{d.classList.remove('side');d.showModal()}
   const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`}[sel];
   selQ=k?k()||null:null;applySel();
