@@ -447,6 +447,7 @@ nav.tabs .sm{display:none}
     <label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
     <label class="w">Signed<input id="ssig" maxlength="120"></label>
     <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn em" id="smail">Email statement</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
+    <p class="w note" style="margin:0">Email statement copies the message and a formatted rent table, then opens a new email in your mail app. Click in the message and paste (⌘V, or tap Paste on iPhone).</p>
   </div>
 </dialog>
 
@@ -519,7 +520,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.15';
+const BUILD='2026-12-12.16';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -882,7 +883,7 @@ function stmtHtml(){
   <div class="bal">${r.bal>0.5?'Balance due: '+money(r.bal):r.bal<-0.5?'Credit on account: '+money(-r.bal):'Paid in full. Thank you.'}</div>
   <div class="msg">${esc($('#smsg').value)}</div><p>${esc($('#ssig').value)}</p>`;
 }
-function stmtEmail(){
+function stmtText(){
   const u=data.units.find(x=>x.id===stU),r=stmtRows(u),sig=$('#ssig').value.trim();LS.set('pw-sig',sig);
   const today=NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const status=r.bal>0.5?'Balance due '+money(r.bal):r.bal<-0.5?'Credit '+money(-r.bal):'Paid in full';
@@ -897,11 +898,34 @@ function stmtEmail(){
   r.rows.forEach(x=>L.push(`${FULL[x.m-1]} ${Y}: rent due ${x.due?money(x.due):'none'}, paid ${x.paid?money(x.paid):'nothing'}${x.dates?' on '+x.dates:''}${Math.abs(x.bal)>0.5?', balance '+money(x.bal):''}`));
   L.push('',`Total rent due: ${money(r.dueT)}`,`Total paid: ${money(r.paidT)}`,
     r.bal>0.5?`BALANCE DUE: ${money(r.bal)}`:r.bal<-0.5?`Credit on account: ${money(-r.bal)}`:'Account paid in full. Thank you.');
+  return {L,subject,u,r,sig,today};
+}
+function stmtMailHtml(){
+  const {u,r,sig,today}=stmtText();const td='padding:6px 10px;border-bottom:1px solid #ddd;',n='text-align:right;';
+  const msg=esc($('#smsg').value.trim()).split(/\n{2,}/).map(p=>`<p style="margin:0 0 12px">${p.replace(/\n/g,'<br>')}</p>`).join('');
+  const where=[u.addr,u.loc].filter(Boolean).join(', ');
+  const rows=r.rows.map(x=>`<tr><td style="${td}">${FULL[x.m-1]} ${Y}</td><td style="${td}${n}">${x.due?money(x.due):'—'}</td><td style="${td}${n}">${x.paid?money(x.paid):'—'}</td><td style="${td}">${esc(x.dates)||'—'}</td><td style="${td}${n}${x.bal>0.5?'color:#b00020;font-weight:bold;':''}">${Math.abs(x.bal)>0.5?money(x.bal):'—'}</td></tr>`).join('');
+  const th=`padding:6px 10px;border-bottom:2px solid #000;text-align:left;font-size:13px;`;
+  const bal=r.bal>0.5?`Balance due: ${money(r.bal)}`:r.bal<-0.5?`Credit on account: ${money(-r.bal)}`:'Account paid in full. Thank you.';
+  return `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:14px;color:#111">${msg}<p style="margin:0 0 20px">Sincerely,<br>${esc(sig||'Parkway Associates')}</p>
+<h3 style="margin:0 0 4px;font-size:16px">Parkway Associates: account statement, ${Y}</h3>
+<p style="margin:0 0 10px;color:#444">Prepared ${esc(today)}<br><b>${esc(u.name)}</b>${where?'<br>'+esc(where):''}${u.acct?'<br>Account #'+esc(u.acct):''}${u.rent?'<br>Monthly rent '+money(u.rent):''}</p>
+<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr><th style="${th}">Month</th><th style="${th}${n}">Rent due</th><th style="${th}${n}">Paid</th><th style="${th}">Date paid</th><th style="${th}${n}">Balance</th></tr></thead><tbody>${rows}
+<tr><td style="padding:8px 10px;border-top:2px solid #000;font-weight:bold">Total</td><td style="padding:8px 10px;border-top:2px solid #000;font-weight:bold;${n}">${money(r.dueT)}</td><td style="padding:8px 10px;border-top:2px solid #000;font-weight:bold;${n}">${money(r.paidT)}</td><td style="padding:8px 10px;border-top:2px solid #000"></td><td style="padding:8px 10px;border-top:2px solid #000;font-weight:bold;${n}">${money(r.bal)}</td></tr></tbody></table>
+<p style="margin:12px 0 0;font-size:16px;font-weight:bold;${r.bal>0.5?'color:#b00020':''}">${bal}</p></div>`;
+}
+async function stmtEmail(){
+  const {L,subject,u}=stmtText();
   const to=(u.email||'').split(/[;,\s]+/).filter(e=>e.includes('@')).join(',');
-  const body=L.join('\r\n');
-  location.href='mailto:'+encodeURIComponent(to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  if(!to)toast('No email on file for this unit. Add the address in your mail app, or save it on the unit.');
-  return {to,subject,body};
+  const addr='mailto:'+encodeURIComponent(to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject);
+  let copied=false;
+  try{ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      const h=stmtMailHtml(),t=L.join('\n');
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);copied=true;} }catch(e){}
+  if(copied){location.href=addr;toast((/Mac|iPhone|iPad/.test(navigator.userAgent)?'Statement copied. In the new email, click in the message and press ⌘V (or tap Paste).':'Statement copied. In the new email, click in the message and paste.'));}
+  else{location.href=addr+'&body='+encodeURIComponent(L.join('\r\n'));}
+  if(!to)setTimeout(()=>toast('No email on file for this unit. Add the address in your mail app, or save it on the unit.'),copied?4000:0);
+  return {to,subject,copied};
 }
 $('#smail').onclick=()=>stmtEmail();
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
