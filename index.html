@@ -476,6 +476,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
+const BUILD='2026-12-12.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -637,7 +638,7 @@ function renderTenants(){
     h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const lg=lastLog(u),pl=plYear(u);
       return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.name)}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent)+'/mo':''}${safeUrl(u.lease)?' · lease on file':''}</small>${lg?`<span class="last">${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}</span>`:''}</span><span style="text-align:right"><b class="${pl.net<0?'neg':''}" title="Net ${Y}: rent collected minus maintenance and taxes">${pl.inc||pl.exp?money(pl.net):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')+'</div>';}
   $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
-  if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo}`;
+  if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo} · app version ${BUILD}`;
 }
 
 function renderTaxes(){
@@ -1100,11 +1101,23 @@ $('#sf').addEventListener('submit',async e=>{e.preventDefault();
 });
 function start(){$('#setup').hidden=true;$('#app').hidden=false;route();render();sync(sha?'Up to date':'Ready')}
 
+/* ---------- app updates: GitHub Pages caches the page for ~10 min, so check for a newer build ---------- */
+async function checkUpdate(){
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;
+    const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+    await fetch(location.pathname,{cache:'reload'}).catch(()=>{});
+    if(sessionStorage.getItem('pw-upd')===m[1])return;
+    sessionStorage.setItem('pw-upd',m[1]);toast('Updating to the latest version…');setTimeout(()=>location.reload(),600);
+  }catch(e){}
+}
+
 /* ---------- boot ---------- */
 $('#ylab').textContent=Y;
 if(!cfg)showSetup();
 else{start();refresh(true)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkUpdate()}});
+checkUpdate();
 addEventListener('online',()=>refresh(true));
 setInterval(()=>{if(!document.hidden)refresh(true)},60000);
 }
