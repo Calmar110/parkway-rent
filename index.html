@@ -401,6 +401,7 @@ nav.tabs .sm{display:none}
       <label class="w">Check # or note<input id="pn" maxlength="200" placeholder="Optional"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
     </form>
+    <div class="acts"><button type="button" class="btn ghost" id="pstmt" style="width:100%">Tenant statement</button></div>
   </div>
 </dialog>
 
@@ -518,7 +519,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.13';
+const BUILD='2026-12-12.14';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -870,6 +871,7 @@ function openStmt(id){
   $('#smsg').value=stmtDefault(u,r);$('#ssig').value=LS.get('pw-sig','')||(cfg.name+', Parkway Associates');
   openPanel('#sd');$('#sd').scrollTop=0;
 }
+$('#pstmt').onclick=()=>{const id=$('#pu').value;if(!id)return;$('#pd').close();openStmt(id)};
 $('#ustmt').onclick=()=>{const id=editing;$('#ud').close();openStmt(id)};
 $('#sclose').onclick=()=>$('#sd').close();
 function stmtHtml(){
