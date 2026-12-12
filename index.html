@@ -256,6 +256,7 @@ nav.tabs .sm{display:none}
 @media(min-width:1300px){:root{--pw:min(880px,52vw)}body[data-v=grid],body[data-v=month]{--pw:min(500px,42vw)}body.side nav.tabs a{white-space:nowrap;padding:12px 10px}body.side .sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ucols>.f+.f{margin-top:12px}
 @container (min-width:700px){.ucols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.ucols>.f+.f{margin-top:0}.ucols h4.h1st{border-top:0;padding-top:0;margin-top:0}}
+.infob{margin-left:8px;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;font:700 12px/1 Georgia,serif;font-style:italic;padding:0;vertical-align:1px;cursor:pointer;text-shadow:none}.infob:hover{background:rgba(0,0,0,.5)}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -274,7 +275,7 @@ nav.tabs .sm{display:none}
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div><h1>Parkway Associates</h1><p>Rent ledger · <span id="sync">Starting…</span></p></div>
+  <div><h1>Parkway Associates</h1><p>Rent ledger · <span id="sync">Starting…</span><button type="button" id="infob" class="infob" aria-label="This device: settings, backup and history" title="This device">i</button></p></div>
   <div class="yr"><button id="yprev" aria-label="Previous year">‹</button><b id="ylab"></b><button id="ynext" aria-label="Next year">›</button></div>
 </div></div>
 
@@ -325,16 +326,6 @@ nav.tabs .sm{display:none}
     <div class="bar"><button class="btn pri" id="addu">Add unit</button><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
     </div>
     <div class="rows" id="tlist"></div>
-    <div class="card">
-      <p><b>This device</b><br><span id="who"></span></p>
-      <div class="bar" style="margin:0">
-        <button class="btn ghost" id="csv">Copy as CSV</button>
-        <button class="btn ghost" id="bak">Download backup</button>
-        <button class="btn ghost" id="hist">Change history</button>
-        <button class="btn danger" id="out">Disconnect</button>
-      </div>
-      <p class="note">Every change is saved as a commit in the data repository, so nothing is ever truly lost.</p>
-    </div>
   </section>
 
   <section data-view="todo">
@@ -386,6 +377,20 @@ nav.tabs .sm{display:none}
   </section>
 </main>
 
+<dialog id="infod">
+  <header><button type="button" class="sidex" data-close="infod" aria-label="Close panel">×</button><h3 tabindex="-1" autofocus>This device</h3><p>Who is signed in, backups and history.</p></header>
+  <div class="body">
+<p style="margin-top:0"><span id="who"></span></p>
+      <div class="bar" style="margin:0">
+        <button class="btn ghost" id="csv">Copy as CSV</button>
+        <button class="btn ghost" id="bak">Download backup</button>
+        <button class="btn ghost" id="hist">Change history</button>
+        <button class="btn danger" id="out">Disconnect</button>
+      </div>
+      <p class="note">Every change is saved as a commit in the data repository, so nothing is ever truly lost.</p>
+        <div class="acts"><button type="button" class="btn ghost" data-close="infod">Close</button></div>
+  </div>
+</dialog>
 <dialog id="pd">
   <header><button type="button" class="sidex" data-close="pd" aria-label="Close panel">×</button><h3 id="pdh" tabindex="-1" autofocus>Record payment</h3><p id="pdp"></p></header>
   <div class="body">
@@ -520,7 +525,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.16';
+const BUILD='2026-12-12.17';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -928,6 +933,7 @@ async function stmtEmail(){
   return {to,subject,copied};
 }
 $('#smail').onclick=()=>stmtEmail();
+$('#infob').onclick=()=>openPanel('#infod');
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
