@@ -150,6 +150,22 @@ dialog .body{padding:16px 20px 20px}
 #setup{max-width:520px;margin:30px auto;padding:0 16px}
 #setup h2{font-size:28px;margin:0 0 8px}
 #setup .err{background:var(--pink);color:var(--pinkink);padding:10px 14px;border-radius:12px;margin:0 0 14px;font-weight:500}
+.f h4{grid-column:1/-1;margin:10px 0 -4px;font-size:15px;font-weight:800;border-top:2px solid var(--line);padding-top:14px}
+.f .row2{grid-column:1/-1;display:flex;gap:8px;align-items:stretch}
+.f .row2 input{flex:1}
+.f .row2 .btn{flex:none}
+.lk{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.log{grid-column:1/-1;margin:0;padding:0;list-style:none;border:2px solid var(--line);border-radius:12px;max-height:320px;overflow:auto}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:start;padding:8px 6px 8px 12px;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log li p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.log li span{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.log .x,.plist .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:22px;color:var(--mute)}
+.row .last{display:block;font-size:13px;color:var(--ink);margin-top:4px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){#tsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3){display:block}#tsum strong{font-size:20px}}
+.f label.chk{display:flex;font-weight:500}
+.f .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;-webkit-appearance:auto;appearance:auto}
+.pill.soon{border:2px dashed var(--em)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -172,7 +188,7 @@ dialog .body{padding:16px 20px 20px}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a></nav>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a></nav>
 
   <section data-view="month">
     <div class="chips" id="chips"></div>
@@ -210,6 +226,17 @@ dialog .body{padding:16px 20px 20px}
       <p class="note">Every change is saved as a commit in the data repository, so nothing is ever truly lost.</p>
     </div>
   </section>
+
+  <section data-view="taxes">
+    <div class="sum" id="tsum"></div>
+    <div class="bar">
+      <div class="seg" id="tf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Overdue or due soon</button><button data-f="none">No info yet</button></div>
+      <input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
+      <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label>
+    </div>
+    <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
+    <div id="txlist"></div>
+  </section>
 </main>
 
 <dialog id="pd">
@@ -242,8 +269,39 @@ dialog .body{padding:16px 20px 20px}
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
+    <h4>Lease</h4>
+    <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
+    <p class="w note" id="uleasel" hidden></p>
     <div class="acts w"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
+    <div class="w" id="ulogw" style="display:contents">
+      <h4>Status log</h4>
+      <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
+      <div class="row2"><input id="ulogt" maxlength="2000" placeholder="Add an update, e.g. called about late rent" aria-label="New status log entry"><button type="button" class="btn em" id="ulogb">Add</button></div>
+      <ul class="log" id="ulog"></ul>
+    </div>
   </form>
+</dialog>
+
+<dialog id="td">
+  <header><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
+  <div class="body">
+    <form id="tdf" class="f">
+      <label class="w">Tax / parcel ID<input id="tid" maxlength="60" autocomplete="off"></label>
+      <label>Next due date<input type="date" id="tnd"></label>
+      <label>Next due amount<input id="tna" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label class="w">Tax notes<input id="tno" maxlength="300" placeholder="e.g. county + township in spring, school in fall"></label>
+      <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
+    </form>
+    <div class="f"><h4>Tax payments</h4></div>
+    <ul class="plist" id="tpl" style="margin-top:12px"></ul>
+    <form id="tpf" class="f">
+      <label>Date paid<input type="date" id="tpd" required></label>
+      <label>Amount<input id="tpa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label class="w">Which bill, check # or note<input id="tpn" maxlength="200" placeholder="e.g. School tax 2026-27, check 1042"></label>
+      <label class="chk w"><input type="checkbox" id="tpc"> This pays the next due bill (clears the next due date)</label>
+      <div class="acts w"><button class="btn em">Add tax payment</button></div>
+    </form>
+  </div>
 </dialog>
 <datalist id="locs"></datalist>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
@@ -266,8 +324,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let cfg=LS.get('pw-cfg',null);
 let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
 let Y=CY,M=CM,busy=0;
-const st=Object.assign({q:'',loc:'all',hide:true,mf:'all'},LS.get('pw-ui',{}));
-const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide});
+const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true},LS.get('pw-ui',{}));
+const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide});
 
 /* ---------- GitHub storage ---------- */
 const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
@@ -328,14 +386,24 @@ function state(u,m){const s=sum(pays(u,m));if(s>0)return u.rent&&s<u.rent-0.5?'p
 const hasPays=u=>Object.values(ly()[u.id]||{}).some(v=>Array.isArray(v)&&v.length);
 const locs=()=>[...new Set(units().map(u=>u.loc||'Other'))];
 const match=(u,q)=>!q||[u.name,u.addr,u.acct,u.notes].join(' ').toLowerCase().includes(q.toLowerCase());
+const daysTo=s=>{if(!s)return NaN;const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()))/864e5)};
+const tx=u=>u.tax||{};
+const txPays=u=>[...(tx(u).pays||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+const txPaidIn=(u,y)=>sum(txPays(u).filter(p=>String(p.d).startsWith(y+'-')));
+function txState(u){const n=tx(u).next;if(n&&n.d){const k=daysTo(n.d);return k<0?'over':k<=30?'soon':'later'}return txPaidIn(u,Y)>0?'paid':'none'}
+const fmtStamp=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const lastLog=u=>(u.log||[]).reduce((a,b)=>!a||b.at>a.at?b:a,null);
+const safeUrl=s=>/^https?:\/\//i.test(s||'')?s:'';
 const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,0);
 
 /* ---------- render ---------- */
 function render(){
   $('#ylab').textContent=Y;
-  renderMonth();renderGrid();renderTenants();
+  renderMonth();renderGrid();renderTenants();renderTaxes();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
+  if($('#td').open)fillTax();
+  if($('#ud').open)fillLog();
 }
 function renderMonth(){
   $('#chips').innerHTML=MON.map((m,i)=>`<button data-m="${i+1}" aria-pressed="${i+1===M}" class="${Y===CY&&i+1===CM?'now':''}">${m}</button>`).join('');
@@ -382,12 +450,35 @@ function renderGrid(){
 }
 function renderTenants(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
-  $('#tlist').innerHTML=units().map(u=>`<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}</small></span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`).join('')||'<p class="empty">No tenants yet.</p>';
+  $('#tlist').innerHTML=units().map(u=>{const l=lastLog(u);return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}${safeUrl(u.lease)?' · lease on file':''}</small>${l?`<span class="last">${esc(new Date(l.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(l.t)}</span>`:''}</span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')||'<p class="empty">No tenants yet.</p>';
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo}`;
 }
 
+function renderTaxes(){
+  const U=units().filter(u=>!(st.thide&&u.status==='sold'));
+  const over=U.filter(u=>txState(u)==='over'),soon=U.filter(u=>txState(u)==='soon');
+  const amt=a=>a.reduce((s,u)=>s+(+tx(u).next.a||0),0);
+  const paid=U.reduce((s,u)=>s+txPaidIn(u,Y),0),paidN=U.filter(u=>txPaidIn(u,Y)>0).length;
+  $('#tsum').innerHTML=`<div class="a"><small>Taxes paid in ${Y}</small><strong>${money(paid)}</strong><span>${paidN} ${paidN===1?'unit':'units'}</span></div>
+   <div class="b"><small>Overdue</small><strong>${over.length} ${over.length===1?'unit':'units'}</strong><span>${over.length?money(amt(over))+' past due':'Nothing overdue.'}</span></div>
+   <div><small>Due in the next 30 days</small><strong>${soon.length} ${soon.length===1?'unit':'units'}</strong><span>${soon.length?money(amt(soon)):'Nothing due soon.'}</span></div>`;
+  $('#thide').checked=st.thide;
+  const q=$('#q3').value;let h='';
+  for(const l of locs()){
+    const g=U.filter(u=>(u.loc||'Other')===l&&(!q||[u.name,u.addr,u.acct,tx(u).id].join(' ').toLowerCase().includes(q.toLowerCase()))).filter(u=>{const k=txState(u);return st.tf==='all'||(st.tf==='due'?['over','soon'].includes(k):k==='none'&&!(tx(u).pays||[]).length)});
+    if(!g.length)continue;
+    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const t=tx(u),k=txState(u),last=txPays(u)[0],n=t.next||{};
+      const pill=k==='over'?`<span class="pill part">Overdue<em>${n.a?money(n.a)+' · ':''}was due ${esc(fmtD(n.d))}</em></span>`
+        :k==='soon'?`<span class="pill soon">Due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):'amount not set'}</em></span>`
+        :k==='later'?`<span class="pill none">Next due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):''}</em></span>`
+        :k==='paid'?`<span class="pill full">${money(txPaidIn(u,Y))}<em>paid in ${Y}</em></span>`:`<span class="pill none">No tax info</span>`;
+      return `<button class="row${live(u)?'':' dim'}" data-tx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${t.id?' · parcel '+esc(t.id):''}${last?' · last paid '+money(+last.a||0)+' on '+esc(fmtD(last.d)):''}</small></span>${pill}</button>`}).join('')+'</div>';
+  }
+  $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
+}
+
 /* ---------- views ---------- */
-function route(){const v=['month','grid','tenants'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['month','grid','tenants','taxes'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
@@ -438,6 +529,8 @@ $('#pl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b
 document.addEventListener('click',e=>{
   const r=e.target.closest('#mlist [data-u],#grid button[data-u]');if(r)openPay(r.dataset.u,r.dataset.m?+r.dataset.m:M);
   const t=e.target.closest('#tlist [data-e]');if(t)openUnit(t.dataset.e);
+  const x=e.target.closest('#txlist [data-tx]');if(x)openTax(x.dataset.tx);
+  const tf=e.target.closest('#tf [data-f]');if(tf){st.tf=tf.dataset.f;$$('#tf button').forEach(b=>b.setAttribute('aria-pressed',b===tf));renderTaxes()}
   const c=e.target.closest('#chips [data-m]');if(c){M=+c.dataset.m;renderMonth()}
   const f=e.target.closest('#mf [data-f]');if(f){st.mf=f.dataset.f;$$('#mf button').forEach(b=>b.setAttribute('aria-pressed',b===f));renderMonth()}
 });
@@ -449,6 +542,8 @@ function openUnit(id){
   $('#udh').textContent=id?'Edit tenant':'Add tenant';
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
+  $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
+  $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;
   $('#ud').showModal();$('#ud').scrollTop=0;
 }
@@ -456,9 +551,9 @@ $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
   const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
-  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
+  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:$('#ulease').value.trim(),order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
   $('#ud').close();
-  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]=d;else n.units.push(d)}))toast(old?'Tenant updated':'Tenant added');
+  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]={...n.units[i],...d};else n.units.push(d)}))toast(old?'Tenant updated':'Tenant added');
 });
 $('#udel').onclick=async()=>{
   if(!delArm){delArm=true;$('#udel').textContent='Tap again to delete';return}
@@ -467,11 +562,68 @@ $('#udel').onclick=async()=>{
     toast('Deleted '+u.name+'. Past payments are kept.',()=>mutate('restored '+u.name,n=>{if(!n.units.some(x=>x.id===u.id))n.units.push(u)}));
 };
 
+/* ---------- status log ---------- */
+function fillLog(){
+  const u=data.units.find(x=>x.id===editing);const L=u?[...(u.log||[])].sort((a,b)=>b.at-a.at):[];
+  $('#ulog').innerHTML=L.length?L.map(x=>`<li><div><span>${esc(fmtStamp(x.at))}${x.by?' · '+esc(x.by):''}</span><p>${esc(x.t)}</p></div><button type="button" class="x" data-i="${esc(x.i)}" aria-label="Remove entry">×</button></li>`).join(''):'<li class="empty">No entries yet.</li>';
+}
+async function addLog(){
+  const t=$('#ulogt').value.trim(),id=editing;if(!t||!id)return;
+  const u=data.units.find(x=>x.id===id);if(!u)return;
+  const item={i:uid('n'),at:Date.now(),by:cfg.name,t};
+  $('#ulogt').value='';
+  if(await mutate('status log for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.log=[...(x.log||[]),item]}))toast('Log entry added');
+  else $('#ulogt').value=t;
+}
+$('#ulogb').onclick=addLog;
+$('#ulogt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addLog()}});
+$('#ulog').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
+  const id=editing,u=data.units.find(x=>x.id===id),gone=(u?.log||[]).find(x=>x.i===b.dataset.i);if(!gone)return;
+  if(await mutate('removed status log entry for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.log=(x.log||[]).filter(v=>v.i!==gone.i)}))
+    toast('Entry removed',()=>mutate('restored status log entry for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.log||[]).some(v=>v.i===gone.i))x.log=[...(x.log||[]),gone]}));
+});
+
+/* ---------- taxes ---------- */
+let taxU=null;
+function fillTax(){
+  const u=data.units.find(x=>x.id===taxU);if(!u)return;const P=txPays(u);
+  $('#tdh').textContent=u.name;$('#tdp').textContent=[u.addr,u.loc].filter(Boolean).join(' · ')||'Taxes';
+  $('#tpl').innerHTML=P.length?P.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove tax payment">×</button></li>`).join(''):'<li class="empty">No tax payments recorded yet.</li>';
+}
+function openTax(id){
+  taxU=id;const u=data.units.find(x=>x.id===id);if(!u)return;const t=tx(u),n=t.next||{};
+  $('#tid').value=t.id||'';$('#tnd').value=n.d||'';$('#tna').value=n.a??'';$('#tno').value=t.notes||'';
+  $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpc').checked=!!n.d;
+  fillTax();$('#td').showModal();$('#td').scrollTop=0;
+}
+const taxDetails=()=>{const a=num($('#tna').value),d=$('#tnd').value;return{id:$('#tid').value.trim(),notes:$('#tno').value.trim(),next:d||a>0?{d,a:a>0?a:null}:null}};
+$('#tclose').onclick=()=>$('#td').close();
+$('#tdf').addEventListener('submit',async e=>{e.preventDefault();
+  const id=taxU,u=data.units.find(x=>x.id===id),d=taxDetails();
+  if(await mutate('tax details for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.tax={...(x.tax||{}),...d}}))toast('Tax details saved');
+});
+$('#tpf').addEventListener('submit',async e=>{e.preventDefault();
+  const a=num($('#tpa').value);if(!(a>0)){$('#tpa').focus();return}
+  const id=taxU,u=data.units.find(x=>x.id===id),d=taxDetails(),clear=$('#tpc').checked;
+  const item={i:uid('t'),d:$('#tpd').value||today(),a,n:$('#tpn').value.trim(),by:cfg.name,at:Date.now()};
+  if(clear)d.next=null;
+  if(await mutate(`tax payment ${money(a)} for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.tax={...(x.tax||{}),...d,pays:[...((x.tax||{}).pays||[]),item]}})){
+    toast(`Saved ${money(a)} tax payment`);$('#tpa').value='';$('#tpn').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value=''}}
+});
+$('#tpl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
+  const id=taxU,u=data.units.find(x=>x.id===id),gone=txPays(u).find(x=>x.i===b.dataset.i);if(!gone)return;
+  const put1=(n,f)=>{const x=n.units.find(v=>v.id===id);if(x){x.tax=x.tax||{};x.tax.pays=f(x.tax.pays||[])}};
+  if(await mutate(`removed tax payment ${money(+gone.a||0)} for ${u.name}`,n=>put1(n,p=>p.filter(v=>v.i!==gone.i))))
+    toast(`Removed ${money(+gone.a||0)}`,()=>mutate(`restored tax payment for ${u.name}`,n=>put1(n,p=>p.some(v=>v.i===gone.i)?p:[...p,gone])));
+});
+
 /* ---------- filters, year, tools ---------- */
 $('#q').oninput=e=>{st.q=e.target.value;$('#q2').value=st.q;renderMonth()};
 $('#q2').oninput=e=>{st.q=e.target.value;$('#q').value=st.q;renderGrid()};
 $('#loc').onchange=e=>{st.loc=e.target.value;keep();renderGrid()};
 $('#hide').onchange=e=>{st.hide=e.target.checked;keep();renderGrid()};
+$('#q3').oninput=()=>renderTaxes();
+$('#thide').onchange=e=>{st.thide=e.target.checked;keep();renderTaxes()};
 $('#yprev').onclick=()=>{Y--;M=Y===CY?CM:Y<CY?12:1;render()};
 $('#ynext').onclick=()=>{Y++;M=Y===CY?CM:Y<CY?12:1;render()};
 function csv(){
