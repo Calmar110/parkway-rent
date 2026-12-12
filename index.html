@@ -259,6 +259,16 @@ nav.tabs .sm{display:none}
 .infob{margin-left:8px;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;font:700 12px/1 Georgia,serif;font-style:italic;padding:0;vertical-align:1px;cursor:pointer;text-shadow:none}.infob:hover{background:rgba(0,0,0,.5)}
 #sum>[data-mf]{cursor:pointer}#sum>[data-mf]:focus-visible{outline:3px solid var(--em);outline-offset:-3px}#sum>[data-mf][aria-pressed=true]:not([data-mf=all]){box-shadow:inset 0 0 0 3px var(--ink)}
 @media(hover:hover){#sum>[data-mf]:hover{filter:brightness(.97)}}
+.chiprow{display:flex;align-items:center;gap:6px}.chiprow .chips{flex:1;min-width:0}
+.ybtn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;cursor:pointer}
+.chiprow .ybtn{margin-bottom:8px}.ybtn i{font-style:normal;font-size:10px}
+.bar .ybtn{min-height:46px;border-radius:12px;padding:0 12px}.bar .ybtn+input[type=search]{flex-basis:140px}
+@media(max-width:700px){.chiprow .ybtn{min-height:44px;margin-bottom:10px}}
+dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;border-width:2px;padding:0;max-height:80dvh}
+.ylist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ylist button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ylist button small{font-size:11px;font-weight:600;color:var(--mute)}
+.ylist button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ylist button[aria-pressed=true] small{color:inherit}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -278,7 +288,6 @@ nav.tabs .sm{display:none}
 <body>
 <div class="top"><div class="wrap">
   <div><h1>Parkway Associates</h1><p>Rent ledger · <span id="sync">Starting…</span><button type="button" id="infob" class="infob" aria-label="This device: settings, backup and history" title="This device">i</button></p></div>
-  <div class="yr"><button id="yprev" aria-label="Previous year">‹</button><b id="ylab"></b><button id="ynext" aria-label="Next year">›</button></div>
 </div></div>
 
 <section id="setup" hidden>
@@ -298,7 +307,7 @@ nav.tabs .sm{display:none}
 
   <section data-view="month">
     <div class="shead">
-    <div class="chips" id="chips"></div>
+    <div class="chiprow"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><div class="chips" id="chips"></div></div>
     <div class="sum" id="sum"></div>
     <div class="bar">
             <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
@@ -310,7 +319,7 @@ nav.tabs .sm{display:none}
   <section data-view="grid">
     <div class="shead">
     <div class="bar">
-      <input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
+      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
       <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label>
       <button class="btn ghost" id="pr1">Print Jan–Jun</button><button class="btn ghost" id="pr2">Print Jul–Dec</button>
@@ -324,7 +333,7 @@ nav.tabs .sm{display:none}
 
   <section data-view="tenants">
     <div class="shead">
-    <div class="bar"><button class="btn pri" id="addu">Add unit</button><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
+    <div class="bar"><button class="btn pri" id="addu">Add unit</button><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
     </div>
     <div class="rows" id="tlist"></div>
   </section>
@@ -343,7 +352,7 @@ nav.tabs .sm{display:none}
     <div class="shead">
     <div class="sum" id="msum"></div>
     <div class="bar">
-      <input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
+      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
       <div class="seg" id="mfx"><button data-f="year" aria-pressed="true">Units with costs</button><button data-f="all">All units</button></div>
     </div>
     <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
@@ -354,7 +363,7 @@ nav.tabs .sm{display:none}
   <section data-view="pl">
     <div class="shead">
     <div class="sum" id="plsum"></div>
-    <div class="bar">
+    <div class="bar"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button>
       <div class="seg" id="pls"><button data-s="net" aria-pressed="true">Sort by net</button><button data-s="unit">Sort by unit</button></div>
       <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label>
     </div>
@@ -369,7 +378,7 @@ nav.tabs .sm{display:none}
     <div class="sum" id="tsum"></div>
     <div class="bar">
       <div class="seg" id="tf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Overdue or due soon</button><button data-f="none">No info yet</button></div>
-      <input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
+      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
       <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label>
     </div>
     <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
@@ -378,6 +387,7 @@ nav.tabs .sm{display:none}
   </section>
 </main>
 
+<dialog id="yd" class="ydlg" aria-label="Choose year"><div class="body"><h3 style="margin:0 0 10px;font-size:17px">Choose year</h3><div id="ylist" class="ylist"></div><div class="acts" style="margin-top:12px"><button type="button" class="btn ghost" data-close="yd">Cancel</button></div></div></dialog>
 <dialog id="infod">
   <header><button type="button" class="sidex" data-close="infod" aria-label="Close panel">×</button><h3 tabindex="-1" autofocus>This device</h3><p>Who is signed in, backups and history.</p></header>
   <div class="body">
@@ -526,7 +536,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.18';
+const BUILD='2026-12-12.19';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -624,7 +634,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 
 /* ---------- render ---------- */
 function render(){
-  $('#ylab').textContent=Y;
+  $$('.ylab').forEach(e=>e.textContent=Y);
   renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
@@ -1170,8 +1180,12 @@ $('#loc').onchange=e=>{st.loc=e.target.value;keep();renderGrid()};
 $('#hide').onchange=e=>{st.hide=e.target.checked;keep();renderGrid()};
 $('#q3').oninput=()=>renderTaxes();
 $('#thide').onchange=e=>{st.thide=e.target.checked;keep();renderTaxes()};
-$('#yprev').onclick=()=>{Y--;M=Y===CY?CM:Y<CY?12:1;render()};
-$('#ynext').onclick=()=>{Y++;M=Y===CY?CM:Y<CY?12:1;render()};
+function setYear(y){Y=y;M=Y===CY?CM:Y<CY?12:1;render()}
+function openYears(){const ks=Object.keys((data&&data.ledger)||{}).map(Number).filter(Boolean);const lo=Math.min(CY-3,...ks),hi=Math.max(CY+1,...ks);
+  let h='';for(let y=hi;y>=lo;y--)h+=`<button type="button" data-y="${y}" aria-pressed="${y===Y}">${y}${y===CY?'<small>this year</small>':''}</button>`;
+  $('#ylist').innerHTML=h;$('#yd').showModal();const c=$('#ylist [aria-pressed=true]');if(c)c.focus();}
+document.addEventListener('click',e=>{if(e.target.closest('.ybtn'))openYears();const y=e.target.closest('#ylist [data-y]');if(y){$('#yd').close();setYear(+y.dataset.y)}});
+$('#yd').addEventListener('click',e=>{if(e.target===$('#yd'))$('#yd').close()});
 function csv(){
   const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
   const rows=[['Acct','Tenant','Address','Location','Rent','Status',...MON.flatMap(m=>[m+' paid',m+' amount']),'Total']];
@@ -1211,7 +1225,7 @@ async function checkUpdate(){
 }
 
 /* ---------- boot ---------- */
-$('#ylab').textContent=Y;
+$$('.ylab').forEach(e=>e.textContent=Y);
 if(!cfg)showSetup();
 else{start();refresh(true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkUpdate()}});
