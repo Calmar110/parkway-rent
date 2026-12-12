@@ -257,6 +257,8 @@ nav.tabs .sm{display:none}
 .ucols>.f+.f{margin-top:12px}
 @container (min-width:700px){.ucols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.ucols>.f+.f{margin-top:0}.ucols h4.h1st{border-top:0;padding-top:0;margin-top:0}}
 .infob{margin-left:8px;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;font:700 12px/1 Georgia,serif;font-style:italic;padding:0;vertical-align:1px;cursor:pointer;text-shadow:none}.infob:hover{background:rgba(0,0,0,.5)}
+#sum>[data-mf]{cursor:pointer}#sum>[data-mf]:focus-visible{outline:3px solid var(--em);outline-offset:-3px}#sum>[data-mf][aria-pressed=true]:not([data-mf=all]){box-shadow:inset 0 0 0 3px var(--ink)}
+@media(hover:hover){#sum>[data-mf]:hover{filter:brightness(.97)}}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -299,8 +301,7 @@ nav.tabs .sm{display:none}
     <div class="chips" id="chips"></div>
     <div class="sum" id="sum"></div>
     <div class="bar">
-      <div class="seg" id="mf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Still due</button><button data-f="paid">Paid</button></div>
-      <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
+            <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
     </div>
     </div>
     <div id="mlist"></div>
@@ -525,7 +526,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.17';
+const BUILD='2026-12-12.18';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -639,9 +640,9 @@ function renderMonth(){
   const owe=U.filter(u=>live(u)&&u.rent&&['due','part'].includes(state(u,M)));
   const short=owe.reduce((s,u)=>s+(u.rent-sum(pays(u,M))),0);
   let yt=0;for(const u of U)for(let m=1;m<=12;m++)yt+=sum(pays(u,m));
-  $('#sum').innerHTML=`<div class="a"><small>Collected for ${MON[M-1]}</small><strong>${money(got)}</strong><span>of ${money(sch)} scheduled rent</span><div class="meter"><i style="width:${Math.min(100,sch?got/sch*100:0)}%"></i></div></div>
-   <div class="b"><small>${due(M)?'Still due':'Not yet due'}</small><strong>${owe.length} ${owe.length===1?'tenant':'tenants'}</strong><span>${owe.length?money(short)+' outstanding':'Everyone is paid up.'}</span></div>
-   <div><small>Collected in ${Y}</small><strong>${money(yt)}</strong><span>All months, all tenants</span></div>`;
+  $('#sum').innerHTML=`<div class="a" data-mf="paid" role="button" tabindex="0" aria-pressed="${st.mf==='paid'}" title="Show only paid"><small>Collected for ${MON[M-1]}</small><strong>${money(got)}</strong><span>of ${money(sch)} scheduled rent</span><div class="meter"><i style="width:${Math.min(100,sch?got/sch*100:0)}%"></i></div></div>
+   <div class="b" data-mf="due" role="button" tabindex="0" aria-pressed="${st.mf==='due'}" title="Show only still due"><small>${due(M)?'Still due':'Not yet due'}</small><strong>${owe.length} ${owe.length===1?'tenant':'tenants'}</strong><span>${owe.length?money(short)+' outstanding':'Everyone is paid up.'}</span></div>
+   <div data-mf="all" role="button" tabindex="0" aria-pressed="${st.mf==='all'}" title="Show all tenants"><small>Collected in ${Y}</small><strong>${money(yt)}</strong><span>All months, all tenants</span></div>`;
   const q=st.q;let h='';
   for(const l of locs()){
     const g=U.filter(u=>(u.loc||'Other')===l&&match(u,q)&&(live(u)||sum(pays(u,M))>0)).filter(u=>{const s=state(u,M);return st.mf==='all'||(st.mf==='due'?['due','part'].includes(s):['full','part'].includes(s))});
@@ -934,6 +935,7 @@ async function stmtEmail(){
 }
 $('#smail').onclick=()=>stmtEmail();
 $('#infob').onclick=()=>openPanel('#infod');
+$('#sum').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.mf){e.preventDefault();e.target.click()}});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
@@ -1014,7 +1016,7 @@ document.addEventListener('click',e=>{
   const x=e.target.closest('#txlist [data-tx]');if(x)openTax(x.dataset.tx);
   const tf=e.target.closest('#tf [data-f]');if(tf){st.tf=tf.dataset.f;$$('#tf button').forEach(b=>b.setAttribute('aria-pressed',b===tf));renderTaxes()}
   const c=e.target.closest('#chips [data-m]');if(c){M=+c.dataset.m;renderMonth()}
-  const f=e.target.closest('#mf [data-f]');if(f){st.mf=f.dataset.f;$$('#mf button').forEach(b=>b.setAttribute('aria-pressed',b===f));renderMonth()}
+  const f=e.target.closest('#sum [data-mf]');if(f){const v=f.dataset.mf;st.mf=(st.mf===v||v==='all')?'all':v;renderMonth()}
 });
 
 /* ---------- tenants ---------- */
