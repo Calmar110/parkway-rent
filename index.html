@@ -209,6 +209,8 @@ dialog .body{padding:16px 20px 20px}
 .stbl .n{text-align:right}
 .stbl .tot td{font-weight:800;border-top:2px solid var(--ink)}
 .sidex{display:none}
+nav.tabs .sm{display:none}
+@media(max-width:700px){nav.tabs .sm{display:inline}nav.tabs .lg{display:none}}
 @media(min-width:1000px){
   body.side main.wrap{max-width:none;margin:0 min(500px,42vw) 0 0;padding-left:24px}
   body.side .top{position:sticky;top:0;z-index:21}
@@ -240,7 +242,7 @@ dialog .body{padding:16px 20px 20px}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a></nav>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
 
   <section data-view="month">
     <div class="chips" id="chips"></div>
@@ -288,6 +290,16 @@ dialog .body{padding:16px 20px 20px}
     <div id="todos"></div>
   </section>
 
+  <section data-view="maint">
+    <div class="sum" id="msum"></div>
+    <div class="bar">
+      <input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
+      <div class="seg" id="mfx"><button data-f="year" aria-pressed="true">Units with costs</button><button data-f="all">All units</button></div>
+    </div>
+    <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
+    <div id="mxlist"></div>
+  </section>
+
   <section data-view="taxes">
     <div class="sum" id="tsum"></div>
     <div class="bar">
@@ -330,6 +342,8 @@ dialog .body{padding:16px 20px 20px}
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
+    <h4>Maintenance</h4>
+    <div class="w" id="umx"></div>
     <h4>Lease</h4>
     <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
     <p class="w note" id="uleasel" hidden></p>
@@ -352,6 +366,21 @@ dialog .body{padding:16px 20px 20px}
     <label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
     <label class="w">Signed<input id="ssig" maxlength="120"></label>
     <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
+  </div>
+</dialog>
+
+<dialog id="md">
+  <header><button type="button" class="sidex" data-close="md" aria-label="Close panel">×</button><h3 id="mdh" tabindex="-1" autofocus>Maintenance</h3><p id="mdp"></p></header>
+  <div class="body">
+    <form id="mdf" class="f">
+      <label>Date completed<input type="date" id="mdd" required></label>
+      <label>Cost<input id="mda" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label class="w">Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
+      <label class="w">What was done<textarea id="mdn" rows="3" required maxlength="2000" placeholder="e.g. Replaced water heater"></textarea></label>
+      <div class="acts w"><button type="button" class="btn ghost l" id="mdclose">Close</button><button class="btn em" id="mdsave">Add maintenance</button></div>
+    </form>
+    <div class="f"><h4 id="mdlh">Maintenance history</h4></div>
+    <ul class="plist" id="mdl" style="margin-top:12px"></ul>
   </div>
 </dialog>
 
@@ -487,11 +516,12 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   $('#ylab').textContent=Y;
-  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();
+  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
-  if($('#ud').open)fillLog();
+  if($('#ud').open){fillLog();fillUnitMx()}
+  if($('#md').open)fillMx();
   applySel();
 }
 function renderMonth(){
@@ -618,6 +648,58 @@ $('#todos').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');i
 $('#tdw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;st.tw=b.dataset.w;keep();renderTodos()});
 $('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
 
+/* ---------- maintenance ---------- */
+const mx=u=>[...(u.maint||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d))||b.at-a.at);
+const mxIn=(u,y)=>mx(u).filter(x=>String(x.d).startsWith(y+'-'));
+st.mf2=st.mf2||'year';
+function renderMaint(){
+  const U=units(),q=($('#q4').value||'').toLowerCase();
+  const yt=U.reduce((s,u)=>s+sum(mxIn(u,Y)),0),withC=U.filter(u=>mxIn(u,Y).length);
+  const top=withC.slice().sort((a,b)=>sum(mxIn(b,Y))-sum(mxIn(a,Y)))[0];
+  $('#msum').innerHTML=`<div class="a"><small>Maintenance in ${Y}</small><strong>${money(yt)}</strong><span>${withC.reduce((s,u)=>s+mxIn(u,Y).length,0)} jobs on ${withC.length} ${withC.length===1?'unit':'units'}</span></div>
+   <div><small>Highest-cost unit</small><strong>${top?money(sum(mxIn(top,Y))):'—'}</strong><span>${top?esc(top.name)+(top.addr?' · '+esc(top.addr):''):'Nothing recorded yet.'}</span></div>
+   <div><small>All years</small><strong>${money(U.reduce((s,u)=>s+sum(u.maint||[]),0))}</strong><span>Every unit, every year</span></div>`;
+  $$('#mfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.mf2));
+  let h='';
+  for(const l of locs()){
+    const g=U.filter(u=>(u.loc||'Other')===l&&(st.mf2==='all'||mxIn(u,Y).length)&&(!q||[u.name,u.addr,u.acct,...(u.maint||[]).map(x=>x.v+' '+x.n)].join(' ').toLowerCase().includes(q)));
+    if(!g.length)continue;
+    const lt=g.reduce((s,u)=>s+sum(mxIn(u,Y)),0);
+    h+=`<div class="grp">${esc(l)} · ${money(lt)} in ${Y}</div><div class="rows">`+g.map(u=>{const it=mxIn(u,Y),t=sum(it),last=mx(u)[0];
+      return `<button class="row${live(u)?'':' dim'}" data-mx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${last?' · last: '+esc(fmtD(last.d))+' '+esc(last.n.slice(0,60)):''}</small></span><span class="pill ${t?'full':'none'}">${t?money(t):'$0'}<em>${it.length} ${it.length===1?'job':'jobs'} in ${Y}</em></span></button>`}).join('')+'</div>';
+  }
+  $('#mxlist').innerHTML=h||`<p class="empty">${st.mf2==='year'?'No maintenance recorded for '+Y+'. Choose All units to add some.':'No units match.'}</p>`;
+}
+function fillUnitMx(){
+  const u=data.units.find(x=>x.id===editing);
+  if(!u){$('#umx').innerHTML='<p class="note" style="margin:0">Save the tenant first, then add maintenance.</p>';return}
+  const L=mx(u),t=sum(mxIn(u,Y));
+  $('#umx').innerHTML=`<p style="margin:0 0 8px"><b>${money(t)}</b> in ${Y} · ${money(sum(L))} all years</p>`+(L.length?`<ul class="plist" style="margin:0 0 10px">${L.slice(0,3).map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}<span>${esc([x.n,x.v].filter(Boolean).join(' · '))}</span></div></li>`).join('')}</ul>`:'')+`<button type="button" class="btn ghost" id="umxb" style="width:100%">Add or view maintenance${L.length>3?' ('+L.length+' total)':''}</button>`;
+}
+let mxU=null;
+function fillMx(){
+  const u=data.units.find(x=>x.id===mxU);if(!u)return;const L=mx(u);
+  $('#mdh').textContent=u.name;$('#mdp').textContent=`Maintenance · ${[u.addr,u.loc].filter(Boolean).join(' · ')} · ${money(sum(mxIn(u,Y)))} in ${Y}`;
+  $('#mdlh').textContent=`Maintenance history (${money(sum(L))} total)`;
+  $('#mdl').innerHTML=L.length?L.map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}${x.v?' · '+esc(x.v):''}<p style="margin:2px 0 0;white-space:pre-wrap">${esc(x.n)}</p><span>${x.by?'entered by '+esc(x.by):''}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove maintenance entry">×</button></li>`).join(''):'<li class="empty">No maintenance recorded yet.</li>';
+}
+function openMx(id){mxU=id;$('#mdd').value=today();$('#mda').value='';$('#mdv').value='';$('#mdn').value='';fillMx();openPanel('#md');$('#md').scrollTop=0}
+$('#mdclose').onclick=()=>$('#md').close();
+document.addEventListener('click',e=>{const b=e.target.closest('#umxb');if(b){const id=editing;openMx(id)}const r=e.target.closest('#mxlist [data-mx]');if(r)openMx(r.dataset.mx);const f=e.target.closest('#mfx [data-f]');if(f){st.mf2=f.dataset.f;renderMaint()}});
+$('#q4').oninput=()=>renderMaint();
+$('#mdf').addEventListener('submit',async e=>{e.preventDefault();
+  const id=mxU,u=data.units.find(x=>x.id===id);if(!u)return;const a=num($('#mda').value);
+  const item={i:uid('m'),d:$('#mdd').value||today(),a:a>0?a:0,v:$('#mdv').value.trim(),n:$('#mdn').value.trim(),by:cfg.name,at:Date.now()};
+  if(!item.n){$('#mdn').focus();return}
+  if(await mutate(`maintenance ${money(item.a)} for ${u.name}: ${item.n.slice(0,60)}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.maint=[...(x.maint||[]),item]})){
+    toast('Maintenance saved');$('#mda').value='';$('#mdv').value='';$('#mdn').value='';}
+});
+$('#mdl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
+  const id=mxU,u=data.units.find(x=>x.id===id),gone=(u.maint||[]).find(x=>x.i===b.dataset.i);if(!gone)return;
+  if(await mutate(`removed maintenance for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.maint=(x.maint||[]).filter(v=>v.i!==gone.i)}))
+    toast('Entry removed',()=>mutate(`restored maintenance for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.maint||[]).some(v=>v.i===gone.i))x.maint=[...(x.maint||[]),gone]}));
+});
+
 /* ---------- printing ---------- */
 function doPrint(html,cls){
   const a=$('#printArea');a.className=cls;a.innerHTML=html;
@@ -697,7 +779,7 @@ function openPanel(sel){
   if(d.open)d.close();
   if(wide()){d.classList.add('side');document.body.classList.add('side');setTopH();d.show()}
   else{d.classList.remove('side');d.showModal()}
-  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`}[sel];
+  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
   selQ=k?k()||null:null;applySel();
 }
 $$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
@@ -706,7 +788,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.s
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- views ---------- */
-function route(){const v=['month','grid','tenants','taxes','todo'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['month','grid','tenants','taxes','todo','maint'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
@@ -771,7 +853,7 @@ function openUnit(id){
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
-  $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();
+  $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
   openPanel('#ud');$('#ud').scrollTop=0;
 }
