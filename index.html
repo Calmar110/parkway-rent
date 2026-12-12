@@ -446,7 +446,7 @@ nav.tabs .sm{display:none}
     <p class="w" id="sbal" style="margin:0;font-weight:800"></p>
     <label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
     <label class="w">Signed<input id="ssig" maxlength="120"></label>
-    <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
+    <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn em" id="smail">Email statement</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
   </div>
 </dialog>
 
@@ -519,7 +519,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.14';
+const BUILD='2026-12-12.15';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -882,6 +882,28 @@ function stmtHtml(){
   <div class="bal">${r.bal>0.5?'Balance due: '+money(r.bal):r.bal<-0.5?'Credit on account: '+money(-r.bal):'Paid in full. Thank you.'}</div>
   <div class="msg">${esc($('#smsg').value)}</div><p>${esc($('#ssig').value)}</p>`;
 }
+function stmtEmail(){
+  const u=data.units.find(x=>x.id===stU),r=stmtRows(u),sig=$('#ssig').value.trim();LS.set('pw-sig',sig);
+  const today=NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const status=r.bal>0.5?'Balance due '+money(r.bal):r.bal<-0.5?'Credit '+money(-r.bal):'Paid in full';
+  const subject=`Parkway Associates: ${Y} rent statement for ${u.name}${u.addr?' ('+u.addr+')':''}, ${status}`;
+  const L=[$('#smsg').value.trim(),'','Sincerely,',sig||'Parkway Associates','','',
+    `ACCOUNT STATEMENT, ${Y}`,`Prepared ${today}`,
+    `Tenant: ${u.name}`];
+  const where=[u.addr,u.loc].filter(Boolean).join(', ');if(where)L.push(`Premises: ${where}`);
+  if(u.acct)L.push(`Account #: ${u.acct}`);
+  if(u.rent)L.push(`Monthly rent: ${money(u.rent)}`);
+  L.push('');
+  r.rows.forEach(x=>L.push(`${FULL[x.m-1]} ${Y}: rent due ${x.due?money(x.due):'none'}, paid ${x.paid?money(x.paid):'nothing'}${x.dates?' on '+x.dates:''}${Math.abs(x.bal)>0.5?', balance '+money(x.bal):''}`));
+  L.push('',`Total rent due: ${money(r.dueT)}`,`Total paid: ${money(r.paidT)}`,
+    r.bal>0.5?`BALANCE DUE: ${money(r.bal)}`:r.bal<-0.5?`Credit on account: ${money(-r.bal)}`:'Account paid in full. Thank you.');
+  const to=(u.email||'').split(/[;,\s]+/).filter(e=>e.includes('@')).join(',');
+  const body=L.join('\r\n');
+  location.href='mailto:'+encodeURIComponent(to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  if(!to)toast('No email on file for this unit. Add the address in your mail app, or save it on the unit.');
+  return {to,subject,body};
+}
+$('#smail').onclick=()=>stmtEmail();
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
