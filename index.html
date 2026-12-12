@@ -162,7 +162,7 @@ dialog .body{padding:16px 20px 20px}
 .log li span{display:block;font-size:13px;color:var(--mute);font-weight:700}
 .log .x,.plist .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:22px;color:var(--mute)}
 .row .last{display:block;font-size:13px;color:var(--ink);margin-top:4px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:760px){#tsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3){display:block}#tsum strong{font-size:20px}}
+@media(max-width:760px){#tsum,#plsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3),#plsum>div:nth-child(3){display:block}#tsum strong,#plsum strong{font-size:18px}}
 .f label.chk{display:flex;font-weight:500}
 .f .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;-webkit-appearance:auto;appearance:auto}
 .todo{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:60px}
@@ -221,6 +221,27 @@ nav.tabs .sm{display:none}
   dialog.side .sidex{display:block}
   .sel,.row.sel,#grid td.c button.sel{outline:3px solid var(--em);outline-offset:-3px}
 }
+.pl{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:4px}
+.plt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.plt small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.plt b{font-size:18px;font-weight:800}
+.plt .neg b,b.neg{color:light-dark(#b0223f,#ffa9bd)}
+.plk{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:4px}
+.plk i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pl svg{width:100%;height:auto;display:block}
+.pl svg text{font-size:11px;fill:var(--mute)}
+.pl .plm:hover rect:first-child,.pl .plm.on rect:first-child{fill:var(--soft)}
+.pl .plm{cursor:pointer}
+.plrows{display:grid;gap:4px}
+.plr{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 92px;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 4px;min-height:48px}
+.plr b{display:block;font-weight:700;line-height:1.2}
+.plr small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plr .tr{display:grid;gap:2px}
+.plr .tr s{display:block;height:10px;border-radius:0 4px 4px 0;text-decoration:none;min-width:0}
+.plr .nt{text-align:right;font-weight:800}
+.plr .nt.neg{color:light-dark(#b0223f,#ffa9bd)}
+@media(hover:hover){.plr:hover{background:var(--soft)}}
+@media(max-width:700px){.plr{grid-template-columns:minmax(0,1fr) 84px;row-gap:4px}.plr .tr{grid-column:1/-1;grid-row:2}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -243,7 +264,7 @@ nav.tabs .sm{display:none}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
 
   <section data-view="month">
     <div class="chips" id="chips"></div>
@@ -269,7 +290,7 @@ nav.tabs .sm{display:none}
   </section>
 
   <section data-view="tenants">
-    <div class="bar"><button class="btn pri" id="addu">Add tenant</button><input type="search" id="q5" placeholder="Search name, address, account, phone, email or notes" aria-label="Search tenants"></div>
+    <div class="bar"><button class="btn pri" id="addu">Add unit</button><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
     <div class="rows" id="tlist"></div>
     <div class="card">
       <p><b>This device</b><br><span id="who"></span></p>
@@ -299,6 +320,17 @@ nav.tabs .sm{display:none}
     </div>
     <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
     <div id="mxlist"></div>
+  </section>
+
+  <section data-view="pl">
+    <div class="sum" id="plsum"></div>
+    <div class="bar">
+      <div class="seg" id="pls"><button data-s="net" aria-pressed="true">Sort by net</button><button data-s="unit">Sort by unit</button></div>
+      <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label>
+    </div>
+    <div class="plk" style="margin:0 0 10px"><span><i style="background:var(--em)"></i>Rent collected</span><span><i style="background:light-dark(#d8577a,#ff8fab)"></i>Maintenance + taxes</span></div>
+    <p class="note" style="margin:-4px 0 10px">Net (rent minus maintenance and taxes) is the number on the right. Tap a row to open that unit.</p>
+    <div id="plrows" class="plrows"></div>
   </section>
 
   <section data-view="taxes">
@@ -332,9 +364,11 @@ nav.tabs .sm{display:none}
 </dialog>
 
 <dialog id="ud">
-  <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Tenant</h3><p>Changes save for everyone.</p></header>
+  <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Unit</h3><p id="udp">Changes save for everyone.</p></header>
   <form class="body f" id="uf">
-    <label class="w">Tenant name<input id="un" required maxlength="120"></label>
+    <div class="w" id="upl"></div>
+    <h4 style="border:0;padding-top:0;margin-top:0">Unit and current tenant</h4>
+    <label class="w">Current tenant<input id="un" required maxlength="120"></label>
     <label>Account #<input id="ua" maxlength="20" inputmode="numeric"></label>
     <label>Address / unit<input id="uad" maxlength="60"></label>
     <label>Location<input id="ul" list="locs" maxlength="60"></label>
@@ -517,11 +551,11 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   $('#ylab').textContent=Y;
-  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();
+  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
-  if($('#ud').open){fillLog();fillUnitMx()}
+  if($('#ud').open){fillLog();fillUnitMx();fillPL()}
   if($('#md').open)fillMx();
   applySel();
 }
@@ -543,7 +577,7 @@ function renderMonth(){
       const pill=k==='full'?`<span class="pill full">${money(s)}<em>${p.length>1?p.length+' payments':'paid '+esc(fmtD(p[0].d))}</em></span>`:k==='part'?`<span class="pill part">${money(s)}<em>short ${money(u.rent-s)}</em></span>`:k==='due'?`<span class="pill due">Due<em>${money(u.rent)}</em></span>`:`<span class="pill none">${u.rent?money(u.rent):'—'}</span>`;
       return `<button class="row${live(u)?'':' dim'}" data-u="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent):''}</small></span>${pill}</button>`}).join('')+'</div>';
   }
-  $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Tenants tab.'}</p>`;
+  $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
 function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
 function renderGrid(){
@@ -568,10 +602,18 @@ function renderGrid(){
   $('#bh').textContent='Collected by month, '+Y;
   $('#bars').innerHTML=mt.map((v,i)=>`<div><span>${MON[i]}</span><s><i style="width:${v/mx*100}%"></i></s><b>${v?money(v):'—'}</b></div>`).join('');
 }
+const incomeM=(u,m)=>sum(pays(u,m));
+const expM=(u,m)=>{const k=Y+'-'+String(m).padStart(2,'0');return{mx:sum((u.maint||[]).filter(x=>String(x.d).startsWith(k))),tx:sum(txPays(u).filter(x=>String(x.d).startsWith(k)))}};
+function plYear(u){let inc=0,mxT=0,txT=0;const months=[];for(let m=1;m<=12;m++){const i=incomeM(u,m),e=expM(u,m);inc+=i;mxT+=e.mx;txT+=e.tx;months.push({m,i,e:e.mx+e.tx,mx:e.mx,tx:e.tx})}return{inc,mxT,txT,exp:mxT+txT,net:inc-mxT-txT,months}}
 function renderTenants(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
   const q5=($('#q5').value||'').toLowerCase();
-  $('#tlist').innerHTML=units().filter(u=>!q5||[u.name,u.addr,u.acct,u.loc,u.phone,u.email,u.notes,...(u.log||[]).map(x=>x.t)].join(' ').toLowerCase().includes(q5)).map(u=>{const l=lastLog(u);return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}${safeUrl(u.lease)?' · lease on file':''}</small>${l?`<span class="last">${esc(new Date(l.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(l.t)}</span>`:''}</span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')||`<p class="empty">${data.units.length?'No tenants match.':'No tenants yet.'}</p>`;
+  const U=units().filter(u=>!q5||[u.name,u.addr,u.acct,u.loc,u.phone,u.email,u.notes,...(u.log||[]).map(x=>x.t)].join(' ').toLowerCase().includes(q5));
+  let h='';
+  for(const l of locs()){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
+    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const lg=lastLog(u),pl=plYear(u);
+      return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.name)}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent)+'/mo':''}${safeUrl(u.lease)?' · lease on file':''}</small>${lg?`<span class="last">${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}</span>`:''}</span><span style="text-align:right"><b class="${pl.net<0?'neg':''}" title="Net ${Y}: rent collected minus maintenance and taxes">${pl.inc||pl.exp?money(pl.net):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')+'</div>';}
+  $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo}`;
 }
 
@@ -782,7 +824,7 @@ function openPanel(sel){
   if(d.open)d.close();
   if(wide()){d.classList.add('side');document.body.classList.add('side');setTopH();d.show()}
   else{d.classList.remove('side');d.showModal()}
-  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
+  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"],#plrows [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
   selQ=k?k()||null:null;applySel();
 }
 $$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
@@ -791,7 +833,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.s
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- views ---------- */
-function route(){const v=['month','grid','tenants','taxes','todo','maint'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['month','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
@@ -852,7 +894,7 @@ document.addEventListener('click',e=>{
 let editing=null,delArm=false;
 function openUnit(id){
   editing=id;const u=data.units.find(x=>x.id===id)||{status:'active',loc:locs()[0]||''};
-  $('#udh').textContent=id?'Edit tenant':'Add tenant';
+  $('#udh').textContent=id?('Unit '+(u.addr||'')+(u.loc?' · '+u.loc:'')):'Add unit';$('#udp').textContent=id?(u.name||'')+' · changes save for everyone':'Changes save for everyone.';fillPL();
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
@@ -866,7 +908,7 @@ $('#uf').addEventListener('submit',async e=>{e.preventDefault();
   const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
   const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:$('#ulease').value.trim(),order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
   $('#ud').close();
-  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]={...n.units[i],...d};else n.units.push(d)}))toast(old?'Tenant updated':'Tenant added');
+  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]={...n.units[i],...d};else n.units.push(d)}))toast(old?'Unit updated':'Unit added');
 });
 $('#udel').onclick=async()=>{
   if(!delArm){delArm=true;$('#udel').textContent='Tap again to delete';return}
@@ -874,6 +916,50 @@ $('#udel').onclick=async()=>{
   if(await mutate('deleted '+u.name,n=>{n.units=n.units.filter(x=>x.id!==u.id)}))
     toast('Deleted '+u.name+'. Past payments are kept.',()=>mutate('restored '+u.name,n=>{if(!n.units.some(x=>x.id===u.id))n.units.push(u)}));
 };
+
+/* ---------- P&L tab ---------- */
+st.pls=st.pls||'net';if(st.plhide===undefined)st.plhide=true;
+function renderPL(){
+  let R=units().map(u=>({u,...plYear(u)}));
+  const T=R.reduce((a,r)=>({inc:a.inc+r.inc,exp:a.exp+r.exp,net:a.net+r.net}),{inc:0,exp:0,net:0});
+  $('#plsum').innerHTML=`<div class="a"><small>Rent collected ${Y}</small><strong>${money(T.inc)}</strong><span>All units</span></div>
+   <div class="b"><small>Maintenance + taxes ${Y}</small><strong>${money(T.exp)}</strong><span>${T.inc?Math.round(T.exp/T.inc*100)+'% of rent':'—'}</span></div>
+   <div><small>Net ${Y}</small><strong>${money(T.net)}</strong><span>${(k=>k===1?'1 unit':k+' units')(R.filter(r=>r.net<0).length)} losing money</span></div>`;
+  $$('#pls button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.pls));$('#plhide').checked=st.plhide;
+  if(st.plhide)R=R.filter(r=>r.inc||r.exp);
+  if(st.pls==='net')R.sort((a,b)=>b.net-a.net);
+  const mx=Math.max(1,...R.map(r=>Math.max(r.inc,r.exp)));
+  $('#plrows').innerHTML=R.map(r=>{const u=r.u,tip=`${u.addr?'Unit '+u.addr:u.name}, ${Y}: rent ${money(r.inc)}, maintenance ${money(r.mxT)}, taxes ${money(r.txT)}, net ${money(r.net)}`;
+    return `<button class="plr" data-e="${esc(u.id)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span><b>${esc(u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.name)} · ${esc(u.loc||'')}</small></span>
+    <span class="tr"><s style="width:${r.inc/mx*100}%;background:var(--em)"></s><s style="width:${r.exp/mx*100}%;background:light-dark(#d8577a,#ff8fab)"></s></span>
+    <span class="nt${r.net<0?' neg':''}">${money(r.net)}</span></button>`}).join('')||'<p class="empty">No rent, maintenance or taxes recorded for this year.</p>';
+}
+$('#pls').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.pls=b.dataset.s;renderPL()});
+$('#plhide').onchange=e=>{st.plhide=e.target.checked;renderPL()};
+$('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(r)openUnit(r.dataset.e)});
+
+/* ---------- unit profit / loss ---------- */
+function fillPL(){
+  const u=data.units.find(x=>x.id===editing);if(!u){$('#upl').innerHTML='';return}
+  const p=plYear(u),W=360,H=150,top=6,bot=130;
+  const mxI=Math.max(0,...p.months.map(x=>x.i)),mxE=Math.max(0,...p.months.map(x=>x.e)),rng=Math.max(1,mxI+mxE);
+  const mid=top+(bot-top)*(mxI||!mxE?Math.max(.25,Math.min(.85,mxI/rng)):.15),sc=Math.max(mxI/(mid-top),mxE/(bot-mid),1e-9);
+  const bw=W/12,b=Math.min(16,bw*0.55);
+  let bars='';
+  p.months.forEach((x,k)=>{const cx=k*bw+bw/2,hi=x.i/sc,he=x.e/sc;
+    const tip=`${FULL[x.m-1]} ${Y}: rent ${money(x.i)}, maintenance ${money(x.mx)}, taxes ${money(x.tx)}, net ${money(x.i-x.e)}`;
+    bars+=`<g class="plm" data-tip="${esc(tip)}"><title>${esc(tip)}</title><rect x="${k*bw}" y="${top}" width="${bw}" height="${bot-top}" fill="transparent"/>`+
+      (hi>0?`<path d="M${cx-b/2},${mid} v${-Math.max(0,hi-3)} q0,-3 3,-3 h${b-6} q3,0 3,3 v${Math.max(0,hi-3)} z" fill="var(--em)"/>`:'')+
+      (he>0?`<path d="M${cx-b/2},${mid+2} v${Math.max(0,he-5)} q0,3 3,3 h${b-6} q3,0 3,-3 v${-Math.max(0,he-5)} z" fill="light-dark(#d8577a,#ff8fab)"/>`:'')+
+      `<text x="${cx}" y="${H-4}" text-anchor="middle">${MON[x.m-1][0]}</text></g>`});
+  $('#upl').innerHTML=`<div class="pl">
+    <div class="plt"><div><small>Rent collected</small><b>${money(p.inc)}</b></div><div><small>Maintenance + taxes</small><b>${money(p.exp)}</b></div><div class="${p.net<0?'neg':'pos'}"><small>Net ${Y}</small><b>${money(p.net)}</b></div></div>
+    <div class="plk"><span><i style="background:var(--em)"></i>Rent in</span><span><i style="background:light-dark(#d8577a,#ff8fab)"></i>Maintenance + taxes out</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly rent collected versus maintenance and taxes for ${esc(u.addr||u.name)} in ${Y}. Net ${money(p.net)}.">${bars}<line x1="0" x2="${W}" y1="${mid+1}" y2="${mid+1}" stroke="var(--line)" stroke-width="1"/></svg>
+    <p class="note" id="pln" style="margin:2px 0 0">Taxes ${money(p.txT)} · maintenance ${money(p.mxT)}. Hover or tap a month for details.</p></div>`;
+}
+
+$('#upl').addEventListener('click',e=>{const g=e.target.closest('.plm');if(!g)return;$$('#upl .plm').forEach(x=>x.classList.toggle('on',x===g));$('#pln').textContent=g.dataset.tip});
 
 /* ---------- status log ---------- */
 function fillLog(){
