@@ -177,6 +177,7 @@ dialog .body{padding:16px 20px 20px}
 .todo .who{margin-right:10px}
 .tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
 .todo .od{color:light-dark(#b0223f,#ffa9bd);font-weight:700}
+@media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
 @media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 .pill.soon{border:2px dashed var(--em)}
 #printArea{display:none}
@@ -283,7 +284,7 @@ nav.tabs .sm{display:none}
   </section>
 
   <section data-view="todo">
-    <div class="bar"><button class="btn pri" id="addt">Add to-do</button>
+    <div class="bar todobar"><button class="btn pri" id="addt">Add to-do</button>
       <div class="seg" id="tdw"><button data-w="all" aria-pressed="true">Everyone</button><button data-w="Rich">Rich</button><button data-w="Ken">Ken</button><button data-w="Rob">Rob</button></div>
       <label class="chk"><input type="checkbox" id="tdone"> Show done</label>
     </div>
@@ -610,7 +611,7 @@ function renderTodos(){
   let h='';
   if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=`<div class="grp">${w} · ${g.length} open</div><div class="rows">${g.map(row).join('')}</div>`}}
   else h+=open.length?`<div class="rows">${open.map(row).join('')}</div>`:'';
-  if(!open.length)h+=`<p class="empty">Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}. Tap Add to-do to create one.</p>`;
+  if(!open.length)h+=`<div class="card" style="margin:8px 0"><p style="margin:0"><b>Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}.</b></p><p class="note" style="margin:4px 0 0">Tap Add to-do to create one${done.length&&!st.tdone?', or check Show done to see '+done.length+' finished':''}.</p></div>`;
   if(st.tdone&&done.length)h+=`<div class="grp">Done</div><div class="rows">${done.map(row).join('')}</div>`;
   $('#todos').innerHTML=h;
 }
