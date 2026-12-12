@@ -267,6 +267,8 @@ nav.tabs .sm{display:none}
 @media(min-width:701px){nav.tabs{position:sticky;top:var(--toph,0px);z-index:13;background:var(--bg);margin-bottom:0;padding-top:4px}main.wrap>section{padding-top:16px}}
 @media(max-width:700px){#gscroll{max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 92px - var(--sb))}}
 @media(max-width:700px){section[data-view=grid] .shead #pr1,section[data-view=grid] .shead #pr2,section[data-view=grid] .key span:last-child{display:none}section[data-view=grid] .shead select{flex:1 1 0}section[data-view=grid] .shead .key{margin:0}}
+@media(min-width:701px){#gscroll{overflow:visible;overflow-x:clip;max-height:none}body.side #gscroll{overflow-x:auto}body.side #grid thead th{top:0}#grid{min-width:0;width:100%}#grid thead th{top:calc(var(--stick) + var(--sh,0px))}#grid .t{width:200px}}
+@media(min-width:701px) and (max-width:1199px){#grid{font-size:13px}#grid .t{width:150px}#grid td.c button{padding:5px 4px}#grid .tot{padding:6px 4px}}
 @media print{.top,nav.tabs,.shead{position:static}#gscroll{max-height:none;overflow:visible}}
 </style>
 </head>
@@ -516,7 +518,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.12';
+const BUILD='2026-12-12.13';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
