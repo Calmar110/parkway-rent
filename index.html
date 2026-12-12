@@ -165,6 +165,19 @@ dialog .body{padding:16px 20px 20px}
 @media(max-width:760px){#tsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3){display:block}#tsum strong{font-size:20px}}
 .f label.chk{display:flex;font-weight:500}
 .f .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;-webkit-appearance:auto;appearance:auto}
+.todo{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:60px}
+.todo .ck{width:48px;height:100%;min-height:58px;border:0;background:transparent;display:grid;place-items:center}
+.todo .ck i{display:block;width:24px;height:24px;border:2px solid var(--ink);border-radius:7px}
+.todo.done .ck i{background:var(--em);border-color:var(--em);position:relative}
+.todo.done .ck i::after{content:"";position:absolute;left:6px;top:1px;width:7px;height:13px;border:solid #04140d;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.todo .tx{border:0;background:transparent;text-align:left;padding:10px 6px;min-height:58px}
+.todo .tx b{display:block;font-weight:700;line-height:1.25}
+.todo.done .tx b{text-decoration:line-through;color:var(--mute);font-weight:500}
+.todo .tx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.todo .who{margin-right:10px}
+.tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
+.todo .od{color:light-dark(#b0223f,#ffa9bd);font-weight:700}
+@media(max-width:700px){nav.tabs a{font-size:13px;padding:12px 2px}}
 .pill.soon{border:2px dashed var(--em)}
 [hidden]{display:none!important}
 </style>
@@ -188,7 +201,7 @@ dialog .body{padding:16px 20px 20px}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a></nav>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a></nav>
 
   <section data-view="month">
     <div class="chips" id="chips"></div>
@@ -225,6 +238,14 @@ dialog .body{padding:16px 20px 20px}
       </div>
       <p class="note">Every change is saved as a commit in the data repository, so nothing is ever truly lost.</p>
     </div>
+  </section>
+
+  <section data-view="todo">
+    <div class="bar"><button class="btn pri" id="addt">Add to-do</button>
+      <div class="seg" id="tdw"><button data-w="all" aria-pressed="true">Everyone</button><button data-w="Rich">Rich</button><button data-w="Ken">Ken</button><button data-w="Rob">Rob</button></div>
+      <label class="chk"><input type="checkbox" id="tdone"> Show done</label>
+    </div>
+    <div id="todos"></div>
   </section>
 
   <section data-view="taxes">
@@ -282,6 +303,20 @@ dialog .body{padding:16px 20px 20px}
   </form>
 </dialog>
 
+<dialog id="dd">
+  <header><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
+  <form class="body f" id="df">
+    <label class="w">What needs doing<textarea id="dt" rows="2" required maxlength="500"></textarea></label>
+    <label>Assigned to<select id="dw"><option>Rich</option><option>Ken</option><option>Rob</option></select></label>
+    <label>Due date<input type="date" id="ddue"></label>
+    <label class="w">Unit (optional)<select id="du"></select></label>
+    <label class="w">Details<textarea id="dn" rows="3" maxlength="2000"></textarea></label>
+    <label class="chk w"><input type="checkbox" id="ddn"> Done</label>
+    <p class="w note" id="dmeta"></p>
+    <div class="acts w"><button type="button" class="btn danger l" id="ddel">Delete</button><button type="button" class="btn ghost" id="dclose">Cancel</button><button class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="td">
   <header><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
   <div class="body">
@@ -324,8 +359,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let cfg=LS.get('pw-cfg',null);
 let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
 let Y=CY,M=CM,busy=0;
-const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true},LS.get('pw-ui',{}));
-const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide});
+const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false},LS.get('pw-ui',{}));
+const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone});
 
 /* ---------- GitHub storage ---------- */
 const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
@@ -399,7 +434,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   $('#ylab').textContent=Y;
-  renderMonth();renderGrid();renderTenants();renderTaxes();
+  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
@@ -477,8 +512,60 @@ function renderTaxes(){
   $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
 }
 
+const PEOPLE=['Rich','Ken','Rob'];
+function renderTodos(){
+  $$('#tdw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===st.tw));$('#tdone').checked=st.tdone;
+  const T=(data.todos||[]).filter(t=>st.tw==='all'||t.who===st.tw);
+  const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at);
+  const done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const U=Object.fromEntries(data.units.map(u=>[u.id,u]));
+  const row=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN;
+    const dueTxt=t.due?(k<0&&!t.done?`<span class="od">overdue, was due ${esc(fmtD(t.due))}</span>`:k===0&&!t.done?'<span class="od">due today</span>':'due '+esc(fmtD(t.due))):'';
+    return `<div class="todo${t.done?' done':''}"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button><button class="tx" data-td="${esc(t.i)}"><b>${esc(t.t)}</b><small>${[dueTxt,u&&esc(u.name),t.done&&t.doneBy?'done by '+esc(t.doneBy):'',t.n?'has details':''].filter(Boolean).join(' · ')}</small></button><span class="tag who ${esc(t.who)}">${esc(t.who)}</span></div>`};
+  let h='';
+  if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=`<div class="grp">${w} · ${g.length} open</div><div class="rows">${g.map(row).join('')}</div>`}}
+  else h+=open.length?`<div class="rows">${open.map(row).join('')}</div>`:'';
+  if(!open.length)h+=`<p class="empty">Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}. Tap Add to-do to create one.</p>`;
+  if(st.tdone&&done.length)h+=`<div class="grp">Done</div><div class="rows">${done.map(row).join('')}</div>`;
+  $('#todos').innerHTML=h;
+}
+let todoE=null,todoDel=false;
+function openTodo(id){
+  todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken')};
+  $('#ddh').textContent=id?'Edit to-do':'New to-do';
+  $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
+  $('#dmeta').textContent=id?[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. '):'';
+  $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;
+  $('#dd').showModal();$('#dd').scrollTop=0;
+}
+$('#addt').onclick=()=>openTodo(null);
+$('#dclose').onclick=()=>$('#dd').close();
+$('#df').addEventListener('submit',async e=>{e.preventDefault();
+  const id=todoE||uid('d'),old=(data.todos||[]).find(x=>x.i===id),done=$('#ddn').checked;
+  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done};
+  if(done&&!old?.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
+  if(!done){f.doneBy='';f.doneAt=null}
+  $('#dd').close();
+  if(await mutate((old?'updated to-do: ':'added to-do for '+f.who+': ')+f.t,n=>{n.todos=n.todos||[];const x=n.todos.find(v=>v.i===id);if(x)Object.assign(x,f);else n.todos.push({i:id,by:cfg.name,at:Date.now(),...f})}))toast(old?'To-do updated':'To-do added for '+f.who);
+});
+$('#ddel').onclick=async()=>{
+  if(!todoDel){todoDel=true;$('#ddel').textContent='Tap again to delete';return}
+  const id=todoE,t=(data.todos||[]).find(x=>x.i===id);if(!t)return;$('#dd').close();
+  if(await mutate('deleted to-do: '+t.t,n=>{n.todos=(n.todos||[]).filter(v=>v.i!==id)}))
+    toast('To-do deleted',()=>mutate('restored to-do: '+t.t,n=>{n.todos=n.todos||[];if(!n.todos.some(v=>v.i===id))n.todos.push(t)}));
+};
+async function toggleTodo(id){
+  const t=(data.todos||[]).find(x=>x.i===id);if(!t)return;const d=!t.done;
+  if(await mutate((d?'done: ':'reopened: ')+t.t,n=>{const x=(n.todos||[]).find(v=>v.i===id);if(x){x.done=d;x.doneBy=d?cfg.name:'';x.doneAt=d?Date.now():null}}))
+    toast(d?'Marked done':'Reopened',()=>mutate((d?'reopened: ':'done: ')+t.t,n=>{const x=(n.todos||[]).find(v=>v.i===id);if(x){x.done=!d;x.doneBy=t.doneBy||'';x.doneAt=t.doneAt||null}}));
+}
+$('#todos').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){toggleTodo(c.dataset.ck);return}const o=e.target.closest('[data-td]');if(o)openTodo(o.dataset.td)});
+$('#tdw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;st.tw=b.dataset.w;keep();renderTodos()});
+$('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
+
 /* ---------- views ---------- */
-function route(){const v=['month','grid','tenants','taxes'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['month','grid','tenants','taxes','todo'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
