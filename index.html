@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parkway Rent</title>
+<meta name="description" content="Parkway Associates rent ledger">
+<meta name="theme-color" content="#4a1820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Parkway Rent">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0a0a,#e9f4ee);--mute:light-dark(#5b6660,#93aea1);--em:#00a86b;--emd:light-dark(#d3f2e4,#0f3d2a);--pink:light-dark(#ffd6e0,#5a2636);--pinkink:light-dark(#4a0f20,#ffe3ea);--line:light-dark(#dcdfdd,#1c3a2c);--soft:light-dark(#f4f8f6,#0a2018);--card:light-dark(#fff,#071b12);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+body:has(dialog[open]){overflow:hidden}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+h1,h2,h3{line-height:1.05;margin:0}
+h1{font-size:clamp(26px,5vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;font-weight:800;margin:26px 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.btn.pri{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.btn.em{background:var(--em);color:#04140d;border-color:var(--em)}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:#c8304f;color:#c8304f}
+.btn:disabled{opacity:.45}
+.top{background:#3a1a20 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect x='0' y='0' width='4' height='160' fill='%23241f21'/%3E%3Crect x='4' y='0' width='26' height='160' fill='%236e1c27'/%3E%3Crect x='30' y='0' width='2' height='160' fill='%23e8e2e2'/%3E%3Crect x='32' y='0' width='2' height='160' fill='%236e1c27'/%3E%3Crect x='34' y='0' width='2' height='160' fill='%23e8e2e2'/%3E%3Crect x='36' y='0' width='40' height='160' fill='%236e1c27'/%3E%3Crect x='76' y='0' width='4' height='160' fill='%23241f21'/%3E%3Crect x='80' y='0' width='14' height='160' fill='%231e4a3f'/%3E%3Crect x='94' y='0' width='3' height='160' fill='%23241f21'/%3E%3Crect x='97' y='0' width='19' height='160' fill='%231e4a3f'/%3E%3Crect x='116' y='0' width='2' height='160' fill='%236e1c27'/%3E%3Crect x='118' y='0' width='19' height='160' fill='%231e4a3f'/%3E%3Crect x='137' y='0' width='3' height='160' fill='%23241f21'/%3E%3Crect x='140' y='0' width='16' height='160' fill='%231e4a3f'/%3E%3Crect x='156' y='0' width='4' height='160' fill='%23241f21'/%3E%3Cg opacity='.5'%3E%3Crect x='0' y='0' width='160' height='4' fill='%23241f21'/%3E%3Crect x='0' y='4' width='160' height='26' fill='%236e1c27'/%3E%3Crect x='0' y='30' width='160' height='2' fill='%23e8e2e2'/%3E%3Crect x='0' y='32' width='160' height='2' fill='%236e1c27'/%3E%3Crect x='0' y='34' width='160' height='2' fill='%23e8e2e2'/%3E%3Crect x='0' y='36' width='160' height='40' fill='%236e1c27'/%3E%3Crect x='0' y='76' width='160' height='4' fill='%23241f21'/%3E%3Crect x='0' y='80' width='160' height='14' fill='%231e4a3f'/%3E%3Crect x='0' y='94' width='160' height='3' fill='%23241f21'/%3E%3Crect x='0' y='97' width='160' height='19' fill='%231e4a3f'/%3E%3Crect x='0' y='116' width='160' height='2' fill='%236e1c27'/%3E%3Crect x='0' y='118' width='160' height='19' fill='%231e4a3f'/%3E%3Crect x='0' y='137' width='160' height='3' fill='%23241f21'/%3E%3Crect x='0' y='140' width='160' height='16' fill='%231e4a3f'/%3E%3Crect x='0' y='156' width='160' height='4' fill='%23241f21'/%3E%3C/g%3E%3C/svg%3E") 0 0/160px 160px repeat;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:14px}
+.top p{margin:2px 0 0;font-weight:500;font-size:14px}
+.yr{display:flex;align-items:center;gap:4px}
+.yr button{width:44px;height:44px;border-radius:12px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:22px;font-weight:800}
+.yr b{font-size:26px;font-weight:800;min-width:72px;text-align:center}
+#sync{font-size:13px;font-weight:700}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+nav.tabs a{padding:12px 16px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav.tabs a[aria-current]{color:var(--ink);border-color:var(--ink)}
+@media(max-width:700px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:4px 8px calc(4px + var(--sb));gap:0}
+  nav.tabs a{flex:1;text-align:center;border:0;margin:0;padding:12px 4px;font-size:15px;border-radius:10px}
+  nav.tabs a[aria-current]{background:var(--emd)}
+  main{padding-bottom:calc(84px + var(--sb))}
+  .wrap{padding:0 12px}
+}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;scroll-snap-align:center;min-width:56px;min-height:44px;border-radius:22px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:0 12px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.now:not([aria-pressed=true]){border-color:var(--em)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:0 0 16px;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.sum>div{padding:14px 16px}
+.sum>div+div{border-left:2px solid var(--ink)}
+@media(max-width:760px){.sum{grid-template-columns:1fr 1fr}.sum>div{padding:12px 14px}.sum>div+div{border-left:2px solid var(--ink)}.sum>div:nth-child(3){display:none}.sum strong{font-size:24px}.sum span{font-size:13px}}
+.sum .a{background:var(--emd)}.sum .b{background:var(--pink);color:var(--pinkink)}
+.sum small{display:block;font-weight:700;font-size:14px}
+.sum strong{display:block;font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.1;margin:2px 0}
+.sum span{font-size:14px}
+.meter{height:10px;border-radius:5px;background:var(--bg);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--em)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.bar input[type=search],.bar select{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.bar input[type=search]{flex:1 1 200px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:42px;border:0;background:var(--bg);padding:0 14px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--em)}
+.grp{font-size:14px;font-weight:800;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:10px;margin:14px 0 6px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;min-height:60px}
+.row b{display:block;font-weight:700;line-height:1.25}
+.row small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.pill{font-size:14px;font-weight:800;border-radius:9px;padding:6px 10px;text-align:right;line-height:1.2;white-space:nowrap}
+.pill em{display:block;font-style:normal;font-weight:500;font-size:12px;opacity:.85}
+.pill.full{background:var(--emd)}
+.pill.part{background:var(--pink);color:var(--pinkink)}
+.pill.due{border:2px dashed light-dark(#e58aa1,#a2506a);color:light-dark(#b0223f,#ffa9bd)}
+.pill.none{color:var(--mute);font-weight:500}
+.row.dim b{color:var(--mute);font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+#grid{min-width:1160px;font-size:14px}
+#grid th,#grid td{border-bottom:1px solid var(--line);padding:0}
+#grid thead th{font-size:13px;text-align:left;padding:8px 6px;color:var(--mute);background:var(--bg)}
+#grid .t{position:sticky;left:0;background:var(--bg);z-index:1;width:220px;padding:6px 10px 6px 0;border-right:2px solid var(--line)}
+#grid .t b{display:block;font-weight:700;line-height:1.25}
+#grid .t span{color:var(--mute);font-size:13px}
+#grid tr.dim .t b{color:var(--mute);font-weight:500}
+#grid .g th{background:var(--ink);color:var(--bg);text-align:left;padding:8px 10px;font-size:14px}
+#grid .g th:first-child{position:sticky;left:0;z-index:1}
+#grid td.c button{display:block;width:100%;min-height:48px;border:0;background:transparent;text-align:left;padding:5px 6px;line-height:1.2}
+@media(hover:hover){#grid td.c button:hover{background:var(--soft)}.row:hover{border-color:var(--ink)}}
+#grid td.full button{background:var(--emd)}
+#grid td.part button{background:var(--pink);color:var(--pinkink)}
+#grid td.due button{box-shadow:inset 0 0 0 1px light-dark(#f0a8ba,#8b3d52)}
+#grid td.due button:empty::after{content:"due";color:light-dark(#c8304f,#ff9db4);font-size:13px}
+#grid td.c em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+#grid td.part em{color:inherit;opacity:.8}
+#grid td.cur{border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+#grid .tot{font-weight:800;text-align:right;padding:6px 8px;white-space:nowrap}
+#grid tfoot td{font-weight:800;padding:10px 6px;border-top:2px solid var(--ink);border-bottom:0}
+.bars{display:grid;gap:6px;max-width:900px}
+.bars div{display:grid;grid-template-columns:40px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:14px}
+.bars s{display:block;height:20px;background:var(--emd);border-radius:4px;text-decoration:none}
+.bars s i{display:block;height:100%;background:var(--em);border-radius:4px}
+.bars b{text-align:right}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--emd)}
+.tag.vacant,.tag.out{background:var(--pink);color:var(--pinkink)}
+.tag.sold{background:var(--soft);color:var(--mute)}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px;margin:20px 0}
+.card p{margin:0 0 10px}
+dialog{border:2px solid var(--ink);border-radius:18px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(4,20,13,.55)}
+@media(max-width:600px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:2px 0 0;max-height:92dvh;padding-bottom:var(--sb)}}
+dialog header{background:var(--em);color:#04140d;padding:16px 20px;position:sticky;top:0;z-index:1}
+dialog header h3:focus{outline:0}dialog header h3{font-size:21px;line-height:1.15}
+dialog header p{margin:4px 0 0;font-size:15px}
+dialog .body{padding:16px 20px 20px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.f .w{grid-column:1/-1}
+.f input,.f select,.f textarea{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-weight:400;width:100%;-webkit-appearance:none;appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:flex-end}
+.acts .l{margin-right:auto}
+.quick{width:100%;margin:0 0 14px;min-height:54px;font-size:17px}
+.plist{margin:0 0 14px;padding:0;list-style:none;border:2px solid var(--line);border-radius:12px}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist li span{font-size:13px;color:var(--mute);display:block}
+.plist .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:22px;color:var(--mute)}
+.plist .sumrow{font-weight:800;background:var(--soft)}
+.empty{padding:12px;color:var(--mute);font-size:15px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);background:#0a0a0a;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:none;gap:12px;align-items:center;z-index:30;width:max-content;max-width:calc(100% - 24px)}
+@media(max-width:700px){#toast{bottom:calc(84px + var(--sb))}}
+#toast.on{display:flex}
+#toast button{min-height:40px;border:0;border-radius:10px;background:var(--em);color:#04140d;font-weight:800;padding:0 14px}
+#setup{max-width:520px;margin:30px auto;padding:0 16px}
+#setup h2{font-size:28px;margin:0 0 8px}
+#setup .err{background:var(--pink);color:var(--pinkink);padding:10px 14px;border-radius:12px;margin:0 0 14px;font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div><h1>Parkway Associates</h1><p>Rent ledger · <span id="sync">Starting…</span></p></div>
+  <div class="yr"><button id="yprev" aria-label="Previous year">‹</button><b id="ylab"></b><button id="ynext" aria-label="Next year">›</button></div>
+</div></div>
+
+<section id="setup" hidden>
+  <h2>Connect this device</h2>
+  <p class="note" style="margin-bottom:16px">Ken can give you the access token. It's saved on this device only, so you enter it once.</p>
+  <div class="err" id="serr" hidden></div>
+  <form id="sf" class="f">
+    <label class="w">Your name<input id="sname" autocomplete="name" required placeholder="Ken, Rich or Rob"></label>
+    <label class="w">Data repository<input id="srepo" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="owner/parkway-rent-data"></label>
+    <label class="w">Access token<input id="stok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required placeholder="github_pat_…"></label>
+    <div class="acts w"><button class="btn pri" style="width:100%">Connect</button></div>
+  </form>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Tenants</a></nav>
+
+  <section data-view="month">
+    <div class="chips" id="chips"></div>
+    <div class="sum" id="sum"></div>
+    <div class="bar">
+      <div class="seg" id="mf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Still due</button><button data-f="paid">Paid</button></div>
+      <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
+    </div>
+    <div id="mlist"></div>
+  </section>
+
+  <section data-view="grid">
+    <div class="bar">
+      <input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
+      <select id="loc" aria-label="Location"></select>
+      <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label>
+    </div>
+    <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #f0a8ba"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
+    <div class="scroll"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <h2 id="bh"></h2>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section data-view="tenants">
+    <div class="bar"><button class="btn pri" id="addu">Add tenant</button></div>
+    <div class="rows" id="tlist"></div>
+    <div class="card">
+      <p><b>This device</b><br><span id="who"></span></p>
+      <div class="bar" style="margin:0">
+        <button class="btn ghost" id="csv">Copy as CSV</button>
+        <button class="btn ghost" id="bak">Download backup</button>
+        <button class="btn ghost" id="hist">Change history</button>
+        <button class="btn danger" id="out">Disconnect</button>
+      </div>
+      <p class="note">Every change is saved as a commit in the data repository, so nothing is ever truly lost.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="pd">
+  <header><h3 id="pdh" tabindex="-1" autofocus>Record payment</h3><p id="pdp"></p></header>
+  <div class="body">
+    <div class="f" style="margin-bottom:14px">
+      <label class="w">Tenant<select id="pu"></select></label>
+      <label class="w">Rent for<select id="pm"></select></label>
+    </div>
+    <button class="btn em quick" id="pq" type="button" hidden></button>
+    <ul class="plist" id="pl"></ul>
+    <form id="pf" class="f">
+      <label>Date paid<input type="date" id="pdt" required></label>
+      <label>Amount<input type="text" id="pa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label class="w">Check # or note<input id="pn" maxlength="200" placeholder="Optional"></label>
+      <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="ud">
+  <header><h3 id="udh" tabindex="-1" autofocus>Tenant</h3><p>Changes save for everyone.</p></header>
+  <form class="body f" id="uf">
+    <label class="w">Tenant name<input id="un" required maxlength="120"></label>
+    <label>Account #<input id="ua" maxlength="20" inputmode="numeric"></label>
+    <label>Address / unit<input id="uad" maxlength="60"></label>
+    <label>Location<input id="ul" list="locs" maxlength="60"></label>
+    <label>Monthly rent<input id="ur" inputmode="decimal" autocomplete="off"></label>
+    <label>Status<select id="us"><option value="active">Active</option><option value="vacant">Vacant</option><option value="out">Moved out</option><option value="sold">Sold</option></select></label>
+    <label>Phone<input id="uph" type="tel" maxlength="40"></label>
+    <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
+    <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
+    <div class="acts w"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
+  </form>
+</dialog>
+<datalist id="locs"></datalist>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script>
+{
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const FILE='data.json';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return (+m)+'/'+(+d)+'/'+y.slice(2)};
+const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)?Math.round(n*100)/100:NaN};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const NOW=new Date(),CY=NOW.getFullYear(),CM=NOW.getMonth()+1;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let cfg=LS.get('pw-cfg',null);
+let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
+let Y=CY,M=CM,busy=0;
+const st=Object.assign({q:'',loc:'all',hide:true,mf:'all'},LS.get('pw-ui',{}));
+const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide});
+
+/* ---------- GitHub storage ---------- */
+const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
+class GHErr extends Error{constructor(s,m){super(m);this.status=s}}
+async function load(){
+  const r=await api('/contents/'+FILE);
+  if(r.status===404){const rr=await api('');if(!rr.ok)throw new GHErr(rr.status,'repo');data={units:[],ledger:{}};sha=null;return}
+  if(!r.ok)throw new GHErr(r.status,'load');
+  const j=await r.json();let txt;
+  if(j.content)txt=b64d(j.content);
+  else{const raw=await api('/contents/'+FILE,{headers:{Accept:'application/vnd.github.raw+json'}});txt=await raw.text()}
+  const d=JSON.parse(txt);d.units=d.units||[];d.ledger=d.ledger||{};
+  data=d;sha=j.sha;LS.set('pw-cache',data);LS.set('pw-sha',sha);
+}
+async function put(next,msg){
+  const r=await api('/contents/'+FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(JSON.stringify(next,null,1)),...(sha?{sha}:{})})});
+  if(!r.ok)throw new GHErr(r.status,'save');
+  return (await r.json()).content.sha;
+}
+/* apply a change; on a conflict with someone else's save, reload their version and re-apply */
+async function mutate(msg,fn){
+  busy++;sync('Saving…');
+  try{
+    for(let i=0;i<4;i++){
+      const next=JSON.parse(JSON.stringify(data));fn(next);
+      try{const s=await put(next,cfg.name+': '+msg);data=next;sha=s;LS.set('pw-cache',data);LS.set('pw-sha',sha);render();sync('Saved');return true}
+      catch(e){if(e.status===409||e.status===422){await load();continue}throw e}
+    }
+    throw new GHErr(409,'conflict');
+  }catch(e){handle(e);return false}
+  finally{busy--}
+}
+function handle(e){
+  console.error(e);
+  if(e.status===401){showSetup('The access token was refused or has expired. Ask Ken for a new one.');return}
+  if(e.status===403){sync('Not saved');toast('This token is not allowed to save. It needs Contents: read and write.');return}
+  if(e.status===404||e.message==='repo'){showSetup('Could not find that data repository, or the token has no access to it.');return}
+  sync(navigator.onLine?'Not saved':'Offline');toast(navigator.onLine?'Could not save. Try again in a moment.':'You are offline. Changes need a connection.');
+}
+async function refresh(quiet){
+  if(!cfg||busy||$('dialog[open]'))return;
+  if(!quiet)sync('Checking…');
+  try{const old=sha;await load();if(sha!==old||!quiet)render();sync('Up to date')}
+  catch(e){if(e.status===401||e.status===404||e.message==='repo')handle(e);else sync(navigator.onLine?'Could not reach GitHub':'Offline, showing saved copy')}
+}
+function sync(t){$('#sync').textContent=t}
+
+/* ---------- helpers ---------- */
+const units=()=>[...data.units].sort((a,b)=>(a.order||0)-(b.order||0));
+const ly=()=>data.ledger[Y]||{};
+const pays=(u,m,y=Y)=>((data.ledger[y]||{})[u.id]||{})['m'+m]||[];
+const sum=a=>a.reduce((s,p)=>s+(+p.a||0),0);
+const due=m=>Y<CY||(Y===CY&&m<=CM);
+const live=u=>u.status==='active';
+function state(u,m){const s=sum(pays(u,m));if(s>0)return u.rent&&s<u.rent-0.5?'part':'full';return live(u)&&u.rent&&due(m)?'due':''}
+const hasPays=u=>Object.values(ly()[u.id]||{}).some(v=>Array.isArray(v)&&v.length);
+const locs=()=>[...new Set(units().map(u=>u.loc||'Other'))];
+const match=(u,q)=>!q||[u.name,u.addr,u.acct,u.notes].join(' ').toLowerCase().includes(q.toLowerCase());
+const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,0);
+
+/* ---------- render ---------- */
+function render(){
+  $('#ylab').textContent=Y;
+  renderMonth();renderGrid();renderTenants();
+  $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
+  if($('#pd').open)fillPay();
+}
+function renderMonth(){
+  $('#chips').innerHTML=MON.map((m,i)=>`<button data-m="${i+1}" aria-pressed="${i+1===M}" class="${Y===CY&&i+1===CM?'now':''}">${m}</button>`).join('');
+  const sel=$('#chips [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
+  const U=units(),got=U.reduce((s,u)=>s+sum(pays(u,M)),0),sch=scheduled();
+  const owe=U.filter(u=>live(u)&&u.rent&&['due','part'].includes(state(u,M)));
+  const short=owe.reduce((s,u)=>s+(u.rent-sum(pays(u,M))),0);
+  let yt=0;for(const u of U)for(let m=1;m<=12;m++)yt+=sum(pays(u,m));
+  $('#sum').innerHTML=`<div class="a"><small>Collected for ${MON[M-1]}</small><strong>${money(got)}</strong><span>of ${money(sch)} scheduled rent</span><div class="meter"><i style="width:${Math.min(100,sch?got/sch*100:0)}%"></i></div></div>
+   <div class="b"><small>${due(M)?'Still due':'Not yet due'}</small><strong>${owe.length} ${owe.length===1?'tenant':'tenants'}</strong><span>${owe.length?money(short)+' outstanding':'Everyone is paid up.'}</span></div>
+   <div><small>Collected in ${Y}</small><strong>${money(yt)}</strong><span>All months, all tenants</span></div>`;
+  const q=st.q;let h='';
+  for(const l of locs()){
+    const g=U.filter(u=>(u.loc||'Other')===l&&match(u,q)&&(live(u)||sum(pays(u,M))>0)).filter(u=>{const s=state(u,M);return st.mf==='all'||(st.mf==='due'?['due','part'].includes(s):['full','part'].includes(s))});
+    if(!g.length)continue;
+    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M);
+      const pill=k==='full'?`<span class="pill full">${money(s)}<em>${p.length>1?p.length+' payments':'paid '+esc(fmtD(p[0].d))}</em></span>`:k==='part'?`<span class="pill part">${money(s)}<em>short ${money(u.rent-s)}</em></span>`:k==='due'?`<span class="pill due">Due<em>${money(u.rent)}</em></span>`:`<span class="pill none">${u.rent?money(u.rent):'—'}</span>`;
+      return `<button class="row${live(u)?'':' dim'}" data-u="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent):''}</small></span>${pill}</button>`}).join('')+'</div>';
+  }
+  $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Tenants tab.'}</p>`;
+}
+function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
+function renderGrid(){
+  const L=locs();if(st.loc!=='all'&&!L.includes(st.loc))st.loc='all';
+  $('#loc').innerHTML='<option value="all">All locations</option>'+L.map(l=>`<option${l===st.loc?' selected':''}>${esc(l)}</option>`).join('');
+  $('#hide').checked=st.hide;
+  const cm=Y===CY?CM:0;
+  $('#grid thead').innerHTML='<tr><th class="t">Tenant</th>'+MON.map((m,i)=>`<th>${m}</th>`).join('')+'<th class="tot">Total</th></tr>';
+  const V=vis();let h='';
+  for(const l of L){const g=V.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
+    h+=`<tr class="g"><th>${esc(l)}</th><th colspan="13"></th></tr>`;
+    for(const u of g){let rt=0;
+      h+=`<tr class="${live(u)?'':'dim'}"><td class="t"><b>${esc(u.name)}</b><span>${esc(u.addr||'')}${u.acct?' · #'+esc(u.acct):''} · ${u.rent?money(u.rent):'no rent set'}</span></td>`;
+      for(let m=1;m<=12;m++){const p=pays(u,m),s=sum(p);rt+=s;
+        h+=`<td class="c ${state(u,m)}${m===cm?' cur':''}"><button data-u="${esc(u.id)}" data-m="${m}" aria-label="${esc(u.name)}, ${FULL[m-1]}">${p.length?`${money(s)}<em>${p.length>1?p.length+' pmts':esc(fmtD(p[0].d))}</em>`:''}</button></td>`}
+      h+=`<td class="tot">${rt?money(rt):''}</td></tr>`}}
+  $('#grid tbody').innerHTML=h||'<tr><td class="empty" colspan="14">No tenants match.</td></tr>';
+  let f='<tr><td class="t">Total shown</td>',all=0;
+  for(let m=1;m<=12;m++){const s=V.reduce((a,u)=>a+sum(pays(u,m)),0);all+=s;f+=`<td class="${m===cm?'cur':''}">${s?money(s):''}</td>`}
+  $('#grid tfoot').innerHTML=f+`<td class="tot">${money(all)}</td></tr>`;
+  const mt=MON.map((_,i)=>units().reduce((a,u)=>a+sum(pays(u,i+1)),0)),mx=Math.max(...mt,1);
+  $('#bh').textContent='Collected by month, '+Y;
+  $('#bars').innerHTML=mt.map((v,i)=>`<div><span>${MON[i]}</span><s><i style="width:${v/mx*100}%"></i></s><b>${v?money(v):'—'}</b></div>`).join('');
+}
+function renderTenants(){
+  const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
+  $('#tlist').innerHTML=units().map(u=>`<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')} · ${esc(u.loc||'')}${u.acct?' · #'+esc(u.acct):''}${u.notes?' · '+esc(u.notes):''}</small></span><span style="text-align:right"><b>${u.rent?money(u.rent):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`).join('')||'<p class="empty">No tenants yet.</p>';
+  if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo}`;
+}
+
+/* ---------- views ---------- */
+function route(){const v=['month','grid','tenants'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- toast ---------- */
+let undoFn=null,tt=null;
+function toast(msg,undo){$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3500)}
+$('#tundo').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f&&f()};
+
+/* ---------- payments ---------- */
+let cur={u:null,m:1};
+function fillPay(){
+  const u=data.units.find(x=>x.id===cur.u);
+  $('#pu').value=cur.u||'';$('#pm').value=cur.m;
+  if(!u){$('#pl').innerHTML='<li class="empty">Choose a tenant.</li>';$('#pdh').textContent='Record payment';$('#pdp').textContent=FULL[cur.m-1]+' '+Y;$('#pq').hidden=true;return}
+  const p=pays(u,cur.m),s=sum(p),left=u.rent?Math.max(0,u.rent-s):0;
+  $('#pdh').textContent=u.name;
+  $('#pdp').textContent=`${FULL[cur.m-1]} ${Y} rent${u.addr?' · '+u.addr:''}${u.rent?' · '+money(u.rent)+' a month':''}`;
+  $('#pl').innerHTML=p.length?p.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove payment">×</button></li>`).join('')+(p.length>1?`<li class="sumrow"><div>Total ${money(s)}</div></li>`:''):'<li class="empty">Nothing recorded for this month yet.</li>';
+  $('#pq').hidden=!left;$('#pq').textContent=`Paid in full today · ${money(left)}`;
+  $('#pa').value=left?left.toFixed(2).replace(/\.00$/,''):'';
+}
+function openPay(id,m){
+  cur={u:id,m:m||M};
+  $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#pm').innerHTML=FULL.map((f,i)=>`<option value="${i+1}">${f} ${Y}</option>`).join('');
+  $('#pdt').value=today();$('#pn').value='';
+  fillPay();$('#pd').showModal();$('#pd').scrollTop=0;
+}
+async function addPay(amount,date,note){
+  const u=data.units.find(x=>x.id===cur.u);if(!u)return;
+  const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};
+  $('#pd').close();
+  const y=Y;
+  const ok=await mutate(`${money(amount)} from ${u.name} for ${MON[m-1]} ${y}`,n=>{const L=n.ledger[y]=n.ledger[y]||{};const r=L[u.id]=L[u.id]||{};r['m'+m]=[...(r['m'+m]||[]),item]});
+  if(ok)toast(`Saved ${money(amount)} for ${u.name}, ${MON[m-1]}`);
+}
+$('#pu').onchange=e=>{cur.u=e.target.value;fillPay()};
+$('#pm').onchange=e=>{cur.m=+e.target.value;fillPay()};
+$('#pclose').onclick=()=>$('#pd').close();
+$('#pq').onclick=()=>{const u=data.units.find(x=>x.id===cur.u);if(!u)return;addPay(Math.max(0,u.rent-sum(pays(u,cur.m))),today(),'')};
+$('#pf').addEventListener('submit',e=>{e.preventDefault();const a=num($('#pa').value);if(!(a>0)){$('#pa').focus();return}addPay(a,$('#pdt').value||today(),$('#pn').value.trim())});
+$('#pl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
+  const u=data.units.find(x=>x.id===cur.u),m=cur.m,y=Y,pid=b.dataset.i,gone=pays(u,m).find(x=>String(x.i)===pid);if(!gone)return;
+  const cut=n=>{const L=(n.ledger[y]||{})[u.id];if(L)L['m'+m]=(L['m'+m]||[]).filter(x=>String(x.i)!==pid)};
+  if(await mutate(`removed ${money(+gone.a||0)} from ${u.name} for ${MON[m-1]} ${y}`,cut))
+    toast(`Removed ${money(+gone.a||0)}`,()=>mutate(`restored ${money(+gone.a||0)} for ${u.name}`,n=>{const L=n.ledger[y]=n.ledger[y]||{};const r=L[u.id]=L[u.id]||{};r['m'+m]=[...(r['m'+m]||[]),gone]}));
+});
+document.addEventListener('click',e=>{
+  const r=e.target.closest('#mlist [data-u],#grid button[data-u]');if(r)openPay(r.dataset.u,r.dataset.m?+r.dataset.m:M);
+  const t=e.target.closest('#tlist [data-e]');if(t)openUnit(t.dataset.e);
+  const c=e.target.closest('#chips [data-m]');if(c){M=+c.dataset.m;renderMonth()}
+  const f=e.target.closest('#mf [data-f]');if(f){st.mf=f.dataset.f;$$('#mf button').forEach(b=>b.setAttribute('aria-pressed',b===f));renderMonth()}
+});
+
+/* ---------- tenants ---------- */
+let editing=null,delArm=false;
+function openUnit(id){
+  editing=id;const u=data.units.find(x=>x.id===id)||{status:'active',loc:locs()[0]||''};
+  $('#udh').textContent=id?'Edit tenant':'Add tenant';
+  $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
+  $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
+  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;
+  $('#ud').showModal();$('#ud').scrollTop=0;
+}
+$('#addu').onclick=()=>openUnit(null);
+$('#uclose').onclick=()=>$('#ud').close();
+$('#uf').addEventListener('submit',async e=>{e.preventDefault();
+  const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
+  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
+  $('#ud').close();
+  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]=d;else n.units.push(d)}))toast(old?'Tenant updated':'Tenant added');
+});
+$('#udel').onclick=async()=>{
+  if(!delArm){delArm=true;$('#udel').textContent='Tap again to delete';return}
+  const u=data.units.find(x=>x.id===editing);if(!u)return;$('#ud').close();
+  if(await mutate('deleted '+u.name,n=>{n.units=n.units.filter(x=>x.id!==u.id)}))
+    toast('Deleted '+u.name+'. Past payments are kept.',()=>mutate('restored '+u.name,n=>{if(!n.units.some(x=>x.id===u.id))n.units.push(u)}));
+};
+
+/* ---------- filters, year, tools ---------- */
+$('#q').oninput=e=>{st.q=e.target.value;$('#q2').value=st.q;renderMonth()};
+$('#q2').oninput=e=>{st.q=e.target.value;$('#q').value=st.q;renderGrid()};
+$('#loc').onchange=e=>{st.loc=e.target.value;keep();renderGrid()};
+$('#hide').onchange=e=>{st.hide=e.target.checked;keep();renderGrid()};
+$('#yprev').onclick=()=>{Y--;M=Y===CY?CM:Y<CY?12:1;render()};
+$('#ynext').onclick=()=>{Y++;M=Y===CY?CM:Y<CY?12:1;render()};
+function csv(){
+  const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
+  const rows=[['Acct','Tenant','Address','Location','Rent','Status',...MON.flatMap(m=>[m+' paid',m+' amount']),'Total']];
+  for(const u of units()){let t=0;const r=[u.acct||'',u.name,u.addr||'',u.loc||'',u.rent||'',u.status];
+    for(let m=1;m<=12;m++){const p=pays(u,m),s=sum(p);t+=s;r.push(p.map(x=>fmtD(x.d)).join(' / '),s||'')}
+    r.push(t);rows.push(r)}
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+$('#csv').onclick=async()=>{try{await navigator.clipboard.writeText(csv());toast(`Copied ${Y} as CSV. Paste into a spreadsheet.`)}catch(e){toast('Copy was blocked by the browser.')}};
+$('#bak').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=`parkway-rent-backup-${today()}.json`;document.body.append(a);a.click();a.remove()};
+$('#hist').onclick=()=>{location.href='https://github.com/'+cfg.repo+'/commits/main/'+FILE};
+$('#out').onclick=()=>{if($('#out').dataset.arm){LS.del('pw-cfg');LS.del('pw-cache');LS.del('pw-sha');location.reload()}else{$('#out').dataset.arm=1;$('#out').textContent='Tap again to disconnect'}};
+
+/* ---------- setup ---------- */
+function showSetup(err){
+  $('#app').hidden=true;$('#setup').hidden=false;sync('Not connected');
+  const p=new URLSearchParams(location.search);
+  $('#sname').value=cfg?.name||'';$('#srepo').value=cfg?.repo||p.get('repo')||'';$('#stok').value='';
+  $('#serr').hidden=!err;$('#serr').textContent=err||'';
+}
+$('#sf').addEventListener('submit',async e=>{e.preventDefault();
+  cfg={name:$('#sname').value.trim(),repo:$('#srepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token:$('#stok').value.trim()};
+  sync('Connecting…');
+  try{await load();LS.set('pw-cfg',cfg);start()}catch(err){showSetup(err.status===401?'That token was refused. Check it was copied in full.':'Could not open that repository with this token. Check the name (owner/repo) and that the token has access to it.')}
+});
+function start(){$('#setup').hidden=true;$('#app').hidden=false;route();render();sync(sha?'Up to date':'Ready')}
+
+/* ---------- boot ---------- */
+$('#ylab').textContent=Y;
+if(!cfg)showSetup();
+else{start();refresh(true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+addEventListener('online',()=>refresh(true));
+setInterval(()=>{if(!document.hidden)refresh(true)},60000);
+}
+</script>
+</body>
+</html>
