@@ -177,7 +177,7 @@ dialog .body{padding:16px 20px 20px}
 .todo .who{margin-right:10px}
 .tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
 .todo .od{color:light-dark(#b0223f,#ffa9bd);font-weight:700}
-@media(max-width:700px){nav.tabs a{font-size:13px;padding:12px 2px}}
+@media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 .pill.soon{border:2px dashed var(--em)}
 #printArea{display:none}
 @media print{
@@ -791,7 +791,7 @@ wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#
 
 /* ---------- views ---------- */
 function route(){const v=['month','grid','tenants','taxes','todo','maint'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
-  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));}
+  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
 /* ---------- toast ---------- */
