@@ -253,7 +253,7 @@ nav.tabs .sm{display:none}
 @media(min-width:701px){.chips{gap:4px;padding-bottom:8px}.chips button{min-width:44px;min-height:32px;border-radius:16px;border-width:1.5px;padding:0 10px;font-size:14px}}
 /* wider side panel with two columns (Ken 12/12) */
 :root{--pw:min(500px,42vw)}
-@media(min-width:1300px){:root{--pw:min(880px,52vw)}body.side nav.tabs a{white-space:nowrap;padding:12px 10px}body.side .sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1300px){:root{--pw:min(880px,52vw)}body[data-v=grid]{--pw:min(500px,42vw)}body.side nav.tabs a{white-space:nowrap;padding:12px 10px}body.side .sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ucols>.f+.f{margin-top:12px}
 @container (min-width:700px){.ucols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.ucols>.f+.f{margin-top:0}.ucols h4.h1st{border-top:0;padding-top:0;margin-top:0}}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
@@ -516,7 +516,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-12.10';
+const BUILD='2026-12-12.11';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -905,7 +905,7 @@ wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#
 
 /* ---------- views ---------- */
 function route(){const v=['month','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
-  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
+  document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
 /* ---------- toast ---------- */
