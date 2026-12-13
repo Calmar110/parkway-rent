@@ -260,15 +260,10 @@ nav.tabs .sm{display:none}
 #sum>[data-mf]{cursor:pointer}#sum>[data-mf]:focus-visible{outline:3px solid var(--em);outline-offset:-3px}#sum>[data-mf][aria-pressed=true]:not([data-mf=all]){box-shadow:inset 0 0 0 3px var(--ink)}
 @media(hover:hover){#sum>[data-mf]:hover{filter:brightness(.97)}}
 .chiprow{display:flex;align-items:center;gap:6px}.chiprow .chips{flex:1;min-width:0}
-.ybtn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;cursor:pointer}
-.chiprow .ybtn{margin-bottom:8px}.ybtn i{font-style:normal;font-size:10px}
-.bar .ybtn{min-height:46px;border-radius:12px;padding:0 12px}.bar .ybtn+input[type=search]{flex-basis:140px}
-@media(max-width:700px){.chiprow .ybtn{min-height:44px;margin-bottom:10px}}
-dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;border-width:2px;padding:0;max-height:80dvh}
-.ylist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ylist button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.ylist button small{font-size:11px;font-weight:600;color:var(--mute)}
-.ylist button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ylist button[aria-pressed=true] small{color:inherit}
+.ysel{flex:none;min-height:32px;padding:0 26px 0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fbf8f0'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--bg);font-weight:800;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}.ysel option{background:var(--bg);color:var(--ink)}
+.chiprow .ysel{margin-bottom:8px}
+.bar .ysel{min-height:46px;border-radius:12px;border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fbf8f0'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--bg);padding:0 28px 0 12px;flex:none}.bar .ysel+input[type=search]{flex-basis:140px}
+@media(max-width:700px){.chiprow .ysel{min-height:44px;margin-bottom:10px}}
 .lgt{min-width:760px}@media(max-width:700px){#lgopen{display:none}.lgt{min-width:640px;font-size:13px}}.lgt td{vertical-align:top}.lgt tbody tr:not(.tot){cursor:pointer}.lgt .neg{color:var(--burg);font-weight:700}
 .lgt .lgtax div+div{margin-top:2px}.lgt .lgd{color:var(--mute);font-size:13px}.lgt .lgopen b{color:var(--burg)}.lgt tr.lgnow td:first-child{box-shadow:inset 3px 0 0 var(--brass);padding-left:8px}
 @media(hover:hover){.lgt tbody tr:not(.tot):hover td{background:var(--soft)}}
@@ -311,7 +306,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 
   <section data-view="month">
     <div class="shead">
-    <div class="chiprow"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><div class="chips" id="chips"></div></div>
+    <div class="chiprow"><select class="ysel" aria-label="Year"></select><div class="chips" id="chips"></div></div>
     <div class="sum" id="sum"></div>
     <div class="bar">
             <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
@@ -322,7 +317,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 
   <section data-view="ledger">
     <div class="shead">
-    <div class="bar"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button></div>
+    <div class="bar"><select class="ysel" aria-label="Year"></select><input type="search" id="lgq" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 200px"><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button><button type="button" class="btn em" id="lgstmt">Tenant statement</button></div>
     <div class="sum" id="lgsum"></div>
     </div>
     <div class="scroll"><table class="stbl lgt" id="lgt"></table></div>
@@ -332,7 +327,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
   <section data-view="grid">
     <div class="shead">
     <div class="bar">
-      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
+      <select class="ysel" aria-label="Year"></select><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
       <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label>
       <button class="btn ghost" id="pr1">Print Jan–Jun</button><button class="btn ghost" id="pr2">Print Jul–Dec</button>
@@ -346,7 +341,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 
   <section data-view="tenants">
     <div class="shead">
-    <div class="bar"><button class="btn pri" id="addu">Add unit</button><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
+    <div class="bar"><button class="btn pri" id="addu">Add unit</button><select class="ysel" aria-label="Year"></select><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
     </div>
     <div class="rows" id="tlist"></div>
   </section>
@@ -365,7 +360,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
     <div class="shead">
     <div class="sum" id="msum"></div>
     <div class="bar">
-      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
+      <select class="ysel" aria-label="Year"></select><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
       <div class="seg" id="mfx"><button data-f="year" aria-pressed="true">Units with costs</button><button data-f="all">All units</button></div>
     </div>
     <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
@@ -376,7 +371,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
   <section data-view="pl">
     <div class="shead">
     <div class="sum" id="plsum"></div>
-    <div class="bar"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button>
+    <div class="bar"><select class="ysel" aria-label="Year"></select>
       <div class="seg" id="pls"><button data-s="net" aria-pressed="true">Sort by net</button><button data-s="unit">Sort by unit</button></div>
       <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label>
     </div>
@@ -391,7 +386,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
     <div class="sum" id="tsum"></div>
     <div class="bar">
       <div class="seg" id="tf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Overdue or due soon</button><button data-f="none">No info yet</button></div>
-      <button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
+      <select class="ysel" aria-label="Year"></select><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
       <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label>
     </div>
     <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
@@ -400,7 +395,6 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
   </section>
 </main>
 
-<dialog id="yd" class="ydlg" aria-label="Choose year"><div class="body"><h3 style="margin:0 0 10px;font-size:17px">Choose year</h3><div id="ylist" class="ylist"></div><div class="acts" style="margin-top:12px"><button type="button" class="btn ghost" data-close="yd">Cancel</button></div></div></dialog>
 <dialog id="infod">
   <header><button type="button" class="sidex" data-close="infod" aria-label="Close panel">×</button><h3 tabindex="-1" autofocus>This device</h3><p>Who is signed in, backups and history.</p></header>
   <div class="body">
@@ -549,7 +543,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 
 <script>
 {
-const BUILD='2026-12-13.1';
+const BUILD='2026-12-13.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -647,7 +641,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 
 /* ---------- render ---------- */
 function render(){
-  $$('.ylab').forEach(e=>e.textContent=Y);
+  fillYears();
   renderMonth();renderLedger();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
@@ -963,13 +957,14 @@ $('#sum').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 function renderLedger(){
   const sel=$('#lgu');if(!sel)return;
   const us=[...data.units].sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
-  let cur=sel.value||LS.get('pw-lgu','');if(!us.find(u=>u.id===cur))cur=(us.find(live)||us[0]||{}).id||'';
+  const q=($('#lgq').value||'').trim();const fu=q?us.filter(u=>match(u,q)||(u.loc||'').toLowerCase().includes(q.toLowerCase())):us;
+  let cur=sel.value||LS.get('pw-lgu','');if(!fu.find(u=>u.id===cur))cur=(fu.find(live)||fu[0]||{}).id||'';
   let h='',lastLoc=null;
-  us.forEach(u=>{const l=u.loc||'Other';if(l!==lastLoc){if(lastLoc!==null)h+='</optgroup>';h+=`<optgroup label="${esc(l)}">`;lastLoc=l}
+  fu.forEach(u=>{const l=u.loc||'Other';if(l!==lastLoc){if(lastLoc!==null)h+='</optgroup>';h+=`<optgroup label="${esc(l)}">`;lastLoc=l}
     h+=`<option value="${u.id}"${u.id===cur?' selected':''}>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':' ('+esc(u.status||'inactive')+')'}</option>`});
   sel.innerHTML=h+(lastLoc!==null?'</optgroup>':'');sel.value=cur;
   const u=data.units.find(x=>x.id===cur);
-  if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent='No units yet.';return}
+  if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent=q?'No units match "'+q+'".':'No units yet.';return}
   const last=Y<CY?12:Y>CY?0:CM;
   const inM=(d,m)=>{if(!d)return false;const x=String(d);return x.slice(0,4)===String(Y)&&+x.slice(5,7)===m};
   const tp=txPays(u),ob=openBills(u);
@@ -992,6 +987,8 @@ function renderLedger(){
   $('#lgnote').textContent=`${u.name} · Unit ${u.addr||'?'}${u.loc?', '+u.loc:''}${u.acct?' · Account #'+u.acct:''}. Tap a month to record or change a rent payment.`;
 }
 $('#lgu').addEventListener('change',e=>{LS.set('pw-lgu',e.target.value);renderLedger()});
+$('#lgq').addEventListener('input',()=>{$('#lgu').value='';renderLedger();const v=$('#lgu').value;if(v)LS.set('pw-lgu',v)});
+$('#lgstmt').onclick=()=>{const id=$('#lgu').value;if(id)openStmt(id)};
 $('#lgopen').onclick=()=>{const id=$('#lgu').value;if(id)openUnit(id)};
 $('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.tot)');if(!tr)return;const m=[...tr.parentNode.children].indexOf(tr)+1;const id=$('#lgu').value;if(id&&m>=1&&m<=12)openPay(id,m)});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
@@ -1229,11 +1226,9 @@ $('#hide').onchange=e=>{st.hide=e.target.checked;keep();renderGrid()};
 $('#q3').oninput=()=>renderTaxes();
 $('#thide').onchange=e=>{st.thide=e.target.checked;keep();renderTaxes()};
 function setYear(y){Y=y;M=Y===CY?CM:Y<CY?12:1;render()}
-function openYears(){const ks=Object.keys((data&&data.ledger)||{}).map(Number).filter(Boolean);const lo=Math.min(CY-3,...ks),hi=Math.max(CY+1,...ks);
-  let h='';for(let y=hi;y>=lo;y--)h+=`<button type="button" data-y="${y}" aria-pressed="${y===Y}">${y}${y===CY?'<small>this year</small>':''}</button>`;
-  $('#ylist').innerHTML=h;$('#yd').showModal();const c=$('#ylist [aria-pressed=true]');if(c)c.focus();}
-document.addEventListener('click',e=>{if(e.target.closest('.ybtn'))openYears();const y=e.target.closest('#ylist [data-y]');if(y){$('#yd').close();setYear(+y.dataset.y)}});
-$('#yd').addEventListener('click',e=>{if(e.target===$('#yd'))$('#yd').close()});
+function fillYears(){const ks=Object.keys((data&&data.ledger)||{}).map(Number).filter(Boolean);const lo=Math.min(CY-3,Y,...ks),hi=Math.max(CY+1,Y,...ks);
+  let h='';for(let y=hi;y>=lo;y--)h+=`<option value="${y}"${y===Y?' selected':''}>${y}</option>`;$$('.ysel').forEach(e=>{e.innerHTML=h;e.value=String(Y)});}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('ysel'))setYear(+e.target.value)});
 function csv(){
   const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
   const rows=[['Acct','Tenant','Address','Location','Rent','Status',...MON.flatMap(m=>[m+' paid',m+' amount']),'Total']];
@@ -1273,7 +1268,6 @@ async function checkUpdate(){
 }
 
 /* ---------- boot ---------- */
-$$('.ylab').forEach(e=>e.textContent=Y);
 if(!cfg)showSetup();
 else{start();refresh(true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkUpdate()}});
