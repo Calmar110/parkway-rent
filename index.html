@@ -291,6 +291,16 @@ nav.tabs .sm{display:none}
 .actbl tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--em);padding-left:10px}.actbl.hot tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--burg)}.actbl.warm tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
 @media(hover:hover){.actbl tbody tr:hover td{background:var(--soft)}}
 .htbl{min-width:640px}.htbl a{color:var(--em);font-weight:700}.htbl td{vertical-align:top}.htbl td:nth-child(1),.htbl td:nth-child(2){white-space:nowrap}.htbl td:nth-child(4){width:100%}.htbl .tag{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--soft);font-size:13px;font-weight:700}
+.mtbl{min-width:640px}.mtbl tbody tr[data-u]{cursor:pointer}.mtbl td{vertical-align:middle}
+.mtbl tr.mgrp td{background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:6px 10px;border:0}.mtbl tr.mgrp em{font-style:normal;font-weight:700;opacity:.7;margin-left:8px}
+.mtbl tbody tr[data-u] td:first-child{box-shadow:inset 4px 0 0 var(--line);padding-left:10px;font-weight:700}
+.mtbl tr.mk-full td:first-child{box-shadow:inset 4px 0 0 var(--em)}.mtbl tr.mk-part td:first-child{box-shadow:inset 4px 0 0 var(--brass)}.mtbl tr.mk-due td:first-child{box-shadow:inset 4px 0 0 var(--burg)}
+.mtbl tr.mk-due td:nth-child(7),.mtbl tr.mk-part td:nth-child(7){color:var(--burg);font-weight:800}
+.mtbl tr.dim td{color:var(--mute)}
+.mst{display:inline-block;padding:1px 9px;border-radius:9px;font-size:12px;font-weight:800}.mst.full{background:var(--emd)}.mst.part{background:var(--pink);color:var(--pinkink)}.mst.due{border:1.5px dashed var(--burg);color:var(--burg)}.mst.none{color:var(--mute)}
+.mtbl tr.sel td{background:var(--soft)}
+@media(hover:hover){.mtbl tbody tr[data-u]:hover td{background:var(--soft)}}
+@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mtbl th:nth-child(3),.mtbl td:nth-child(3),.mtbl th:nth-child(6),.mtbl td:nth-child(6),.mtbl th:nth-child(4),.mtbl td:nth-child(4){display:none}.mtbl tr.mgrp td{display:table-cell}}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -583,7 +593,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-13.5';
+const BUILD='2026-12-13.6';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -700,14 +710,16 @@ function renderMonth(){
   $('#sum').innerHTML=`<div class="a" data-mf="paid" role="button" tabindex="0" aria-pressed="${st.mf==='paid'}" title="Show only paid"><small>Collected for ${MON[M-1]}</small><strong>${money(got)}</strong><span>of ${money(sch)} scheduled rent</span><div class="meter"><i style="width:${Math.min(100,sch?got/sch*100:0)}%"></i></div></div>
    <div class="b" data-mf="due" role="button" tabindex="0" aria-pressed="${st.mf==='due'}" title="Show only still due"><small>${due(M)?'Still due':'Not yet due'}</small><strong>${owe.length} ${owe.length===1?'tenant':'tenants'}</strong><span>${owe.length?money(short)+' outstanding':'Everyone is paid up.'}</span></div>
    <div data-mf="all" role="button" tabindex="0" aria-pressed="${st.mf==='all'}" title="Show all tenants"><small>Collected in ${Y}</small><strong>${money(yt)}</strong><span>All months, all tenants</span></div>`;
-  const q=st.q;let h='';
+  const q=st.q;let h='',cnt=0;
   for(const l of locs()){
     const g=U.filter(u=>(u.loc||'Other')===l&&match(u,q)&&(live(u)||sum(pays(u,M))>0)).filter(u=>{const s=state(u,M);return st.mf==='all'||(st.mf==='due'?['due','part'].includes(s):['full','part'].includes(s))});
-    if(!g.length)continue;
-    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M);
-      const pill=k==='full'?`<span class="pill full">${money(s)}<em>${p.length>1?p.length+' payments':'paid '+esc(fmtD(p[0].d))}</em></span>`:k==='part'?`<span class="pill part">${money(s)}<em>short ${money(u.rent-s)}</em></span>`:k==='due'?`<span class="pill due">Due<em>${money(u.rent)}</em></span>`:`<span class="pill none">${u.rent?money(u.rent):'—'}</span>`;
-      return `<button class="row${live(u)?'':' dim'}" data-u="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent):''}</small></span>${pill}</button>`}).join('')+'</div>';
+    if(!g.length)continue;cnt+=g.length;
+    h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M),r=+u.rent||0;
+      const stc=k==='full'?'<span class="mst full">Paid</span>':k==='part'?'<span class="mst part">Short</span>':k==='due'?'<span class="mst due">Due</span>':'<span class="mst none">—</span>';
+      const bal=k==='part'||k==='due'?r-s:0;
+      return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
   }
+  if(h)h=`<div class="scroll"><table class="stbl mtbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Date paid</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
 function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
@@ -1139,6 +1151,7 @@ function renderHistory(){
 $('#hq').addEventListener('input',renderHistory);$('#hwho').addEventListener('change',renderHistory);
 $('#hrefresh').onclick=()=>loadHistory(true);$('#hmore').onclick=()=>loadHistory(false);
 addEventListener('hashchange',()=>{if(location.hash==='#history'&&!H.items.length)loadHistory(true)});
+$('#mlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-u]'))e.target.click()});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
