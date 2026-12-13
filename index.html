@@ -269,6 +269,10 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 .ylist button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .ylist button small{font-size:11px;font-weight:600;color:var(--mute)}
 .ylist button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ylist button[aria-pressed=true] small{color:inherit}
+.lgt{min-width:760px}@media(max-width:700px){#lgopen{display:none}.lgt{min-width:640px;font-size:13px}}.lgt td{vertical-align:top}.lgt tbody tr:not(.tot){cursor:pointer}.lgt .neg{color:var(--burg);font-weight:700}
+.lgt .lgtax div+div{margin-top:2px}.lgt .lgd{color:var(--mute);font-size:13px}.lgt .lgopen b{color:var(--burg)}.lgt tr.lgnow td:first-child{box-shadow:inset 3px 0 0 var(--brass);padding-left:8px}
+@media(hover:hover){.lgt tbody tr:not(.tot):hover td{background:var(--soft)}}
+#lgu{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-weight:600}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -303,7 +307,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
+  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
 
   <section data-view="month">
     <div class="shead">
@@ -314,6 +318,15 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
     </div>
     </div>
     <div id="mlist"></div>
+  </section>
+
+  <section data-view="ledger">
+    <div class="shead">
+    <div class="bar"><button type="button" class="ybtn" aria-haspopup="dialog" aria-label="Change year"><span class="ylab"></span><i aria-hidden="true">▾</i></button><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button></div>
+    <div class="sum" id="lgsum"></div>
+    </div>
+    <div class="scroll"><table class="stbl lgt" id="lgt"></table></div>
+    <p class="note" id="lgnote"></p>
   </section>
 
   <section data-view="grid">
@@ -536,7 +549,7 @@ dialog.ydlg{width:min(300px,calc(100% - 40px));margin:auto;border-radius:16px;bo
 
 <script>
 {
-const BUILD='2026-12-12.20';
+const BUILD='2026-12-13.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -635,7 +648,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   $$('.ylab').forEach(e=>e.textContent=Y);
-  renderMonth();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
+  renderMonth();renderLedger();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
@@ -946,6 +959,41 @@ async function stmtEmail(){
 $('#smail').onclick=()=>stmtEmail();
 $('#infob').onclick=()=>openPanel('#infod');
 $('#sum').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.mf){e.preventDefault();e.target.click()}});
+/* ---------- ledger tab: one unit's year ---------- */
+function renderLedger(){
+  const sel=$('#lgu');if(!sel)return;
+  const us=[...data.units].sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
+  let cur=sel.value||LS.get('pw-lgu','');if(!us.find(u=>u.id===cur))cur=(us.find(live)||us[0]||{}).id||'';
+  let h='',lastLoc=null;
+  us.forEach(u=>{const l=u.loc||'Other';if(l!==lastLoc){if(lastLoc!==null)h+='</optgroup>';h+=`<optgroup label="${esc(l)}">`;lastLoc=l}
+    h+=`<option value="${u.id}"${u.id===cur?' selected':''}>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':' ('+esc(u.status||'inactive')+')'}</option>`});
+  sel.innerHTML=h+(lastLoc!==null?'</optgroup>':'');sel.value=cur;
+  const u=data.units.find(x=>x.id===cur);
+  if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent='No units yet.';return}
+  const last=Y<CY?12:Y>CY?0:CM;
+  const inM=(d,m)=>{if(!d)return false;const x=String(d);return x.slice(0,4)===String(Y)&&+x.slice(5,7)===m};
+  const tp=txPays(u),ob=openBills(u);
+  const hasN=[...Array(12)].some((_,i)=>pays(u,i+1).some(x=>x.n));
+  let dueT=0,paidT=0,taxT=0,rows='';
+  for(let m=1;m<=12;m++){
+    const p=pays(u,m),paid=sum(p),due=m<=last&&live(u)&&u.rent?+u.rent:0,bal=due-paid;dueT+=due;paidT+=paid;
+    const tx=tp.filter(t=>inM(t.d,m));const tsum=tx.reduce((a,t)=>a+(+t.a||0),0);taxT+=tsum;
+    const open=ob.filter(b=>inM(b.due,m));
+    const taxCell=[...tx.map(t=>`<div><b>${esc(t.n||'Tax payment')}</b> ${money(+t.a||0)}<span class="lgd"> paid ${esc(fmtD(t.d))}</span></div>`),
+      ...open.map(b=>`<div class="lgopen"><b>${esc(billName(b))}</b> ${money(+b.a||0)}<span class="lgd"> due ${esc(fmtD(b.due))}, not paid</span></div>`)].join('')||'<span class="lgd">—</span>';
+    const notes=p.map(x=>x.n).filter(Boolean).join(', ');
+    rows+=`<tr class="${m===CM&&Y===CY?'lgnow':''}"><td>${FULL[m-1]}</td><td class="n">${due?money(due):'—'}</td><td class="n">${paid?money(paid):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td>${hasN?`<td>${esc(notes)}</td>`:''}<td class="n${bal>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):'—'}</td><td class="lgtax">${taxCell}</td></tr>`;
+  }
+  const bal=dueT-paidT;
+  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Date paid</th>${hasN?'<th>Check # / note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
+  $('#lgsum').innerHTML=`<div class="a"><small>Rent paid in ${Y}</small><strong>${money(paidT)}</strong><span>of ${money(dueT)} due so far${u.rent?' · '+money(u.rent)+'/mo':''}</span></div>
+   <div class="${bal>0.5?'b':''}"><small>${bal>0.5?'Balance due':bal<-0.5?'Credit':'Balance'}</small><strong>${money(Math.abs(bal))}</strong><span>${bal>0.5?'still owed for '+Y:bal<-0.5?'paid ahead':'paid in full'}</span></div>
+   <div><small>Taxes paid in ${Y}</small><strong>${money(taxT)}</strong><span>${ob.length?ob.length+' open '+(ob.length===1?'bill':'bills')+' ('+money(ob.reduce((a,b)=>a+(+b.a||0),0))+')':'no open tax bills'}</span></div>`;
+  $('#lgnote').textContent=`${u.name} · Unit ${u.addr||'?'}${u.loc?', '+u.loc:''}${u.acct?' · Account #'+u.acct:''}. Tap a month to record or change a rent payment.`;
+}
+$('#lgu').addEventListener('change',e=>{LS.set('pw-lgu',e.target.value);renderLedger()});
+$('#lgopen').onclick=()=>{const id=$('#lgu').value;if(id)openUnit(id)};
+$('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.tot)');if(!tr)return;const m=[...tr.parentNode.children].indexOf(tr)+1;const id=$('#lgu').value;if(id&&m>=1&&m<=12)openPay(id,m)});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
@@ -972,7 +1020,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.s
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- views ---------- */
-function route(){const v=['month','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['month','ledger','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
