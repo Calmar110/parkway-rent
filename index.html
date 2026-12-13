@@ -268,6 +268,18 @@ nav.tabs .sm{display:none}
 .lgt .lgtax div+div{margin-top:2px}.lgt .lgd{color:var(--mute);font-size:13px}.lgt .lgopen b{color:var(--burg)}.lgt tr.lgnow td:first-child{box-shadow:inset 3px 0 0 var(--brass);padding-left:8px}
 @media(hover:hover){.lgt tbody tr:not(.tot):hover td{background:var(--soft)}}
 #lgu{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-weight:600}
+.acs{margin:0 0 22px;scroll-margin-top:calc(var(--stick) + var(--sh2,150px))}
+.acs h2{display:flex;align-items:center;gap:10px;font-size:18px;margin:6px 0 6px}.acs h2 em{font-style:normal;font-size:13px;font-weight:800;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+.acn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800}
+.acs.hot .acn{background:var(--burg);color:var(--onem)}.acs.warm .acn{background:var(--brass);color:#14213d}.acs.cool .acn{background:var(--em);color:var(--onem)}
+.acs>.note{margin:0 0 8px}
+.acl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.aci{box-sizing:border-box;width:100%;min-width:0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;color:inherit;cursor:pointer}
+.acs.hot .aci{border-left:6px solid var(--burg)}.acs.warm .aci{border-left:6px solid var(--brass)}.acs.cool .aci{border-left:6px solid var(--em)}
+.acm{display:grid;gap:2px;min-width:0;flex:1}@media(max-width:700px){section[data-view=actions] .shead>.note{display:none}.aci{padding:10px 10px}}.acm b{font-weight:700}.acm span{font-size:13px;color:var(--mute)}.acm i{font-style:normal;font-size:13px;color:var(--ink);margin-top:2px}
+.aca{font-weight:800;white-space:nowrap}.acs.hot .aca{color:var(--burg)}
+@media(hover:hover){.aci:hover{border-color:var(--ink)}}
+#acsum>[data-go]{cursor:pointer}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -302,7 +314,15 @@ nav.tabs .sm{display:none}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
+
+  <section data-view="actions">
+    <div class="shead">
+    <div class="sum" id="acsum"></div>
+    <p class="note" style="margin:0">Worked out live from the ledger, tax bills, to-dos and unit records as of today. Most urgent first. Tap an item to act on it.</p>
+    </div>
+    <div id="aclist"></div>
+  </section>
 
   <section data-view="month">
     <div class="shead">
@@ -543,7 +563,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-13.3';
+const BUILD='2026-12-13.4';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -642,7 +662,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   fillYears();
-  renderMonth();renderLedger();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
+  renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
@@ -991,6 +1011,67 @@ $('#lgq').addEventListener('input',()=>{$('#lgu').value='';renderLedger();const 
 $('#lgstmt').onclick=()=>{const id=$('#lgu').value;if(id)openStmt(id)};
 $('#lgopen').onclick=()=>{const id=$('#lgu').value;if(id)openUnit(id)};
 $('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.tot)');if(!tr)return;const m=[...tr.parentNode.children].indexOf(tr)+1;const id=$('#lgu').value;if(id&&m>=1&&m<=12)openPay(id,m)});
+/* ---------- action items: what needs attention, most urgent first ---------- */
+function actionData(){
+  const keepY=Y;Y=CY;try{
+  const today=new Date(CY,CM-1,NOW.getDate());const A={rent:[],taxOver:[],taxSoon:[],thisMonth:[],todos:[],money:[],data:[],ideas:[]};
+  const act=data.units.filter(live);
+  // rent arrears for the current year
+  A.norent=[];
+  act.forEach(u=>{if(!u.rent)return;const r=stmtRows(u);const pm=r.rows.filter(x=>x.paid>0).map(x=>x.m);
+    if(!pm.length){if(CM>1)A.norent.push({u,amt:r.dueT});return}
+    const start=Math.min(...pm);const rows=r.rows.filter(x=>x.m>=start);const bal=rows.reduce((a,x)=>a+x.bal,0);if(bal<=0.5)return;r.bal=bal;
+    const owed=rows.filter(x=>x.bal>0.5);const old=owed.filter(x=>x.m<CM);
+    if(!old.length){A.thisMonth.push({u,amt:r.bal,m:CM});return}
+    const first=old[0].m,months=old.length,short=old.filter(x=>x.paid>0).length;
+    A.rent.push({u,amt:r.bal,first,months,short,sev:r.bal/(+u.rent||1)});});
+  A.norent.sort((a,b)=>b.amt-a.amt);A.rent.sort((a,b)=>b.amt-a.amt);A.thisMonth.sort((a,b)=>b.amt-a.amt);
+  // tax bills
+  [...data.units,...(data.parcels||[])].forEach(e=>{openBills(e).forEach(b=>{const k=daysTo(b.due);if(isNaN(k))return;
+    if(k<0)A.taxOver.push({e,b,k});else if(k<=45)A.taxSoon.push({e,b,k});});});
+  A.taxOver.sort((a,b)=>a.k-b.k);A.taxSoon.sort((a,b)=>a.k-b.k);
+  // to-dos
+  (data.todos||[]).filter(t=>!t.done).forEach(t=>{const k=t.due?daysTo(t.due):NaN;A.todos.push({t,k})});
+  A.todos.sort((a,b)=>(isNaN(a.k)?1e9:a.k)-(isNaN(b.k)?1e9:b.k));
+  // money: units losing money this year
+  act.forEach(u=>{const p=plYear(u);const net=p.inc-p.mx-p.tx;if(net<0)A.money.push({u,net,p})});A.money.sort((a,b)=>a.net-b.net);
+  // data gaps
+  act.forEach(u=>{const miss=[];if(!u.rent)miss.push('monthly rent');if(!u.lease)miss.push('lease link');if(!u.email)miss.push('email');if(!u.phone)miss.push('phone');
+    if(!txBills(u).length&&!(tx(u).id))miss.push('tax info');if(miss.length)A.data.push({u,miss});});
+  A.data.sort((a,b)=>b.miss.length-a.miss.length);
+  // ideas: vacancies and rent below sheet target
+  data.units.filter(u=>u.status==='vacant').forEach(u=>A.ideas.push({u,kind:'vacant'}));
+  act.forEach(u=>{const h=(u.rentHist||[]).slice(-1)[0];const t=h&&num(String(h.target||'').replace(/[$,]/g,''));if(t&&u.rent&&t-u.rent>=50)A.ideas.push({u,kind:'below',gap:t-u.rent,target:t,rate:h.rate})});
+  return A;}finally{Y=keepY}
+}
+function renderActions(){
+  const el=$('#aclist');if(!el)return;const A=actionData();
+  const rentT=A.rent.reduce((a,x)=>a+x.amt,0),taxT=A.taxOver.reduce((a,x)=>a+(+x.b.a||0),0),soonT=A.taxSoon.reduce((a,x)=>a+(+x.b.a||0),0);
+  $('#acsum').innerHTML=`<div class="b" data-go="ac-rent" role="button" tabindex="0"><small>Past-due rent</small><strong>${money(rentT)}</strong><span>${A.rent.length} ${A.rent.length===1?'tenant':'tenants'} behind${A.norent.length?` · ${A.norent.length} with no rent recorded`:''}</span></div>
+   <div class="b" data-go="ac-tax" role="button" tabindex="0"><small>Overdue taxes</small><strong>${money(taxT)}</strong><span>${A.taxOver.length} ${A.taxOver.length===1?'bill':'bills'}${A.taxSoon.length?' · '+money(soonT)+' due soon':''}</span></div>
+   <div data-go="ac-todo" role="button" tabindex="0"><small>Open to-dos</small><strong>${A.todos.length}</strong><span>${A.todos.filter(x=>x.k<0).length} past their due date</span></div>`;
+  const dd=k=>k<0?`${-k} ${-k===1?'day':'days'} overdue`:k===0?'due today':`due in ${k} ${k===1?'day':'days'}`;
+  let n=0;const sec=(id,_,title,tone,intro,items)=>items.length?(++n,`<section class="acs ${tone}" id="${id}"><h2><span class="acn">${n}</span>${title}<em>${items.length}</em></h2>${intro?`<p class="note">${intro}</p>`:''}<ul class="acl">${items.join('')}</ul></section>`):'';
+  const li=(attrs,main,sub,amt,tip)=>`<li><button type="button" class="aci" ${attrs}><span class="acm"><b>${main}</b><span>${sub}</span>${tip?`<i>${tip}</i>`:''}</span>${amt?`<span class="aca">${amt}</span>`:''}</button></li>`;
+  const U=u=>`Unit ${esc(u.addr||'?')} · ${esc(u.name)}`;
+  let h='';
+  h+=sec('ac-rent',0,'Collect past-due rent','hot',`Tenants who owe rent for months before ${FULL[CM-1]} ${CY}, counted from their first payment this year, largest balance first.`,A.rent.map(x=>li(`data-stmt="${x.u.id}"`,U(x.u),
+    `${x.months} ${x.months===1?'month':'months'} behind since ${FULL[x.first-1]}${x.short?` · ${x.short} short ${x.short===1?'payment':'payments'}`:''} · rent ${money(x.u.rent)}/mo`,money(x.amt),
+    x.sev>=3?'Serious: 3+ months owed. Call this week, send a statement, and consider a formal late notice.':x.sev>=1?'Send a statement and follow up by phone.':'Small shortfall. Send a statement or note it with the next payment.')));
+  h+=sec('ac-tax',0,'Pay overdue tax bills','hot','Open bills past their due date. Pay them to stop penalties, then tap Mark paid on the bill.',A.taxOver.map(x=>li(`data-tax="${x.e.id}"`,`${esc(billName(x.b))}`,`${x.e.parcel?esc(x.e.name):U(x.e)} · ${dd(x.k)} (${esc(fmtD(x.b.due))})`,money(+x.b.a||0),'')));
+  h+=sec('ac-norent',0,`No rent recorded in ${CY}`,'hot','Active units with a rent amount but no payments recorded this year. Either the tenant has not paid, or payments were not entered. Check which.',A.norent.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),`rent ${money(x.u.rent)}/mo · status Active`,money(x.amt)+' due','If the unit is actually empty or sold, change its status. Otherwise record the payments or contact the tenant.')));
+  h+=sec('ac-soon',0,'Tax bills coming due','warm','Due in the next 45 days. Check for discount deadlines.',A.taxSoon.map(x=>li(`data-tax="${x.e.id}"`,`${esc(billName(x.b))}`,`${x.e.parcel?esc(x.e.name):U(x.e)} · ${dd(x.k)} (${esc(fmtD(x.b.due))})`,money(+x.b.a||0),'')));
+  h+=sec('ac-month',0,`${FULL[CM-1]} rent not yet received`,'warm','Only this month is outstanding. Usually fine early in the month. Follow up after a week.',A.thisMonth.map(x=>li(`data-pay="${x.u.id}"`,U(x.u),`${FULL[CM-1]} ${CY} · rent ${money(x.u.rent)}/mo`,money(x.amt),'')));
+  h+=sec('ac-todo',0,'Open to-dos','warm','',A.todos.map(x=>li(`data-todo="${x.t.i}"`,esc(x.t.t),`${esc(x.t.who||'Unassigned')}${x.t.due?' · '+dd(x.k):''}${x.t.unit?' · '+esc((ent(data,x.t.unit)||{}).name||''):''}`,'',x.k<0?'Past due.':'')));
+  h+=sec('ac-money',0,`Units losing money in ${CY}`,'cool','Maintenance plus taxes are more than the rent collected this year.',A.money.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),`rent ${money(x.p.inc)} · maintenance ${money(x.p.mx)} · taxes ${money(x.p.tx)}`,money(x.net),'Review the rent, recover costs if the lease allows, or check that all rent is recorded.')));
+  h+=sec('ac-ideas',0,'Suggestions','cool','',A.ideas.map(x=>x.kind==='vacant'?li(`data-unit="${x.u.id}"`,U(x.u),'Vacant','', 'List the space, or mark it sold or moved out if it will stay empty.'):
+    li(`data-unit="${x.u.id}"`,U(x.u),`Rent ${money(x.u.rent)}/mo vs the rent sheet target of ${money(x.target)}${x.rate?' ('+esc(x.rate)+'/sq ft now)':''}`,'+'+money(x.gap)+'/mo','Consider raising rent at the next renewal.')));
+  h+=sec('ac-data',0,'Fill in missing records','cool','Active units missing details. Complete records make statements, emails and taxes easier.',A.data.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),'Missing: '+x.miss.join(', '),'','')));
+  el.innerHTML=h||'<p class="empty">Nothing needs attention. Everything is paid and up to date.</p>';
+}
+$('#aclist').addEventListener('click',e=>{const b=e.target.closest('.aci');if(!b)return;const d=b.dataset;
+  if(d.stmt)openStmt(d.stmt);else if(d.tax)openTax(d.tax);else if(d.pay){if(Y!==CY)setYear(CY);openPay(d.pay,CM)}else if(d.todo)openTodo(d.todo);else if(d.unit)openUnit(d.unit)});
+$('#acsum').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){const x=document.getElementById(t.dataset.go);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
@@ -1017,7 +1098,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.s
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- views ---------- */
-function route(){const v=['month','ledger','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['actions','month','ledger','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
