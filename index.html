@@ -184,6 +184,17 @@ dialog .body{padding:16px 20px 20px}
 .bl .btn{min-height:36px;padding:0 10px;font-size:14px}
 .pill.soon{border:2px dashed var(--em)}
 #printArea{display:none}
+.lsum{margin:0;font-weight:800;color:var(--em)}
+.ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
+@media(max-width:700px){.ltbl :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
+.lprev,#printArea.lease{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;color:#111}
+.lprev{background:#fff;border:2px solid var(--line);border-radius:12px;padding:28px 32px;max-height:70vh;overflow:auto}
+:is(.lprev,#printArea.lease) h1{text-align:center;font-size:17pt;margin:0 0 14px}:is(.lprev,#printArea.lease) h2{text-align:center;font-size:14pt;margin:18px 0 6px}:is(.lprev,#printArea.lease) h3{text-align:center;font-size:12pt;margin:12px 0 8px}
+:is(.lprev,#printArea.lease) p{text-align:justify;margin:0 0 10px}:is(.lprev,#printArea.lease) p.ind{margin-left:.5in}:is(.lprev,#printArea.lease) p.c{text-align:center}
+:is(.lprev,#printArea.lease) table{border-collapse:collapse;width:auto}:is(.lprev,#printArea.lease) table.rent :is(td,th){border:1px solid #000;padding:4px 10px;text-align:left}:is(.lprev,#printArea.lease) table.rent .n{text-align:right}
+:is(.lprev,#printArea.lease) :is(table.notice,table.sig) td{vertical-align:top;padding:4px 32px 12px 0}:is(.lprev,#printArea.lease) .ln{border-bottom:1px solid #000;width:2.8in;height:28px;margin-bottom:4px}
+.lprev .pb{border-top:1px dashed #bbb;margin:24px 0}
+@media print{#printArea.lease .pb{break-before:page}body.printing #printArea.lease{font:12pt/1.4 "Times New Roman",Times,serif}}
 @media print{
   @page{margin:.4in}
   body.printing>*:not(#printArea){display:none!important}
@@ -315,6 +326,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 #gscroll{overflow:auto;max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 16px)}
 #grid thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -2px 0 var(--ink)}
 #grid thead th.t{left:0;z-index:3}
+@media(min-width:701px){nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:0 0 auto;white-space:nowrap;margin-bottom:0}body.side nav.tabs a{padding:12px 9px;font-size:15px}}
 @media(min-width:701px){nav.tabs{position:sticky;top:var(--toph,0px);z-index:13;background:var(--bg);margin-bottom:0;padding-top:4px}main.wrap>section{padding-top:16px}}
 @media(max-width:700px){#gscroll{max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 92px - var(--sb))}}
 @media(max-width:700px){section[data-view=grid] .shead #pr1,section[data-view=grid] .shead #pr2,section[data-view=grid] .key span:last-child{display:none}section[data-view=grid] .shead select{flex:1 1 0}section[data-view=grid] .shead .key{margin:0}}
@@ -341,7 +353,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -400,6 +412,14 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="bar"><button class="btn pri" id="addu">Add unit</button><select class="ysel" aria-label="Year"></select><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
     </div>
     <div class="rows" id="tlist"></div>
+  </section>
+
+  <section data-view="leases">
+    <div class="shead">
+    <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk"><input type="checkbox" id="lhide" checked> Hide sold and moved-out</label></div>
+    <div class="key"><span>Generate lease fills Parkway's lease with the unit's tenant, address and rent. Check the terms, then print or save a PDF, open it in Google Docs, or download a Word file.</span></div>
+    </div>
+    <div id="lslist"></div>
   </section>
 
   <section data-view="todo">
@@ -530,6 +550,48 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
   </div>
 </dialog>
 
+<dialog id="ld">
+  <header><button type="button" class="sidex" data-close="ld" aria-label="Close panel">×</button><h3 id="ldh" tabindex="-1" autofocus>Lease</h3><p id="ldp"></p></header>
+  <form class="body f" id="lf" onsubmit="return false">
+    <p class="w lsum" id="lsum"></p>
+    <label>Lease type<select id="ltype"><option value="commercial">Commercial</option><option value="residential">Residential</option></select></label>
+    <label>Lease date<input type="date" id="ldate"></label>
+    <h4>Tenant</h4>
+    <label class="w">Tenant (legal name)<input id="lten" maxlength="160"></label>
+    <label>Signs as (name)<input id="lsig" maxlength="120"></label>
+    <label>Title<input id="ltitle" maxlength="80" placeholder="e.g. Owner"></label>
+    <label class="w">Tenant notice address<textarea id="laddr" rows="2" maxlength="300"></textarea></label>
+    <label>Tenant phone<input id="lph" maxlength="40"></label>
+    <h4>Premises</h4>
+    <label class="w">Building address<input id="lbld" maxlength="200"></label>
+    <label>Space<input id="lspace" maxlength="120" placeholder="office and warehouse space"></label>
+    <label>Permitted use<input id="luse" maxlength="160" placeholder="an office and warehouse"></label>
+    <h4>Term and rent</h4>
+    <label>Start date<input type="date" id="lstart"></label>
+    <label>Term (years)<input id="lterm" inputmode="numeric" maxlength="2"></label>
+    <label>Rent starts<input type="date" id="lrs"></label>
+    <label>Monthly rent, year 1<input id="lrent" inputmode="decimal"></label>
+    <label>Increase each year ($/mo)<input id="linc" inputmode="decimal"></label>
+    <label>Security deposit<input id="ldep" inputmode="decimal"></label>
+    <label>Tax base year<input id="lbase" inputmode="numeric" maxlength="4"></label>
+    <label>Tenant repairs up to ($)<input id="lrep" inputmode="decimal"></label>
+    <label>Renewal options<input id="lrc" inputmode="numeric" maxlength="2"></label>
+    <label>Years per renewal<input id="lry" inputmode="numeric" maxlength="2"></label>
+    <label class="w">Broker (leave blank if none)<input id="lbro" maxlength="160"></label>
+    <h4>Signing for Parkway</h4>
+    <label>Name<input id="lsn" maxlength="120"></label>
+    <label>Title<input id="lst" maxlength="80"></label>
+    <h4>Extras</h4>
+    <label class="w">Special conditions (one per line)<textarea id="lcond" rows="3" maxlength="4000" placeholder="e.g. Lessor agrees to replace the carpet in all rooms."></textarea></label>
+    <label class="w">Rent notes for Exhibit A<textarea id="lnote" rows="2" maxlength="2000" placeholder="e.g. First 2 months' rent is waived."></textarea></label>
+    <label class="w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label>
+    <div class="acts w"><button type="button" class="btn ghost l" id="lreset">Reset to unit</button><button type="button" class="btn ghost" id="lsave">Save terms</button><button type="button" class="btn ghost" id="lprevb">Preview lease</button></div>
+    <div class="acts w" style="margin-top:0"><button type="button" class="btn ghost l" id="lclose">Close</button><button type="button" class="btn ghost" id="lword">Download Word file</button><button type="button" class="btn em" id="lgdoc">Open in Google Docs</button><button type="button" class="btn pri" id="lprint">Print or save PDF</button></div>
+    <p class="w note" style="margin:0">Open in Google Docs copies the lease and opens a new Google Doc. Paste it in (⌘V). Save terms keeps these fields on the unit for next time.</p>
+    <div class="w" id="lprevw" hidden><p class="note" id="lpnote" style="margin:0 0 6px"></p><div class="lprev" id="lprev" contenteditable="true" spellcheck="false"></div></div>
+  </form>
+</dialog>
+
 <dialog id="md">
   <header><button type="button" class="sidex" data-close="md" aria-label="Close panel">×</button><h3 id="mdh" tabindex="-1" autofocus>Maintenance</h3><p id="mdp"></p></header>
   <div class="body">
@@ -599,7 +661,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-13.8';
+const BUILD='2026-12-13.9';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -700,7 +762,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   fillYears();
-  renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderTaxes();renderTodos();renderMaint();renderPL();
+  renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderLeases();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
@@ -1176,7 +1238,7 @@ function openPanel(sel){
   if(d.open)d.close();
   if(wide()){d.classList.add('side');document.body.classList.add('side');setTopH();d.show()}
   else{d.classList.remove('side');d.showModal()}
-  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"],#plrows [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
+  const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"],#plrows [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#ld':()=>leU&&`#lslist [data-le="${CSS.escape(leU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
   selQ=k?k()||null:null;applySel();
 }
 $$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
@@ -1184,8 +1246,120 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.side[open]');if(d){e.preventDefault();d.close()}}});
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
+/* ---------- leases ---------- */
+const LK={set:null,tpl:{}};let leU=null,leEdited=false;
+const rawGet=async p=>{const r=await api('/contents/'+p.split('/').map(encodeURIComponent).join('/'),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new GHErr(r.status,'lease');return r.text()};
+async function leaseKit(type){
+  if(!LK.set)LK.set=JSON.parse(await rawGet('leases/settings.json'));
+  const p=(LK.set.templates||{})[type]||('leases/'+type+'.html');
+  if(!LK.tpl[type])LK.tpl[type]=(await rawGet(p)).replace(/^\s*<!--[\s\S]*?-->\s*/,'');
+  return LK.set;
+}
+const ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n){n=Math.floor(Math.abs(n));if(n===0)return'zero';const w=[];
+  const h=x=>{const o=[];if(x>=100){o.push(ONES[Math.floor(x/100)]+' hundred');x%=100}if(x>=20){o.push(TENS[Math.floor(x/10)]+(x%10?'-'+ONES[x%10]:''))}else if(x)o.push(ONES[x]);return o.join(' ')};
+  if(n>=1e6){w.push(h(Math.floor(n/1e6))+' million');n%=1e6}if(n>=1000){w.push(h(Math.floor(n/1000))+' thousand');n%=1000}if(n)w.push(h(n));return w.join(' ')}
+const cap=s=>s.replace(/\b[a-z]/g,c=>c.toUpperCase());
+const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth','twenty-sixth','twenty-seventh','twenty-eighth','twenty-ninth','thirtieth','thirty-first'];
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,m-1,d||1):null};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const longD=d=>d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'____________';
+const addY=(d,n)=>{const x=new Date(d);x.setFullYear(x.getFullYear()+n);return x};
+const yrs=n=>`${words(n)} (${n}) year${n===1?'':'s'}`;
+const leaseName=u=>/^(vacant|sold|out)$/i.test((u.name||'').trim())?'':String(u.name||'').replace(/\s*\((as of|moved|sharing)[^)]*\)\s*/ig,' ').trim();
+const LF=['ltype','lten','lsig','ltitle','laddr','lph','lbld','lspace','luse','ldate','lstart','lterm','lrs','lrent','linc','ldep','lbase','lrep','lrc','lry','lbro','lsn','lst','lcond','lnote','lexb'];
+function leaseDefaults(u,S){
+  const P=(S.properties||{})[u.loc]||{},D=S.defaults||{},n=new Date(NOW.getFullYear(),NOW.getMonth()+1,1),rent=+u.rent||0;
+  const bld=[u.addr&&/^\d+$/.test(String(u.addr).trim())&&P.street?u.addr+' '+P.street:u.addr,P.city].filter(Boolean).join(', ');
+  return {ltype:D.type||'commercial',lten:leaseName(u),lsig:'',ltitle:'',laddr:bld,lph:u.phone||'',lbld:bld,lspace:P.space||'office',luse:P.use||'an office',
+    ldate:today(),lstart:iso(n),lterm:D.termYears||3,lrs:iso(n),lrent:rent||'',linc:D.yearlyIncrease||0,ldep:rent?Math.round(rent*(D.depositMonths??1)):'',lbase:n.getFullYear(),lrep:D.repairLimit??100,
+    lrc:D.renewCount??1,lry:D.renewYears??1,lbro:'',lsn:(S.signer||{}).name||'',lst:(S.signer||{}).title||'',lcond:'',lnote:'',lexb:''};
+}
+function leaseVals(){const v={};LF.forEach(k=>v[k]=$('#'+k).value);return v}
+function leaseData(){
+  const v=leaseVals(),S=LK.set||{},L=S.lessor||{};
+  const sd=pd(v.ldate),st0=pd(v.lstart),rs=pd(v.lrs)||st0,term=Math.max(1,Math.round(+v.lterm||1)),rent=num(v.lrent)||0,inc=num(v.linc)||0,dep=num(v.ldep)||0;
+  const end=st0?new Date(addY(st0,term).getTime()-864e5):null;
+  const rows=[];for(let i=0;i<term;i++){const a=st0?addY(st0,i):null,b=st0?new Date(addY(st0,i+1).getTime()-864e5):null,m=rent+i*inc;
+    rows.push(`<tr><td>Year ${i+1}</td><td>${a?esc(a.toLocaleDateString('en-US',{month:'short',year:'numeric'}))+' to '+esc(b.toLocaleDateString('en-US',{month:'short',year:'numeric'})):''}</td><td class="n">${money2(m*12)}</td><td class="n">${money2(m)}</td></tr>`)}
+  const lines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
+  const cond=lines(v.lcond),exb=lines(v.lexb),note=v.lnote.trim();
+  const broker=v.lbro.trim();
+  const brokerHtml=broker?`The real estate broker in this transaction is ${esc(broker)} (the "Broker"). LESSOR and TENANT acknowledge that the Broker is acting as agent for LESSOR for this transaction and in relation to the parties hereto. LESSOR, for services rendered, agrees to pay the real estate commission due the Broker in yearly installments. TENANT represents and warrants to LESSOR and LESSOR represents and warrants to TENANT that no other brokers or agents brought about this Lease or the relationship of the parties hereto, nor is anyone other than the Broker entitled to a commission or brokerage fee by reason of this Lease or said relationship. LESSOR and TENANT hereby agree to indemnify and save each other harmless against and from any and all claims, demands and causes of action, including costs and reasonable attorney's fees, for commissions or brokerage fees from anyone claiming said commissions or brokerage fees other than the Broker, and further agree to defend any such action that may be brought against the other party arising from this Lease by anyone claiming said commissions or brokerage fees. This indemnification shall survive delivery of the Lease.`
+    :`LESSOR represents to TENANT and TENANT represents to LESSOR that no brokers or agents brought about this Lease, nor is anyone entitled to a commission or brokerage fee by reason of this Lease. LESSOR and TENANT hereby indemnify and save each other harmless against and from any and all claims, demands and causes of action, including costs and attorney's fees, for commissions or brokerage fees from anyone claiming said commissions or brokerage fees and further agree to defend any such action that may be brought against the other party arising from this Lease by anyone claiming said commissions or brokerage fees. This indemnification shall survive delivery of the Lease.`;
+  const tAddr=lines(v.laddr);
+  return {
+    lessorName:L.name||'Parkway Associates, Inc.',lessorNameUpper:(L.name||'Parkway Associates, Inc.').toUpperCase(),lessorAddrHtml:(L.addr||[]).map(esc).join('<br>'),
+    tenant:v.lten.trim()||'____________________',tenantAddrHtml:[...tAddr,v.lph.trim()].filter(Boolean).map(esc).join('<br>'),
+    tenantSigner:v.lsig.trim()||'____________________',signerName:v.lsn.trim()||'____________________',signerTitle:v.lst.trim()||'____________________',tenantTitle:v.ltitle.trim()||'____________________',
+    signDay:sd?ORD[sd.getDate()]:'_____',signMonth:sd?FULL[sd.getMonth()]:'__________',signYear:sd?sd.getFullYear():'____',
+    startDay:st0?ORD[st0.getDate()]:'_____',startMonth:st0?FULL[st0.getMonth()]:'__________',startYear:st0?st0.getFullYear():'____',endLong:longD(end),
+    termWords:yrs(term),space:v.lspace.trim()||'premises',building:v.lbld.trim()||'____________________',use:v.luse.trim()||'____________',
+    renewCountWords:`${words(+v.lrc||0)} (${+v.lrc||0})`,renewLenWords:yrs(Math.max(1,+v.lry||1)),
+    rentStartMonth:rs?FULL[rs.getMonth()]:'__________',rentStartYear:rs?rs.getFullYear():'____',baseYear:v.lbase||'____',
+    repairLimit:money2(num(v.lrep)||0),deposit:money2(dep),depositWords:cap(words(dep))+' and '+String(Math.round(dep*100)%100).padStart(2,'0')+'/100',
+    brokerHtml,
+    conditionsHtml:cond.length?`<h3>THE PARTIES HERETO AGREE TO THE FOLLOWING CONDITIONS</h3><ul>${cond.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'',
+    rentTable:`<table class="rent"><thead><tr><th>Term year</th><th>Period</th><th class="n">Annual base rent</th><th class="n">Monthly base rent</th></tr></thead><tbody>${rows.join('')}</tbody></table>`,
+    rentNoteHtml:note?note.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join(''):'',
+    exhibitBHtml:exb.length?`<ul>${exb.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<p>None.</p>',
+    _rent:rent,_term:term,_end:end,_start:st0
+  };
+}
+function leaseHtml(){
+  const d=leaseData(),t=LK.tpl[$('#ltype').value]||'';
+  return t.replace(/\{\{\{(\w+)\}\}\}/g,(_,k)=>d[k]??'').replace(/\{\{(\w+)\}\}/g,(_,k)=>esc(d[k]??''));
+}
+function leaseSum(){const d=leaseData();$('#lsum').textContent=`${$('#ltype').value==='residential'?'Residential':'Commercial'} lease · ${d._term} year${d._term===1?'':'s'}${d._start?', '+longD(d._start)+' to '+longD(d._end):''}${d._rent?' · '+money(d._rent)+' a month to start':''}`}
+function leasePrev(){if($('#lprevw').hidden)return;$('#lprev').innerHTML=leaseHtml();leEdited=false;$('#lpnote').textContent='You can type in the preview to change wording. Changing a field above rebuilds it.'}
+const leaseOut=()=>leEdited?$('#lprev').innerHTML:leaseHtml();
+const leaseFile=()=>{const u=data.units.find(x=>x.id===leU)||{};return ('Lease - '+($('#lten').value.trim()||u.name||'tenant')+(u.addr?' - '+u.addr:'')).replace(/[\\/:*?"<>|]+/g,' ').slice(0,120)};
+async function openLease(id){
+  const u=data.units.find(x=>x.id===id);if(!u)return;leU=id;
+  try{await leaseKit('commercial')}catch(e){console.error(e);toast(e.status===404?'The lease templates are missing from the data repository (leases folder).':'Could not load the lease template. Check your connection and try again.');return}
+  const v=Object.assign(leaseDefaults(u,LK.set),u.leaseTerms||{});LF.forEach(k=>{if(v[k]!=null)$('#'+k).value=v[k]});delete $('#ldep').dataset.touched;
+  $('#ldh').textContent='Lease for '+(u.addr?u.addr+' · ':'')+u.name;
+  $('#ldp').textContent=u.leaseTerms?`Terms saved ${new Date(u.leaseTerms.at).toLocaleDateString('en-US')}${u.leaseTerms.by?' by '+u.leaseTerms.by:''}. Edit anything below.`:'Filled in from this unit. Check every field before you export.';
+  $('#lprevw').hidden=true;$('#lprevb').textContent='Preview lease';leEdited=false;leaseSum();
+  openPanel('#ld');$('#ld').scrollTop=0;
+}
+async function leaseType(){try{await leaseKit($('#ltype').value)}catch(e){toast('Could not load the '+$('#ltype').value+' template.');$('#ltype').value='commercial';return}
+  const res=$('#ltype').value==='residential',u=data.units.find(x=>x.id===leU)||{},P=((LK.set||{}).properties||{})[u.loc]||{};
+  if(res){if($('#luse').value===(P.use||'an office'))$('#luse').value='a residence';if($('#lspace').value===(P.space||'office'))$('#lspace').value='residence';if(+$('#lterm').value===((LK.set.defaults||{}).termYears||3))$('#lterm').value=1}
+  else{if($('#luse').value==='a residence')$('#luse').value=P.use||'an office';if($('#lspace').value==='residence')$('#lspace').value=P.space||'office'}
+  leaseSum();leasePrev()}
+$('#lf').addEventListener('input',e=>{if(e.target.closest('#lprev')){leEdited=true;return}if(e.target.id==='ltype')return;if(e.target.id==='lrent'&&!$('#ldep').dataset.touched){const r=num($('#lrent').value);if(r>0)$('#ldep').value=Math.round(r*(((LK.set||{}).defaults||{}).depositMonths??1))}if(e.target.id==='ldep')$('#ldep').dataset.touched=1;if(e.target.id==='lstart'){const s=pd($('#lstart').value);if(s){$('#lrs').value=$('#lstart').value;$('#lbase').value=s.getFullYear()}}leaseSum();leasePrev()});
+$('#ltype').onchange=leaseType;
+$('#lprevb').onclick=()=>{const w=$('#lprevw');w.hidden=!w.hidden;$('#lprevb').textContent=w.hidden?'Preview lease':'Hide preview';if(!w.hidden){leasePrev();w.scrollIntoView({block:'start',behavior:'smooth'})}};
+$('#lclose').onclick=()=>$('#ld').close();
+$('#lprint').onclick=()=>{const h=leaseOut();$('#ld').close();doPrint(h,'lease')};
+function leaseDoc(){const css='body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35}h1{text-align:center;font-size:16pt}h2{text-align:center;font-size:14pt}h3{text-align:center;font-size:12pt}p{text-align:justify;margin:0 0 10pt}p.ind{margin-left:36pt}p.c{text-align:center}table{border-collapse:collapse}table.rent td,table.rent th{border:1px solid #000;padding:4pt 8pt}td.n,th.n{text-align:right}table.notice td,table.sig td{vertical-align:top;padding:4pt 24pt 10pt 0}.ln{border-bottom:1px solid #000;width:220pt;height:24pt;margin-bottom:4pt}.pb{page-break-before:always}';
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(leaseFile())}</title><style>${css}</style></head><body>${leaseOut()}</body></html>`}
+$('#lword').onclick=()=>{const b=new Blob(['﻿',leaseDoc()],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=leaseFile()+'.doc';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Word file downloaded. Google Drive and Word can both open it.')};
+$('#lgdoc').onclick=async()=>{let ok=false;const h=leaseDoc();
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){const tmp=document.createElement('div');tmp.innerHTML=leaseOut();await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([tmp.innerText],{type:'text/plain'})})]);ok=true}}catch(e){}
+  window.open('https://docs.new','_blank','noopener');
+  toast(ok?(/Mac|iPhone|iPad/.test(navigator.userAgent)?'Lease copied. In the new Google Doc, press ⌘V to paste it.':'Lease copied. In the new Google Doc, paste it (Ctrl+V).'):'Could not copy here. Use Download Word file, then open it in Google Drive.')};
+$('#lsave').onclick=async()=>{const id=leU,u=data.units.find(x=>x.id===id);if(!u)return;const v=leaseVals();v.at=Date.now();v.by=cfg.name;
+  if(await mutate(`saved lease terms for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)x.leaseTerms=v}))toast('Lease terms saved for next time');};
+$('#lreset').onclick=()=>{const u=data.units.find(x=>x.id===leU);if(!u||!LK.set)return;const v=leaseDefaults(u,LK.set);LF.forEach(k=>$('#'+k).value=v[k]);delete $('#ldep').dataset.touched;leaseType()};
+function renderLeases(){
+  const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
+  const q=($('#q6').value||'').toLowerCase(),lc=$('#lloc').value||'all',hide=$('#lhide').checked;
+  const ls=locs();$('#lloc').innerHTML='<option value="all">All locations</option>'+ls.map(l=>`<option${l===lc?' selected':''}>${esc(l)}</option>`).join('');
+  const U=units().filter(u=>!(hide&&/^(sold|out)$/.test(u.status))&&(lc==='all'||(u.loc||'Other')===lc)&&(!q||[u.name,u.addr,u.acct,u.loc,u.phone,u.email].join(' ').toLowerCase().includes(q)));
+  let h='';
+  for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
+    h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:'—'}</td><td>${t?esc(`${(t.ltype||'commercial')==='residential'?'Res.':'Comm.'} ${t.lterm||''} yr from ${fmtD(t.lstart)}`):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span></td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Saved terms</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
+  $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
+}
+$('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();$('#lhide').onchange=()=>renderLeases();
+$('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-lg]')||e.target.closest('[data-le]');if(b)openLease(b.dataset.lg||b.dataset.le)});
+
 /* ---------- views ---------- */
-function route(){const v=['actions','month','ledger','history','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
