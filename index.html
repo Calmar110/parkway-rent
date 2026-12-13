@@ -291,16 +291,17 @@ nav.tabs .sm{display:none}
 .actbl tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--em);padding-left:10px}.actbl.hot tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--burg)}.actbl.warm tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
 @media(hover:hover){.actbl tbody tr:hover td{background:var(--soft)}}
 .htbl{min-width:640px}.htbl a{color:var(--em);font-weight:700}.htbl td{vertical-align:top}.htbl td:nth-child(1),.htbl td:nth-child(2){white-space:nowrap}.htbl td:nth-child(4){width:100%}.htbl .tag{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--soft);font-size:13px;font-weight:700}
-.mtbl{min-width:640px}.mtbl tbody tr[data-u]{cursor:pointer}.mtbl td{vertical-align:middle}
+.mtbl{min-width:640px}.mtbl tbody tr[tabindex]{cursor:pointer}.mtbl td{vertical-align:middle}
 .mtbl tr.mgrp td{background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:6px 10px;border:0}.mtbl tr.mgrp em{font-style:normal;font-weight:700;opacity:.7;margin-left:8px}
-.mtbl tbody tr[data-u] td:first-child{box-shadow:inset 4px 0 0 var(--line);padding-left:10px;font-weight:700}
+.mtbl tbody tr[tabindex] td:first-child{box-shadow:inset 4px 0 0 var(--line);padding-left:10px;font-weight:700}
 .mtbl tr.mk-full td:first-child{box-shadow:inset 4px 0 0 var(--em)}.mtbl tr.mk-part td:first-child{box-shadow:inset 4px 0 0 var(--brass)}.mtbl tr.mk-due td:first-child{box-shadow:inset 4px 0 0 var(--burg)}
-.mtbl tr.mk-due td:nth-child(7),.mtbl tr.mk-part td:nth-child(7){color:var(--burg);font-weight:800}
+.mmonth tr.mk-due td:nth-child(8),.mmonth tr.mk-part td:nth-child(8){color:var(--burg);font-weight:800}
 .mtbl tr.dim td{color:var(--mute)}
 .mst{display:inline-block;padding:1px 9px;border-radius:9px;font-size:12px;font-weight:800}.mst.full{background:var(--emd)}.mst.part{background:var(--pink);color:var(--pinkink)}.mst.due{border:1.5px dashed var(--burg);color:var(--burg)}.mst.none{color:var(--mute)}
 .mtbl tr.sel td{background:var(--soft)}
-@media(hover:hover){.mtbl tbody tr[data-u]:hover td{background:var(--soft)}}
-@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mtbl th:nth-child(3),.mtbl td:nth-child(3),.mtbl th:nth-child(6),.mtbl td:nth-child(6),.mtbl th:nth-child(4),.mtbl td:nth-child(4){display:none}.mtbl tr.mgrp td{display:table-cell}}
+@media(hover:hover){.mtbl tbody tr[tabindex]:hover td{background:var(--soft)}}
+@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mmonth :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7)):not(.mgrp td){display:none}.utbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}.xtbl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}}
+.utbl td.ulast{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:13px}.utbl td.neg{color:var(--burg);font-weight:800}.xtbl tr.mk-due td:nth-child(7){color:var(--burg);font-weight:800}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -471,7 +472,7 @@ nav.tabs .sm{display:none}
     <form id="pf" class="f">
       <label>Date paid<input type="date" id="pdt" required></label>
       <label>Amount<input type="text" id="pa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
-      <label class="w">Check # or note<input id="pn" maxlength="200" placeholder="Optional"></label>
+      <label>Check #<input id="pck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Note<input id="pn" maxlength="200" placeholder="Optional"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
     </form>
     <div class="acts"><button type="button" class="btn ghost" id="pstmt" style="width:100%">Tenant statement</button></div>
@@ -530,7 +531,7 @@ nav.tabs .sm{display:none}
     <form id="mdf" class="f">
       <label>Date completed<input type="date" id="mdd" required></label>
       <label>Cost<input id="mda" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-      <label class="w">Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
+      <label>Check #<input id="mdck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
       <label class="w">What was done<textarea id="mdn" rows="3" required maxlength="2000" placeholder="e.g. Replaced water heater"></textarea></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="mdclose">Close</button><button class="btn em" id="mdsave">Add maintenance</button></div>
     </form>
@@ -580,7 +581,7 @@ nav.tabs .sm{display:none}
     <form id="tpf" class="f">
       <label>Date paid<input type="date" id="tpd" required></label>
       <label>Amount<input id="tpa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
-      <label class="w">Which bill, check # or note<input id="tpn" maxlength="200" placeholder="e.g. School tax 2026-27, check 1042"></label>
+      <label>Check #<input id="tpck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Which bill or note<input id="tpn" maxlength="200" placeholder="e.g. School tax 2026-27, check 1042"></label>
       <label class="chk w"><input type="checkbox" id="tpc"> This pays the next due bill (clears the next due date)</label>
       <div class="acts w"><button class="btn em">Add tax payment</button></div>
     </form>
@@ -593,7 +594,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-13.6';
+const BUILD='2026-12-13.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -672,6 +673,8 @@ const live=u=>u.status==='active';
 function state(u,m){const s=sum(pays(u,m));if(s>0)return u.rent&&s<u.rent-0.5?'part':'full';return live(u)&&u.rent&&due(m)?'due':''}
 const hasPays=u=>Object.values(ly()[u.id]||{}).some(v=>Array.isArray(v)&&v.length);
 const locs=()=>[...new Set(units().map(u=>u.loc||'Other'))];
+const chk=x=>x.c?String(x.c):(/^\s*(#|ck\.?|check)?\s*\d{3,7}\s*$/i.test(x.n||'')?String(x.n).replace(/\D/g,''):'');
+const noteOf=x=>x.c?(x.n||''):(chk(x)?'':(x.n||''));
 const match=(u,q)=>!q||[u.name,u.addr,u.acct,u.notes].join(' ').toLowerCase().includes(q.toLowerCase());
 const daysTo=s=>{if(!s)return NaN;const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()))/864e5)};
 const tx=u=>u.tax||{};
@@ -714,12 +717,12 @@ function renderMonth(){
   for(const l of locs()){
     const g=U.filter(u=>(u.loc||'Other')===l&&match(u,q)&&(live(u)||sum(pays(u,M))>0)).filter(u=>{const s=state(u,M);return st.mf==='all'||(st.mf==='due'?['due','part'].includes(s):['full','part'].includes(s))});
     if(!g.length)continue;cnt+=g.length;
-    h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M),r=+u.rent||0;
+    h+=`<tr class="mgrp"><td colspan="9">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M),r=+u.rent||0;
       const stc=k==='full'?'<span class="mst full">Paid</span>':k==='part'?'<span class="mst part">Short</span>':k==='due'?'<span class="mst due">Due</span>':'<span class="mst none">—</span>';
       const bal=k==='part'||k==='due'?r-s:0;
-      return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
+      return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(p.map(chk).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
   }
-  if(h)h=`<div class="scroll"><table class="stbl mtbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Date paid</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+  if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Date paid</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
 function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
@@ -754,8 +757,9 @@ function renderTenants(){
   const U=units().filter(u=>!q5||[u.name,u.addr,u.acct,u.loc,u.phone,u.email,u.notes,...(u.log||[]).map(x=>x.t)].join(' ').toLowerCase().includes(q5));
   let h='';
   for(const l of locs()){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
-    h+=`<div class="grp">${esc(l)}</div><div class="rows">`+g.map(u=>{const lg=lastLog(u),pl=plYear(u);
-      return `<button class="row${live(u)?'':' dim'}" data-e="${esc(u.id)}"><span><b>${esc(u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.name)}${u.acct?' · #'+esc(u.acct):''}${u.rent?' · '+money(u.rent)+'/mo':''}${safeUrl(u.lease)?' · lease on file':''}</small>${lg?`<span class="last">${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}</span>`:''}</span><span style="text-align:right"><b class="${pl.net<0?'neg':''}" title="Net ${Y}: rent collected minus maintenance and taxes">${pl.inc||pl.exp?money(pl.net):'—'}</b><span class="tag ${esc(u.status)}">${esc(N[u.status]||u.status)}</span></span></button>`}).join('')+'</div>';}
+    h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const lg=lastLog(u),pl=plYear(u),k=u.status;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span></td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent/mo</th><th>Lease</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo} · app version ${BUILD}`;
 }
@@ -773,13 +777,11 @@ function renderTaxes(){
   for(const l of [...locs(),'__parcels']){
     const g=U.filter(u=>(l==='__parcels'?u.parcel:(!u.parcel&&(u.loc||'Other')===l))&&(!q||[u.name,u.addr,u.acct,tx(u).id].join(' ').toLowerCase().includes(q.toLowerCase()))).filter(u=>{const k=txState(u);return st.tf==='all'||(st.tf==='due'?['over','soon'].includes(k):k==='none'&&!txPays(u).length&&!txBills(u).length)});
     if(!g.length)continue;
-    h+=`<div class="grp">${l==='__parcels'?'Shared buildings and land (tax only)':esc(l)}</div><div class="rows">`+g.map(u=>{const t=tx(u),k=txState(u),last=txPays(u)[0],n=nextDue(u)||{};
-      const pill=k==='over'?`<span class="pill part">Overdue<em>${n.a?money(n.a)+' · ':''}was due ${esc(fmtD(n.d))}</em></span>`
-        :k==='soon'?`<span class="pill soon">Due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):'amount not set'}</em></span>`
-        :k==='later'?`<span class="pill none">Next due ${esc(fmtD(n.d))}<em>${n.a?money(n.a):''}</em></span>`
-        :k==='paid'?`<span class="pill full">${money(txPaidIn(u,Y))}<em>paid in ${Y}</em></span>`:`<span class="pill none">No tax info</span>`;
-      return `<button class="row${live(u)||u.parcel?'':' dim'}" data-tx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${t.id?' · parcel '+esc(t.id):''}${last?' · last paid '+money(+last.a||0)+' on '+esc(fmtD(last.d)):''}${openBills(u).length>1?' · '+openBills(u).length+' open bills':''}</small></span>${pill}</button>`}).join('')+'</div>';
+    h+=`<tr class="mgrp"><td colspan="8">${l==='__parcels'?'Shared buildings and land (tax only)':esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const t=tx(u),k=txState(u),last=txPays(u)[0],n=nextDue(u)||{},ob=openBills(u);
+      const stc=k==='over'?'<span class="mst due">Overdue</span>':k==='soon'?'<span class="mst part">Due soon</span>':k==='later'?'<span class="mst none">Scheduled</span>':k==='paid'?'<span class="mst full">Paid</span>':'<span class="mst none">No info</span>';
+      return `<tr class="mk-${k==='over'?'due':k==='soon'?'part':k==='paid'?'full':'none'}${live(u)||u.parcel?'':' dim'}" data-tx="${esc(u.id)}" tabindex="0"><td>${esc(u.parcel?u.name:(u.addr||'—'))}</td><td>${esc(u.parcel?(u.addr||''):u.name)}</td><td>${t.id?esc(t.id):'—'}</td><td>${last?money(+last.a||0)+' on '+esc(fmtD(last.d)):'—'}</td><td class="n">${ob.length||'—'}</td><td>${n.d?esc(fmtD(n.d)):'—'}</td><td class="n">${n.a?money(+n.a):'—'}</td><td>${stc}</td></tr>`}).join('');
   }
+  if(h)h=`<div class="scroll"><table class="stbl mtbl xtbl"><thead><tr><th>Unit / property</th><th>Tenant / address</th><th>Parcel</th><th>Last paid</th><th class="n">Open bills</th><th>Next due</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
 }
 
@@ -875,7 +877,7 @@ function fillMx(){
   const u=data.units.find(x=>x.id===mxU);if(!u)return;const L=mx(u);
   $('#mdh').textContent=u.name;$('#mdp').textContent=`Maintenance · ${[u.addr,u.loc].filter(Boolean).join(' · ')} · ${money(sum(mxIn(u,Y)))} in ${Y}`;
   $('#mdlh').textContent=`Maintenance history (${money(sum(L))} total)`;
-  $('#mdl').innerHTML=L.length?L.map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}${x.v?' · '+esc(x.v):''}<p style="margin:2px 0 0;white-space:pre-wrap">${esc(x.n)}</p><span>${x.by?'entered by '+esc(x.by):''}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove maintenance entry">×</button></li>`).join(''):'<li class="empty">No maintenance recorded yet.</li>';
+  $('#mdl').innerHTML=L.length?L.map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}${x.v?' · '+esc(x.v):''}${x.c?' · Check #'+esc(x.c):''}<p style="margin:2px 0 0;white-space:pre-wrap">${esc(x.n)}</p><span>${x.by?'entered by '+esc(x.by):''}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove maintenance entry">×</button></li>`).join(''):'<li class="empty">No maintenance recorded yet.</li>';
 }
 function openMx(id){mxU=id;$('#mdd').value=today();$('#mda').value='';$('#mdv').value='';$('#mdn').value='';fillMx();openPanel('#md');$('#md').scrollTop=0}
 $('#mdclose').onclick=()=>$('#md').close();
@@ -884,10 +886,10 @@ $('#q4').oninput=()=>renderMaint();
 $('#q5').oninput=()=>{renderTenants();applySel()};
 $('#mdf').addEventListener('submit',async e=>{e.preventDefault();
   const id=mxU,u=data.units.find(x=>x.id===id);if(!u)return;const a=num($('#mda').value);
-  const item={i:uid('m'),d:$('#mdd').value||today(),a:a>0?a:0,v:$('#mdv').value.trim(),n:$('#mdn').value.trim(),by:cfg.name,at:Date.now()};
+  const item={i:uid('m'),d:$('#mdd').value||today(),a:a>0?a:0,v:$('#mdv').value.trim(),n:$('#mdn').value.trim(),by:cfg.name,at:Date.now()};if($('#mdck').value.trim())item.c=$('#mdck').value.trim();
   if(!item.n){$('#mdn').focus();return}
   if(await mutate(`maintenance ${money(item.a)} for ${u.name}: ${item.n.slice(0,60)}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.maint=[...(x.maint||[]),item]})){
-    toast('Maintenance saved');$('#mda').value='';$('#mdv').value='';$('#mdn').value='';}
+    toast('Maintenance saved');$('#mda').value='';$('#mdv').value='';$('#mdn').value='';$('#mdck').value='';}
 });
 $('#mdl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
   const id=mxU,u=data.units.find(x=>x.id===id),gone=(u.maint||[]).find(x=>x.i===b.dataset.i);if(!gone)return;
@@ -1020,7 +1022,7 @@ function renderLedger(){
   const last=Y<CY?12:Y>CY?0:CM;
   const inM=(d,m)=>{if(!d)return false;const x=String(d);return x.slice(0,4)===String(Y)&&+x.slice(5,7)===m};
   const tp=txPays(u),ob=openBills(u);
-  const hasN=[...Array(12)].some((_,i)=>pays(u,i+1).some(x=>x.n));
+  const hasN=[...Array(12)].some((_,i)=>pays(u,i+1).some(x=>noteOf(x)));
   let dueT=0,paidT=0,taxT=0,rows='';
   for(let m=1;m<=12;m++){
     const p=pays(u,m),paid=sum(p),due=m<=last&&live(u)&&u.rent?+u.rent:0,bal=due-paid;dueT+=due;paidT+=paid;
@@ -1028,11 +1030,11 @@ function renderLedger(){
     const open=ob.filter(b=>inM(b.due,m));
     const taxCell=[...tx.map(t=>`<div><b>${esc(t.n||'Tax payment')}</b> ${money(+t.a||0)}<span class="lgd"> paid ${esc(fmtD(t.d))}</span></div>`),
       ...open.map(b=>`<div class="lgopen"><b>${esc(billName(b))}</b> ${money(+b.a||0)}<span class="lgd"> due ${esc(fmtD(b.due))}, not paid</span></div>`)].join('')||'<span class="lgd">—</span>';
-    const notes=p.map(x=>x.n).filter(Boolean).join(', ');
-    rows+=`<tr class="${m===CM&&Y===CY?'lgnow':''}"><td>${FULL[m-1]}</td><td class="n">${due?money(due):'—'}</td><td class="n">${paid?money(paid):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td>${hasN?`<td>${esc(notes)}</td>`:''}<td class="n${bal>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):'—'}</td><td class="lgtax">${taxCell}</td></tr>`;
+    const notes=p.map(noteOf).filter(Boolean).join(', '),cks=p.map(chk).filter(Boolean).join(', ');
+    rows+=`<tr class="${m===CM&&Y===CY?'lgnow':''}"><td>${FULL[m-1]}</td><td class="n">${due?money(due):'—'}</td><td class="n">${paid?money(paid):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(cks)||'—'}</td>${hasN?`<td>${esc(notes)}</td>`:''}<td class="n${bal>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):'—'}</td><td class="lgtax">${taxCell}</td></tr>`;
   }
   const bal=dueT-paidT;
-  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Date paid</th>${hasN?'<th>Check # / note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
+  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Date paid</th><th>Check #</th>${hasN?'<th>Note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
   $('#lgsum').innerHTML=`<div class="a"><small>Rent paid in ${Y}</small><strong>${money(paidT)}</strong><span>of ${money(dueT)} due so far${u.rent?' · '+money(u.rent)+'/mo':''}</span></div>
    <div class="${bal>0.5?'b':''}"><small>${bal>0.5?'Balance due':bal<-0.5?'Credit':'Balance'}</small><strong>${money(Math.abs(bal))}</strong><span>${bal>0.5?'still owed for '+Y:bal<-0.5?'paid ahead':'paid in full'}</span></div>
    <div><small>Taxes paid in ${Y}</small><strong>${money(taxT)}</strong><span>${ob.length?ob.length+' open '+(ob.length===1?'bill':'bills')+' ('+money(ob.reduce((a,b)=>a+(+b.a||0),0))+')':'no open tax bills'}</span></div>`;
@@ -1151,7 +1153,7 @@ function renderHistory(){
 $('#hq').addEventListener('input',renderHistory);$('#hwho').addEventListener('change',renderHistory);
 $('#hrefresh').onclick=()=>loadHistory(true);$('#hmore').onclick=()=>loadHistory(false);
 addEventListener('hashchange',()=>{if(location.hash==='#history'&&!H.items.length)loadHistory(true)});
-$('#mlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-u]'))e.target.click()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.mtbl tr[tabindex]'))e.target.click()});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
@@ -1196,7 +1198,7 @@ function fillPay(){
   const p=pays(u,cur.m),s=sum(p),left=u.rent?Math.max(0,u.rent-s):0;
   $('#pdh').textContent=u.name;
   $('#pdp').textContent=`${FULL[cur.m-1]} ${Y} rent${u.addr?' · '+u.addr:''}${u.rent?' · '+money(u.rent)+' a month':''}`;
-  $('#pl').innerHTML=p.length?p.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove payment">×</button></li>`).join('')+(p.length>1?`<li class="sumrow"><div>Total ${money(s)}</div></li>`:''):'<li class="empty">Nothing recorded for this month yet.</li>';
+  $('#pl').innerHTML=p.length?p.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([chk(x)&&'Check #'+chk(x),noteOf(x),x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove payment">×</button></li>`).join('')+(p.length>1?`<li class="sumrow"><div>Total ${money(s)}</div></li>`:''):'<li class="empty">Nothing recorded for this month yet.</li>';
   $('#pq').hidden=!left;$('#pq').textContent=`Paid in full today · ${money(left)}`;
   $('#pa').value=left?left.toFixed(2).replace(/\.00$/,''):'';
 }
@@ -1204,13 +1206,13 @@ function openPay(id,m){
   cur={u:id,m:m||M};
   $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#pm').innerHTML=FULL.map((f,i)=>`<option value="${i+1}">${f} ${Y}</option>`).join('');
-  $('#pdt').value=today();$('#pn').value='';
+  $('#pdt').value=today();$('#pn').value='';$('#pck').value='';
   fillPay();openPanel('#pd');$('#pd').scrollTop=0;
 }
-async function addPay(amount,date,note){
+async function addPay(amount,date,note,check){
   const u=data.units.find(x=>x.id===cur.u);if(!u)return;
-  const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};
-  if(!wide())$('#pd').close();else{$('#pn').value=''}
+  const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};if(check)item.c=check;
+  if(!wide())$('#pd').close();else{$('#pn').value='';$('#pck').value=''}
   const y=Y;
   const ok=await mutate(`${money(amount)} from ${u.name} for ${MON[m-1]} ${y}`,n=>{const L=n.ledger[y]=n.ledger[y]||{};const r=L[u.id]=L[u.id]||{};r['m'+m]=[...(r['m'+m]||[]),item]});
   if(ok)toast(`Saved ${money(amount)} for ${u.name}, ${MON[m-1]}`);
@@ -1218,8 +1220,8 @@ async function addPay(amount,date,note){
 $('#pu').onchange=e=>{cur.u=e.target.value;fillPay()};
 $('#pm').onchange=e=>{cur.m=+e.target.value;fillPay()};
 $('#pclose').onclick=()=>$('#pd').close();
-$('#pq').onclick=()=>{const u=data.units.find(x=>x.id===cur.u);if(!u)return;addPay(Math.max(0,u.rent-sum(pays(u,cur.m))),today(),'')};
-$('#pf').addEventListener('submit',e=>{e.preventDefault();const a=num($('#pa').value);if(!(a>0)){$('#pa').focus();return}addPay(a,$('#pdt').value||today(),$('#pn').value.trim())});
+$('#pq').onclick=()=>{const u=data.units.find(x=>x.id===cur.u);if(!u)return;addPay(Math.max(0,u.rent-sum(pays(u,cur.m))),today(),$('#pn').value.trim(),$('#pck').value.trim())};
+$('#pf').addEventListener('submit',e=>{e.preventDefault();const a=num($('#pa').value);if(!(a>0)){$('#pa').focus();return}addPay(a,$('#pdt').value||today(),$('#pn').value.trim(),$('#pck').value.trim())});
 $('#pl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
   const u=data.units.find(x=>x.id===cur.u),m=cur.m,y=Y,pid=b.dataset.i,gone=pays(u,m).find(x=>String(x.i)===pid);if(!gone)return;
   const cut=n=>{const L=(n.ledger[y]||{})[u.id];if(L)L['m'+m]=(L['m'+m]||[]).filter(x=>String(x.i)!==pid)};
@@ -1333,7 +1335,7 @@ function fillTax(){
   const u=ent(data,taxU);if(!u)return;const P=txPays(u);
   const t0=tx(u);$('#tdh').textContent=u.parcel?u.name:(u.addr?'Unit '+u.addr+' · ':'')+u.name;$('#tdp').textContent=[u.parcel?'Tax-only parcel':'',u.loc,t0.muni&&'Municipality: '+t0.muni,t0.school&&'School: '+t0.school].filter(Boolean).join(' · ')||'Taxes';
   $('#tinfo').innerHTML=[t0.mv?`<b>Market value ${money(t0.mv)}</b>${t0.mvNote?' <span class="note">('+esc(t0.mvNote)+')</span>':''}`:'',u.parcel&&u.notes?esc(u.notes):'',u.parcel&&(u.units||[]).length?'Units: '+esc(u.units.map(i=>{const x=data.units.find(v=>v.id===i);return x?x.addr+' '+x.name:''}).filter(Boolean).join(', ')):''].filter(Boolean).map(x=>`<p style="margin:0 0 6px">${x}</p>`).join('');
-  $('#tpl').innerHTML=P.length?P.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([x.n,x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div>${x.bill?'':`<button class="x" data-i="${esc(x.i)}" aria-label="Remove tax payment">×</button>`}</li>`).join(''):'<li class="empty">No tax payments recorded yet.</li>';
+  $('#tpl').innerHTML=P.length?P.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([chk(x)&&'Check #'+chk(x),noteOf(x),x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div>${x.bill?'':`<button class="x" data-i="${esc(x.i)}" aria-label="Remove tax payment">×</button>`}</li>`).join(''):'<li class="empty">No tax payments recorded yet.</li>';
   const B=txBills(u);
   $('#tbl').innerHTML=B.length?B.map(b=>{const k=b.paidOn?'':daysTo(b.due);return `<li><div><b>${money2(+b.a||0)}</b> ${esc(billName(b))}<span>${b.paidOn?'Paid '+esc(fmtD(b.paidOn)):(k<0?'Overdue, was due ':'Due ')+esc(fmtD(b.due))}${b.alt?' · '+esc(Object.entries(b.alt).map(([k,v])=>k+' '+money2(v)).join(' · ')):''}</span></div><div class="bl">${b.paidOn?`<button type="button" class="btn ghost" data-unpay="${esc(b.i)}">Undo</button>`:`<button type="button" class="btn em" data-pay="${esc(b.i)}">Mark paid</button>`}<button class="x" data-bx="${esc(b.i)}" aria-label="Remove bill">×</button></div></li>`}).join(''):'<li class="empty">No bills yet. Add each County, Municipal and School bill below.</li>';
 }
@@ -1341,7 +1343,7 @@ function openTax(id){
   $('#tby').value=String(Y);$('#tbd').value='';$('#tba').value='';$('#tbn').value='';
   taxU=id;const u=ent(data,id);if(!u)return;const t=tx(u),n=t.next||{};
   $('#tid').value=t.id||'';$('#tnd').value=n.d||'';$('#tna').value=n.a??'';$('#tno').value=t.notes||'';
-  $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpc').checked=!!n.d;
+  $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpck').value='';$('#tpc').checked=!!n.d;
   fillTax();openPanel('#td');$('#td').scrollTop=0;
 }
 const taxDetails=()=>{const a=num($('#tna').value),d=$('#tnd').value;return{id:$('#tid').value.trim(),notes:$('#tno').value.trim(),next:d||a>0?{d,a:a>0?a:null}:null}};
@@ -1353,10 +1355,10 @@ $('#tdf').addEventListener('submit',async e=>{e.preventDefault();
 $('#tpf').addEventListener('submit',async e=>{e.preventDefault();
   const a=num($('#tpa').value);if(!(a>0)){$('#tpa').focus();return}
   const id=taxU,u=ent(data,id),d=taxDetails(),clear=$('#tpc').checked;
-  const item={i:uid('t'),d:$('#tpd').value||today(),a,n:$('#tpn').value.trim(),by:cfg.name,at:Date.now()};
+  const item={i:uid('t'),d:$('#tpd').value||today(),a,n:$('#tpn').value.trim(),by:cfg.name,at:Date.now()};if($('#tpck').value.trim())item.c=$('#tpck').value.trim();
   if(clear)d.next=null;
   if(await mutate(`tax payment ${money(a)} for ${u.name}`,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...d,pays:[...((x.tax||{}).pays||[]),item]}})){
-    toast(`Saved ${money(a)} tax payment`);$('#tpa').value='';$('#tpn').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value=''}}
+    toast(`Saved ${money(a)} tax payment`);$('#tpa').value='';$('#tpn').value='';$('#tpck').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value=''}}
 });
 $('#tpl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
   const id=taxU,u=ent(data,id),gone=txPays(u).find(x=>x.i===b.dataset.i);if(!gone)return;
