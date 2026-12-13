@@ -184,6 +184,9 @@ dialog .body{padding:16px 20px 20px}
 .bl .btn{min-height:36px;padding:0 10px;font-size:14px}
 .pill.soon{border:2px dashed var(--em)}
 #printArea{display:none}
+.lgtitle{margin:4px 0 10px;font-size:22px;line-height:1.2}.lgtitle span{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:2px}
+.showhw[hidden]{display:none!important}.showhw em{font-style:normal;color:var(--mute);margin-left:4px}.tag.hid{background:var(--soft);color:var(--mute);margin-left:4px}
+.uhidl{font-weight:600!important;display:flex!important;align-items:center;gap:8px}.uhidl input{width:22px!important;min-height:22px!important;height:22px}
 .lsum{margin:0;font-weight:800;color:var(--em)}
 .ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
 @media(max-width:700px){.ltbl :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
@@ -359,6 +362,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="shead">
     <div class="sum" id="acsum"></div>
     <div class="acnav" id="acnav"></div>
+    <div class="bar" style="margin:0"><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
     </div>
     <div id="aclist"></div>
   </section>
@@ -377,7 +381,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="chiprow"><select class="ysel" aria-label="Year"></select><div class="chips" id="chips"></div></div>
     <div class="sum" id="sum"></div>
     <div class="bar">
-            <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants">
+            <input type="search" id="q" placeholder="Search tenants" aria-label="Search tenants"><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     </div>
     <div id="mlist"></div>
@@ -385,7 +389,8 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
   <section data-view="ledger">
     <div class="shead">
-    <div class="bar"><select class="ysel" aria-label="Year"></select><input type="search" id="lgq" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 200px"><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button><button type="button" class="btn em" id="lgstmt">Tenant statement</button></div>
+    <div class="bar"><select class="ysel" aria-label="Year"></select><input type="search" id="lgq" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 200px"><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button><button type="button" class="btn em" id="lgstmt">Tenant statement</button><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
+    <h2 class="lgtitle" id="lgtitle"></h2>
     <div class="sum" id="lgsum"></div>
     </div>
     <div class="scroll"><table class="stbl lgt" id="lgt"></table></div>
@@ -397,7 +402,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="bar">
       <select class="ysel" aria-label="Year"></select><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
-      <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label>
+      <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
       <button class="btn ghost" id="pr1">Print Jan–Jun</button><button class="btn ghost" id="pr2">Print Jul–Dec</button>
     </div>
     <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #d9a8a6"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
@@ -409,14 +414,14 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
   <section data-view="tenants">
     <div class="shead">
-    <div class="bar"><button class="btn pri" id="addu">Add unit</button><select class="ysel" aria-label="Year"></select><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"></div>
+    <div class="bar"><button class="btn pri" id="addu">Add unit</button><select class="ysel" aria-label="Year"></select><input type="search" id="q5" placeholder="Search unit, tenant, account, phone, email or notes" aria-label="Search units"><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
     </div>
     <div class="rows" id="tlist"></div>
   </section>
 
   <section data-view="leases">
     <div class="shead">
-    <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk"><input type="checkbox" id="lhide" checked> Hide sold and moved-out</label></div>
+    <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk"><input type="checkbox" id="lhide" checked> Hide sold and moved-out</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
     <div class="key"><span>Generate lease fills Parkway's lease with the unit's tenant, address and rent. Check the terms, then print or save a PDF, open it in Google Docs, or download a Word file.</span></div>
     </div>
     <div id="lslist"></div>
@@ -437,7 +442,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="sum" id="msum"></div>
     <div class="bar">
       <select class="ysel" aria-label="Year"></select><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
-      <div class="seg" id="mfx"><button data-f="year" aria-pressed="true">Units with costs</button><button data-f="all">All units</button></div>
+      <div class="seg" id="mfx"><button data-f="year" aria-pressed="true">Units with costs</button><button data-f="all">All units</button></div><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
     </div>
@@ -449,7 +454,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="sum" id="plsum"></div>
     <div class="bar"><select class="ysel" aria-label="Year"></select>
       <div class="seg" id="pls"><button data-s="net" aria-pressed="true">Sort by net</button><button data-s="unit">Sort by unit</button></div>
-      <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label>
+      <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     <div class="plk" style="margin:0 0 10px"><span><i style="background:var(--em)"></i>Rent collected</span><span><i style="background:var(--burg)"></i>Maintenance + taxes</span></div>
     <p class="note" style="margin:-4px 0 10px">Net (rent minus maintenance and taxes) is the number on the right. Tap a row to open that unit.</p>
@@ -463,7 +468,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="bar">
       <div class="seg" id="tf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Overdue or due soon</button><button data-f="none">No info yet</button></div>
       <select class="ysel" aria-label="Year"></select><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
-      <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label>
+      <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
     </div>
@@ -514,6 +519,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <label>Address / unit<input id="uad" maxlength="60"></label>
     <label>Location<input id="ul" list="locs" maxlength="60"></label>
     <label>Monthly rent<input id="ur" inputmode="decimal" autocomplete="off"></label>
+    <label class="chk w uhidl"><input type="checkbox" id="uhid"> Hide this unit from the tables on every tab (sold, paid offline, etc.)</label>
     <label>Status<select id="us"><option value="active">Active</option><option value="vacant">Vacant</option><option value="out">Moved out</option><option value="sold">Sold</option></select></label>
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
@@ -661,7 +667,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-13.9';
+const BUILD='2026-12-13.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -679,8 +685,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let cfg=LS.get('pw-cfg',null);
 let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
 let Y=CY,M=CM,busy=0;
-const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false},LS.get('pw-ui',{}));
-const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone});
+const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false,showH:false},LS.get('pw-ui',{}));
+const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone,showH:st.showH});
 
 /* ---------- GitHub storage ---------- */
 const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
@@ -731,7 +737,7 @@ async function refresh(quiet){
 function sync(t){$('#sync').textContent=t}
 
 /* ---------- helpers ---------- */
-const units=()=>[...data.units].sort((a,b)=>(a.order||0)-(b.order||0));
+const units=all=>[...data.units].filter(u=>all||st.showH||!u.hidden).sort((a,b)=>(a.order||0)-(b.order||0));
 const ly=()=>data.ledger[Y]||{};
 const pays=(u,m,y=Y)=>((data.ledger[y]||{})[u.id]||{})['m'+m]||[];
 const sum=a=>a.reduce((s,p)=>s+(+p.a||0),0);
@@ -761,7 +767,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 
 /* ---------- render ---------- */
 function render(){
-  fillYears();
+  fillYears();{const n=data.units.filter(u=>u.hidden).length;$$('.showhw').forEach(l=>{l.hidden=!n&&!st.showH;l.querySelector('em').textContent=n?'('+n+')':''});$$('.showh').forEach(c=>c.checked=!!st.showH)}
   renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderLeases();renderTaxes();renderTodos();renderMaint();renderPL();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
@@ -825,7 +831,7 @@ function renderTenants(){
   let h='';
   for(const l of locs()){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const lg=lastLog(u),pl=plYear(u),k=u.status;
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span></td></tr>`}).join('');}
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td></tr>`}).join('');}
   if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent/mo</th><th>Lease</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo} · app version ${BUILD}`;
@@ -873,7 +879,7 @@ let todoE=null,todoDel=false;
 function openTodo(id){
   todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken')};
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
-  $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
   $('#dmeta').textContent=id?[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. '):'';
   $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;
@@ -1077,7 +1083,7 @@ $('#sum').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 /* ---------- ledger tab: one unit's year ---------- */
 function renderLedger(){
   const sel=$('#lgu');if(!sel)return;
-  const us=[...data.units].sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
+  const us=units().sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
   const q=($('#lgq').value||'').trim();const fu=q?us.filter(u=>match(u,q)||(u.loc||'').toLowerCase().includes(q.toLowerCase())):us;
   let cur=sel.value||LS.get('pw-lgu','');if(!fu.find(u=>u.id===cur))cur=(fu.find(live)||fu[0]||{}).id||'';
   let h='',lastLoc=null;
@@ -1085,6 +1091,7 @@ function renderLedger(){
     h+=`<option value="${u.id}"${u.id===cur?' selected':''}>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':' ('+esc(u.status||'inactive')+')'}</option>`});
   sel.innerHTML=h+(lastLoc!==null?'</optgroup>':'');sel.value=cur;
   const u=data.units.find(x=>x.id===cur);
+  $('#lgtitle').innerHTML=u?`Unit ${esc(u.addr||'?')} · ${esc(u.name)}<span>${esc([u.loc,u.acct?'Acct #'+u.acct:'',u.rent?money(u.rent)+'/mo':'',live(u)?'':(u.status||'inactive'),u.hidden?'hidden':''].filter(Boolean).join(' · '))}</span>`:'';
   if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent=q?'No units match "'+q+'".':'No units yet.';return}
   const last=Y<CY?12:Y>CY?0:CM;
   const inM=(d,m)=>{if(!d)return false;const x=String(d);return x.slice(0,4)===String(Y)&&+x.slice(5,7)===m};
@@ -1116,7 +1123,7 @@ $('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.
 function actionData(){
   const keepY=Y;Y=CY;try{
   const today=new Date(CY,CM-1,NOW.getDate());const A={rent:[],taxOver:[],taxSoon:[],thisMonth:[],todos:[],money:[],data:[],ideas:[]};
-  const act=data.units.filter(live);
+  const act=units().filter(live);
   // rent arrears for the current year
   A.norent=[];
   act.forEach(u=>{if(!u.rent)return;const r=stmtRows(u);const pm=r.rows.filter(x=>x.paid>0).map(x=>x.m);
@@ -1141,7 +1148,7 @@ function actionData(){
     if(!txBills(u).length&&!(tx(u).id))miss.push('tax info');if(miss.length)A.data.push({u,miss});});
   A.data.sort((a,b)=>b.miss.length-a.miss.length);
   // ideas: vacancies and rent below sheet target
-  data.units.filter(u=>u.status==='vacant').forEach(u=>A.ideas.push({u,kind:'vacant'}));
+  units().filter(u=>u.status==='vacant').forEach(u=>A.ideas.push({u,kind:'vacant'}));
   act.forEach(u=>{const h=(u.rentHist||[]).slice(-1)[0];const t=h&&num(String(h.target||'').replace(/[$,]/g,''));if(t&&u.rent&&t-u.rent>=50)A.ideas.push({u,kind:'below',gap:t-u.rent,target:t,rate:h.rate})});
   return A;}finally{Y=keepY}
 }
@@ -1351,13 +1358,14 @@ function renderLeases(){
   let h='';
   for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:'—'}</td><td>${t?esc(`${(t.ltype||'commercial')==='residential'?'Res.':'Comm.'} ${t.lterm||''} yr from ${fmtD(t.lstart)}`):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span></td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:'—'}</td><td>${t?esc(`${(t.ltype||'commercial')==='residential'?'Res.':'Comm.'} ${t.lterm||''} yr from ${fmtD(t.lstart)}`):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
   if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Saved terms</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
 $('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();$('#lhide').onchange=()=>renderLeases();
 $('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-lg]')||e.target.closest('[data-le]');if(b)openLease(b.dataset.lg||b.dataset.le)});
 
+document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
 /* ---------- views ---------- */
 function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
@@ -1383,7 +1391,7 @@ function fillPay(){
 }
 function openPay(id,m){
   cur={u:id,m:m||M};
-  $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units().filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#pm').innerHTML=FULL.map((f,i)=>`<option value="${i+1}">${f} ${Y}</option>`).join('');
   $('#pdt').value=today();$('#pn').value='';$('#pck').value='';
   fillPay();openPanel('#pd');$('#pd').scrollTop=0;
@@ -1422,7 +1430,7 @@ function openUnit(id){
   editing=id;const u=data.units.find(x=>x.id===id)||{status:'active',loc:locs()[0]||''};
   $('#udh').textContent=id?('Unit '+(u.addr||'')+(u.loc?' · '+u.loc:'')):'Add unit';$('#udp').textContent=id?(u.name||'')+' · changes save for everyone':'Changes save for everyone.';fillPL();
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
-  $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
+  $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uhid').checked=!!u.hidden;$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();fillRentHist();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
@@ -1432,9 +1440,9 @@ $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
   const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
-  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:$('#ulease').value.trim(),order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
+  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:$('#ulease').value.trim(),hidden:$('#uhid').checked||undefined,order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
   $('#ud').close();
-  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0)n.units[i]={...n.units[i],...d};else n.units.push(d)}))toast(old?'Unit updated':'Unit added');
+  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0){n.units[i]={...n.units[i],...d};if(!d.hidden)delete n.units[i].hidden}else n.units.push(d)}))toast(old?'Unit updated':'Unit added');
 });
 $('#udel').onclick=async()=>{
   if(!delArm){delArm=true;$('#udel').textContent='Tap again to delete';return}
@@ -1574,7 +1582,7 @@ document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList
 function csv(){
   const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
   const rows=[['Acct','Tenant','Address','Location','Rent','Status',...MON.flatMap(m=>[m+' paid',m+' amount']),'Total']];
-  for(const u of units()){let t=0;const r=[u.acct||'',u.name,u.addr||'',u.loc||'',u.rent||'',u.status];
+  for(const u of units(1)){let t=0;const r=[u.acct||'',u.name,u.addr||'',u.loc||'',u.rent||'',u.status];
     for(let m=1;m<=12;m++){const p=pays(u,m),s=sum(p);t+=s;r.push(p.map(x=>fmtD(x.d)).join(' / '),s||'')}
     r.push(t);rows.push(r)}
   return rows.map(r=>r.map(q).join(',')).join('\n');
