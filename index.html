@@ -280,6 +280,17 @@ nav.tabs .sm{display:none}
 .aca{font-weight:800;white-space:nowrap}.acs.hot .aca{color:var(--burg)}
 @media(hover:hover){.aci:hover{border-color:var(--ink)}}
 #acsum>[data-go]{cursor:pointer}
+.acnav{display:flex;flex-wrap:wrap;gap:6px}
+.acnav button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.acnav button em{font-style:normal;font-size:12px;font-weight:800;border-radius:9px;padding:0 6px;background:var(--soft)}
+.acnav button.hot em{background:var(--burg);color:var(--onem)}.acnav button.warm em{background:var(--brass);color:#14213d}.acnav button.cool em{background:var(--em);color:var(--onem)}
+.acnav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:700px){.acnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.acnav::-webkit-scrollbar{display:none}.acnav button{flex:none}}
+.actbl{min-width:640px}.actbl tbody tr{cursor:pointer}.actbl td{vertical-align:top}
+.actbl.hot td.n:last-child,.actbl.hot td:nth-last-child(2).n{color:var(--burg);font-weight:800}
+.actbl tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--em);padding-left:10px}.actbl.hot tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--burg)}.actbl.warm tbody tr td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
+@media(hover:hover){.actbl tbody tr:hover td{background:var(--soft)}}
+.htbl{min-width:640px}.htbl a{color:var(--em);font-weight:700}.htbl td{vertical-align:top}.htbl td:nth-child(1),.htbl td:nth-child(2){white-space:nowrap}.htbl td:nth-child(4){width:100%}.htbl .tag{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--soft);font-size:13px;font-weight:700}
 /* frozen headers: plaid header, tabs and everything above each list stay put */
 :root{--stick:0px}
 .top{position:sticky;top:0;z-index:14}
@@ -314,14 +325,23 @@ nav.tabs .sm{display:none}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
 
   <section data-view="actions">
     <div class="shead">
     <div class="sum" id="acsum"></div>
-    <p class="note" style="margin:0">Worked out live from the ledger, tax bills, to-dos and unit records as of today. Most urgent first. Tap an item to act on it.</p>
+    <div class="acnav" id="acnav"></div>
     </div>
     <div id="aclist"></div>
+  </section>
+
+  <section data-view="history">
+    <div class="shead">
+    <div class="bar"><input type="search" id="hq" placeholder="Search changes, units or tenants" aria-label="Search history" style="flex:1 1 220px"><select id="hwho" aria-label="Who"><option value="">Everyone</option></select><button type="button" class="btn ghost" id="hrefresh">Refresh</button></div>
+    </div>
+    <div class="scroll"><table class="stbl htbl" id="htbl"></table></div>
+    <p class="note" id="hnote"></p>
+    <div class="acts" style="justify-content:center"><button type="button" class="btn ghost" id="hmore" hidden>Load older changes</button></div>
   </section>
 
   <section data-view="month">
@@ -563,7 +583,7 @@ nav.tabs .sm{display:none}
 
 <script>
 {
-const BUILD='2026-12-13.4';
+const BUILD='2026-12-13.5';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1047,31 +1067,78 @@ function actionData(){
 function renderActions(){
   const el=$('#aclist');if(!el)return;const A=actionData();
   const rentT=A.rent.reduce((a,x)=>a+x.amt,0),taxT=A.taxOver.reduce((a,x)=>a+(+x.b.a||0),0),soonT=A.taxSoon.reduce((a,x)=>a+(+x.b.a||0),0);
-  $('#acsum').innerHTML=`<div class="b" data-go="ac-rent" role="button" tabindex="0"><small>Past-due rent</small><strong>${money(rentT)}</strong><span>${A.rent.length} ${A.rent.length===1?'tenant':'tenants'} behind${A.norent.length?` · ${A.norent.length} with no rent recorded`:''}</span></div>
-   <div class="b" data-go="ac-tax" role="button" tabindex="0"><small>Overdue taxes</small><strong>${money(taxT)}</strong><span>${A.taxOver.length} ${A.taxOver.length===1?'bill':'bills'}${A.taxSoon.length?' · '+money(soonT)+' due soon':''}</span></div>
-   <div data-go="ac-todo" role="button" tabindex="0"><small>Open to-dos</small><strong>${A.todos.length}</strong><span>${A.todos.filter(x=>x.k<0).length} past their due date</span></div>`;
-  const dd=k=>k<0?`${-k} ${-k===1?'day':'days'} overdue`:k===0?'due today':`due in ${k} ${k===1?'day':'days'}`;
-  let n=0;const sec=(id,_,title,tone,intro,items)=>items.length?(++n,`<section class="acs ${tone}" id="${id}"><h2><span class="acn">${n}</span>${title}<em>${items.length}</em></h2>${intro?`<p class="note">${intro}</p>`:''}<ul class="acl">${items.join('')}</ul></section>`):'';
-  const li=(attrs,main,sub,amt,tip)=>`<li><button type="button" class="aci" ${attrs}><span class="acm"><b>${main}</b><span>${sub}</span>${tip?`<i>${tip}</i>`:''}</span>${amt?`<span class="aca">${amt}</span>`:''}</button></li>`;
-  const U=u=>`Unit ${esc(u.addr||'?')} · ${esc(u.name)}`;
-  let h='';
-  h+=sec('ac-rent',0,'Collect past-due rent','hot',`Tenants who owe rent for months before ${FULL[CM-1]} ${CY}, counted from their first payment this year, largest balance first.`,A.rent.map(x=>li(`data-stmt="${x.u.id}"`,U(x.u),
-    `${x.months} ${x.months===1?'month':'months'} behind since ${FULL[x.first-1]}${x.short?` · ${x.short} short ${x.short===1?'payment':'payments'}`:''} · rent ${money(x.u.rent)}/mo`,money(x.amt),
-    x.sev>=3?'Serious: 3+ months owed. Call this week, send a statement, and consider a formal late notice.':x.sev>=1?'Send a statement and follow up by phone.':'Small shortfall. Send a statement or note it with the next payment.')));
-  h+=sec('ac-tax',0,'Pay overdue tax bills','hot','Open bills past their due date. Pay them to stop penalties, then tap Mark paid on the bill.',A.taxOver.map(x=>li(`data-tax="${x.e.id}"`,`${esc(billName(x.b))}`,`${x.e.parcel?esc(x.e.name):U(x.e)} · ${dd(x.k)} (${esc(fmtD(x.b.due))})`,money(+x.b.a||0),'')));
-  h+=sec('ac-norent',0,`No rent recorded in ${CY}`,'hot','Active units with a rent amount but no payments recorded this year. Either the tenant has not paid, or payments were not entered. Check which.',A.norent.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),`rent ${money(x.u.rent)}/mo · status Active`,money(x.amt)+' due','If the unit is actually empty or sold, change its status. Otherwise record the payments or contact the tenant.')));
-  h+=sec('ac-soon',0,'Tax bills coming due','warm','Due in the next 45 days. Check for discount deadlines.',A.taxSoon.map(x=>li(`data-tax="${x.e.id}"`,`${esc(billName(x.b))}`,`${x.e.parcel?esc(x.e.name):U(x.e)} · ${dd(x.k)} (${esc(fmtD(x.b.due))})`,money(+x.b.a||0),'')));
-  h+=sec('ac-month',0,`${FULL[CM-1]} rent not yet received`,'warm','Only this month is outstanding. Usually fine early in the month. Follow up after a week.',A.thisMonth.map(x=>li(`data-pay="${x.u.id}"`,U(x.u),`${FULL[CM-1]} ${CY} · rent ${money(x.u.rent)}/mo`,money(x.amt),'')));
-  h+=sec('ac-todo',0,'Open to-dos','warm','',A.todos.map(x=>li(`data-todo="${x.t.i}"`,esc(x.t.t),`${esc(x.t.who||'Unassigned')}${x.t.due?' · '+dd(x.k):''}${x.t.unit?' · '+esc((ent(data,x.t.unit)||{}).name||''):''}`,'',x.k<0?'Past due.':'')));
-  h+=sec('ac-money',0,`Units losing money in ${CY}`,'cool','Maintenance plus taxes are more than the rent collected this year.',A.money.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),`rent ${money(x.p.inc)} · maintenance ${money(x.p.mx)} · taxes ${money(x.p.tx)}`,money(x.net),'Review the rent, recover costs if the lease allows, or check that all rent is recorded.')));
-  h+=sec('ac-ideas',0,'Suggestions','cool','',A.ideas.map(x=>x.kind==='vacant'?li(`data-unit="${x.u.id}"`,U(x.u),'Vacant','', 'List the space, or mark it sold or moved out if it will stay empty.'):
-    li(`data-unit="${x.u.id}"`,U(x.u),`Rent ${money(x.u.rent)}/mo vs the rent sheet target of ${money(x.target)}${x.rate?' ('+esc(x.rate)+'/sq ft now)':''}`,'+'+money(x.gap)+'/mo','Consider raising rent at the next renewal.')));
-  h+=sec('ac-data',0,'Fill in missing records','cool','Active units missing details. Complete records make statements, emails and taxes easier.',A.data.map(x=>li(`data-unit="${x.u.id}"`,U(x.u),'Missing: '+x.miss.join(', '),'','')));
-  el.innerHTML=h||'<p class="empty">Nothing needs attention. Everything is paid and up to date.</p>';
+  $('#acsum').innerHTML=`<div class="b" data-go="rent" role="button" tabindex="0"><small>Past-due rent</small><strong>${money(rentT)}</strong><span>${A.rent.length} ${A.rent.length===1?'tenant':'tenants'} behind${A.norent.length?` · ${A.norent.length} with no rent recorded`:''}</span></div>
+   <div class="b" data-go="tax" role="button" tabindex="0"><small>Overdue taxes</small><strong>${money(taxT)}</strong><span>${A.taxOver.length} ${A.taxOver.length===1?'bill':'bills'}${A.taxSoon.length?' · '+money(soonT)+' due soon':''}</span></div>
+   <div data-go="todo" role="button" tabindex="0"><small>Open to-dos</small><strong>${A.todos.length}</strong><span>${A.todos.filter(x=>x.k<0).length} past their due date</span></div>`;
+  const dd=k=>k<0?`${-k} ${-k===1?'day':'days'} overdue`:k===0?'due today':`in ${k} ${k===1?'day':'days'}`;
+  const ua=u=>esc(u.addr||'?'),un=u=>esc(u.name),pn=e=>e.parcel?esc(e.name):'Unit '+ua(e)+' · '+un(e);
+  const S=[
+   {k:'rent',t:'Past-due rent',tone:'hot',intro:`Owed for months before ${FULL[CM-1]} ${CY}, counted from each tenant's first payment this year.`,
+    cols:['Unit','Tenant','Behind','Since','Short pays','Rent/mo','Owed','Next step'],num:[2,4,5,6],
+    rows:A.rent.map(x=>[`data-stmt="${x.u.id}"`,ua(x.u),un(x.u),x.months+' mo',MON[x.first-1],x.short||'—',money(x.u.rent),money(x.amt),x.sev>=3?'Call this week; statement + late notice':x.sev>=1?'Send statement, then call':'Send statement'])},
+   {k:'tax',t:'Overdue taxes',tone:'hot',intro:'Open bills past due, oldest first. Pay, then tap Mark paid on the bill.',
+    cols:['Property','Bill','Due','Status','Amount'],num:[4],
+    rows:A.taxOver.map(x=>[`data-tax="${x.e.id}"`,pn(x.e),esc(billName(x.b)),esc(fmtD(x.b.due)),dd(x.k),money(+x.b.a||0)])},
+   {k:'norent',t:'No rent recorded',tone:'hot',intro:`Active units with a rent amount but no payments in ${CY}. Unpaid, or not entered? Fix the status or record payments.`,
+    cols:['Unit','Tenant','Rent/mo','Due so far'],num:[2,3],
+    rows:A.norent.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),money(x.u.rent),money(x.amt)])},
+   {k:'soon',t:'Taxes due soon',tone:'warm',intro:'Due in the next 45 days. Check for discount deadlines.',
+    cols:['Property','Bill','Due','When','Amount'],num:[4],
+    rows:A.taxSoon.map(x=>[`data-tax="${x.e.id}"`,pn(x.e),esc(billName(x.b)),esc(fmtD(x.b.due)),dd(x.k),money(+x.b.a||0)])},
+   {k:'month',t:`${MON[CM-1]} rent`,tone:'warm',intro:`Only ${FULL[CM-1]} is outstanding. Follow up after the first week.`,
+    cols:['Unit','Tenant','Rent/mo','Owed'],num:[2,3],
+    rows:A.thisMonth.map(x=>[`data-pay="${x.u.id}"`,ua(x.u),un(x.u),money(x.u.rent),money(x.amt)])},
+   {k:'todo',t:'To-dos',tone:'warm',intro:'',
+    cols:['To-do','Who','Due','Unit'],num:[],
+    rows:A.todos.map(x=>[`data-todo="${x.t.i}"`,esc(x.t.t),esc(x.t.who||'—'),x.t.due?`${esc(fmtD(x.t.due))} (${dd(x.k)})`:'—',x.t.unit?esc((ent(data,x.t.unit)||{}).name||''):'—'])},
+   {k:'money',t:'Losing money',tone:'cool',intro:`Maintenance plus taxes exceed rent collected in ${CY}.`,
+    cols:['Unit','Tenant','Rent','Maintenance','Taxes','Net'],num:[2,3,4,5],
+    rows:A.money.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),money(x.p.inc),money(x.p.mx),money(x.p.tx),money(x.net)])},
+   {k:'ideas',t:'Suggestions',tone:'cool',intro:'',
+    cols:['Unit','Tenant','Suggestion','Impact'],num:[3],
+    rows:A.ideas.map(x=>x.kind==='vacant'?[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),'Vacant: list the space, or mark it sold or moved out','—']:
+      [`data-unit="${x.u.id}"`,ua(x.u),un(x.u),`Rent ${money(x.u.rent)} vs sheet target ${money(x.target)}${x.rate?' ('+esc(x.rate)+'/sq ft now)':''}; raise at renewal`,'+'+money(x.gap)+'/mo'])},
+   {k:'data',t:'Missing records',tone:'cool',intro:'Active units missing details.',
+    cols:['Unit','Tenant','Missing'],num:[],
+    rows:A.data.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),x.miss.join(', ')])},
+  ].filter(x=>x.rows.length);
+  if(!S.length){$('#acnav').innerHTML='';el.innerHTML='<p class="empty">Nothing needs attention. Everything is paid and up to date.</p>';return}
+  if(!S.find(x=>x.k===st.acs))st.acs=S[0].k;
+  $('#acnav').innerHTML=S.map(x=>`<button type="button" class="${x.tone}" data-acs="${x.k}" aria-pressed="${x.k===st.acs}">${esc(x.t)}<em>${x.rows.length}</em></button>`).join('');
+  const c=S.find(x=>x.k===st.acs);
+  el.innerHTML=`${c.intro?`<p class="note" style="margin:0 0 8px">${c.intro}</p>`:''}<div class="scroll"><table class="stbl actbl ${c.tone}"><thead><tr>${c.cols.map((h,i)=>`<th${c.num.includes(i)?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr ${r[0]} tabindex="0">${r.slice(1).map((v,i)=>`<td${c.num.includes(i)?' class="n"':''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-$('#aclist').addEventListener('click',e=>{const b=e.target.closest('.aci');if(!b)return;const d=b.dataset;
+$('#acnav').addEventListener('click',e=>{const b=e.target.closest('[data-acs]');if(b){st.acs=b.dataset.acs;renderActions()}});
+$('#aclist').addEventListener('click',e=>{const b=e.target.closest('tr[tabindex]');if(!b)return;const d=b.dataset;
   if(d.stmt)openStmt(d.stmt);else if(d.tax)openTax(d.tax);else if(d.pay){if(Y!==CY)setYear(CY);openPay(d.pay,CM)}else if(d.todo)openTodo(d.todo);else if(d.unit)openUnit(d.unit)});
-$('#acsum').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){const x=document.getElementById(t.dataset.go);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#acsum').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){st.acs=t.dataset.go;renderActions()}});
+$('#aclist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[tabindex]'))e.target.click()});
+/* ---------- history: every saved change, from the data repo's commits ---------- */
+const H={items:[],page:0,done:false,loading:false,err:''};
+async function loadHistory(reset){
+  if(H.loading)return;if(reset){H.items=[];H.page=0;H.done=false;H.err=''}
+  if(H.done)return;H.loading=true;renderHistory();
+  try{const r=await api('/commits?path='+encodeURIComponent(FILE)+'&per_page=100&page='+(H.page+1));
+    if(!r.ok)throw new Error('GitHub said '+r.status);const j=await r.json();
+    j.forEach(c=>{const m=(c.commit.message||'').split('\n')[0];const k=m.indexOf(': ');const hasWho=k>0&&k<30;
+      H.items.push({at:c.commit.author&&c.commit.author.date||c.commit.committer.date,who:hasWho?m.slice(0,k):(c.commit.author&&c.commit.author.name)||'?',what:hasWho?m.slice(k+2):m,url:c.html_url,sha:c.sha})});
+    H.page++;if(j.length<100)H.done=true;}catch(e){H.err=e.message||'Could not load history'}
+  H.loading=false;renderHistory();
+}
+function renderHistory(){
+  const t=$('#htbl');if(!t)return;
+  const whos=[...new Set(H.items.map(x=>x.who))].sort();const ws=$('#hwho'),cur=ws.value;
+  ws.innerHTML='<option value="">Everyone</option>'+whos.map(w=>`<option${w===cur?' selected':''}>${esc(w)}</option>`).join('');
+  const q=($('#hq').value||'').toLowerCase();
+  const L=H.items.filter(x=>(!cur||x.who===cur)&&(!q||(x.what+' '+x.who).toLowerCase().includes(q)));
+  const dt=s=>{const d=new Date(s);return{d:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),t:d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}};
+  t.innerHTML=`<thead><tr><th>Date</th><th>Time</th><th>User</th><th>Change</th><th></th></tr></thead><tbody>${L.map(x=>{const w=dt(x.at);return `<tr><td>${w.d}</td><td>${w.t}</td><td><span class="tag ${esc(x.who)}">${esc(x.who)}</span></td><td>${esc(x.what)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Details</a></td></tr>`}).join('')}</tbody>`;
+  $('#hnote').textContent=H.err?('Could not load history: '+H.err):H.loading?'Loading changes…':`${L.length} of ${H.items.length} changes shown${H.done?'':' (older changes available)'}. Every save in the app is recorded here with who made it. "Details" opens the exact before-and-after on GitHub.`;
+  $('#hmore').hidden=H.done||H.loading||!!H.err;
+}
+$('#hq').addEventListener('input',renderHistory);$('#hwho').addEventListener('change',renderHistory);
+$('#hrefresh').onclick=()=>loadHistory(true);$('#hmore').onclick=()=>loadHistory(false);
+addEventListener('hashchange',()=>{if(location.hash==='#history'&&!H.items.length)loadHistory(true)});
 $('#sprint').onclick=()=>{const h=stmtHtml();$('#sd').close();doPrint(h,'stmt')};
 $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(u);
   const t=`Parkway Associates, statement for ${u.name} (${Y})\n\n`+r.rows.map(x=>`${FULL[x.m-1]}: due ${money(x.due)}, paid ${money(x.paid)}${x.dates?' ('+x.dates+')':''}`).join('\n')+`\n\nBalance: ${money(r.bal)}\n\n${$('#smsg').value}\n\n${$('#ssig').value}`;
@@ -1098,7 +1165,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.s
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- views ---------- */
-function route(){const v=['actions','month','ledger','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['actions','month','ledger','history','grid','tenants','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
@@ -1349,6 +1416,7 @@ async function checkUpdate(){
 }
 
 /* ---------- boot ---------- */
+if(location.hash==='#history')setTimeout(()=>loadHistory(true),300);
 if(!cfg)showSetup();
 else{start();refresh(true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkUpdate()}});
