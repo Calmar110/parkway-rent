@@ -458,6 +458,7 @@ div.sec{display:contents}h4.sh{display:none}
   dialog.side div.sec>.f:has(>h4:only-child)>h4{margin:0 -10px!important}
   dialog.side div.sec .plist:empty{display:none}
 }
+@media(min-width:701px){:is(.mmonth,.utbl) tbody tr[tabindex] td:first-child{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -811,7 +812,7 @@ div.sec{display:contents}h4.sh{display:none}
 
 <script>
 {
-const BUILD='2026-12-14.11';
+const BUILD='2026-12-14.12';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -937,11 +938,15 @@ function renderMonth(){
     h+=`<tr class="mgrp"><td colspan="9">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const p=pays(u,M),s=sum(p),k=state(u,M),r=+u.rent||0;
       const stc=k==='full'?'<span class="mst full">Paid</span>':k==='part'?'<span class="mst part">Short</span>':k==='due'?'<span class="mst due">Due</span>':'<span class="mst none">—</span>';
       const bal=k==='part'||k==='due'?r-s:0;
-      return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(p.map(chk).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
+      return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(street(u)||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(p.map(chk).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
   }
-  if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Check date</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+  if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Address</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Check date</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
+const tcase=t=>t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+const shortSt=l=>String(l||'').replace(/\./g,'').replace(/\bRoad\b/i,'Rd').replace(/\bStreet\b/i,'St').replace(/\bHighway\b/i,'Hwy').replace(/\bWilliam\b/i,'Wm').replace(/\s+/g,' ').trim();
+/* street address for tables, e.g. "1391 Frey Rd" (Ken 12/14) */
+const street=u=>{const a=String(u.addr||'').trim();if(!a)return '';if(/[a-z]/i.test(a))return shortSt(tcase(a));return u.loc?a+' '+shortSt(u.loc):a};
 function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
 function renderGrid(){
   const L=locs();if(st.loc!=='all'&&!L.includes(st.loc))st.loc='all';
@@ -972,8 +977,8 @@ function renderTenants(){
   let h='';
   for(const l of locs()){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const lg=lastLog(u),pl=plYear(u),k=u.status;
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent/mo</th><th>Lease</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(street(u)||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Address</th><th>Tenant</th><th>Acct</th><th class="n">Rent/mo</th><th>Lease</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo} · app version ${BUILD}`;
 }
