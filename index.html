@@ -207,21 +207,30 @@ dialog .body{padding:16px 20px 20px}
   body.printing{background:#fff;color:#000;font:10pt/1.25 Arial,Helvetica,sans-serif;padding:0}
 }
 #printArea table{border-collapse:collapse;width:100%}
-#printArea.ledger{font:7pt/1.2 Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#printArea.ledger h1{font-size:12pt;margin:0 0 4px}
+#printArea.ledger{font:7.5pt/1.15 Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea.ledger .pg+.pg{break-before:page}
+#printArea.ledger h1{font-size:13pt;margin:0 0 4px}
+#printArea.ledger h1 span{font-weight:400;color:#555}
 #printArea.ledger table{table-layout:fixed;width:99.8%}
-#printArea.ledger th,#printArea.ledger td{border:1px solid #b7b7b7;padding:0 2px;text-align:center;overflow:hidden;white-space:nowrap}
+#printArea.ledger th,#printArea.ledger td{border:1px solid #b7b7b7;padding:1px 3px;text-align:center;overflow:hidden;white-space:nowrap}
 #printArea.ledger thead th{font-weight:700;background:#fff}
 #printArea.ledger thead .rh{background:#6aa84f}
 #printArea.ledger thead .mh{background:#b6d7a8}
-#printArea.ledger thead .sub{font-size:5.5pt;white-space:normal;line-height:1.05}
 #printArea.ledger .nm,#printArea.ledger .ad{font-weight:700;text-align:left;white-space:normal;overflow-wrap:anywhere}
-#printArea.ledger tbody tr.z td{background:#efefef}
+#printArea.ledger td.m b{display:block;font-weight:700}
+#printArea.ledger td.m i{display:block;font-style:normal;font-size:6.5pt;color:#444}
+#printArea.ledger td.full{background:#d9ead3}
+#printArea.ledger td.part{background:#f4cccc}
+#printArea.ledger td.part b,#printArea.ledger td.part i{color:#6e1c27}
+#printArea.ledger td.due{color:#8c2f39;font-size:6.5pt;font-style:italic}
+#printArea.ledger tr.dim td:not(.m){color:#777}
+#printArea.ledger .key{margin:5px 0 0;font-size:7pt}#printArea.ledger .key span{display:inline-block;margin-right:14px}
+#printArea.ledger .key i{display:inline-block;width:10px;height:8px;border:1px solid #999;margin-right:4px;vertical-align:-1px}
 #printArea.ledger tr{break-inside:avoid}
-#printArea.ledger .sec td{font-weight:700;font-size:9pt;text-align:left;border-left:0;border-right:0;padding-top:4px}
 #printArea.ledger .tot td{font-weight:700;border-top:2px solid #000}
 #printArea.ledger .var td{font-size:6.5pt}
-#printArea.ledger .tot td.l,#printArea.ledger .var td.l{text-align:right;white-space:normal}
+#printArea.ledger .gt td{font-weight:700;background:#eee}
+#printArea.ledger :is(.tot,.var,.gt) td.l{text-align:right;white-space:normal}
 #printArea.stmt{font-size:11pt;line-height:1.45;max-width:7in}
 #printArea.stmt h1{font-size:18pt;margin:0}
 #printArea.stmt .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
@@ -675,7 +684,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.2';
+const BUILD='2026-12-14.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -982,33 +991,41 @@ $('#mdl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!
 function doPrint(html,cls){
   const a=$('#printArea');a.className=cls;a.innerHTML=html;
   document.body.classList.add('printing');
-  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';a.style.zoom='';removeEventListener('afterprint',done)};
+  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';removeEventListener('afterprint',done)};
   addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 }
 const dollars=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'';
 function printLedger(){
   const ms=[1,2,3,4,5,6,7,8,9,10,11,12],md=s=>{if(!s)return'';const[,m,d]=s.split('-');return (+m)+'/'+(+d)};
-  /* widths (% of page): acct, name, address, rent, then 12 x (check date, amount) */
-  const cols=`<colgroup><col style="width:3.2%"><col style="width:12.6%"><col style="width:4.8%"><col style="width:4.4%">${ms.map(()=>'<col style="width:2.6%"><col style="width:3.65%">').join('')}</colgroup>`;
-  let h=`<style>@page{size:letter landscape;margin:.3in}</style><h1>Parkway Associates ${Y}</h1><table>${cols}<thead><tr><th></th><th></th><th></th><th class="rh">Rent</th>${ms.map(m=>`<th class="mh" colspan="2">${FULL[m-1].slice(0,3)} ${Y}</th>`).join('')}</tr><tr><th>ACCT.</th><th style="text-align:left">NAME</th><th style="text-align:left">ADDRESS</th><th></th>${ms.map(()=>'<th class="sub">Check date</th><th class="sub">Amount</th>').join('')}</tr></thead><tbody>`;
-  const tot=Array(13).fill(0);let rentTot=0;
-  for(const l of locs()){
-    h+=`<tr class="sec"><td colspan="${4+ms.length*2}">${esc(String(l).toUpperCase())}</td></tr>`;let z=0;
+  const cols=`<colgroup><col style="width:3.4%"><col style="width:15%"><col style="width:5%"><col style="width:4.6%">${ms.map(()=>'<col style="width:6%">').join('')}</colgroup>`;
+  const head=`<thead><tr><th>ACCT.</th><th style="text-align:left">NAME</th><th style="text-align:left">ADDR.</th><th class="rh">Rent</th>${ms.map(m=>`<th class="mh">${FULL[m-1].slice(0,3)} ${Y}</th>`).join('')}</tr></thead>`;
+  const key='<div class="key"><span><i style="background:#d9ead3"></i>Paid in full</span><span><i style="background:#f4cccc"></i>Paid less than rent</span><span style="color:#8c2f39;font-style:italic">due</span><span>= rent due, nothing recorded yet</span><span>Each month shows the amount, then the check date.</span></div>';
+  const neg=v=>(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+  const G=Array(13).fill(0);let gRent=0,h='<style>@page{size:letter landscape;margin:.3in}</style>';const L=locs();
+  for(const l of L){
+    const tot=Array(13).fill(0);let rentTot=0;
+    let t=`<div class="pg"><h1>Parkway Associates ${Y} <span>· ${esc(String(l))}</span></h1><table>${cols}${head}<tbody>`;
     for(const u of units().filter(u=>(u.loc||'Other')===l)){
       if(live(u)&&u.rent)rentTot+=+u.rent;
-      h+=`<tr${z++%2?'':' class="z"'}><td>${esc(u.acct||'')}</td><td class="nm">${esc(u.name)}</td><td class="ad">${esc(u.addr||'')}</td><td>${u.rent?dollars(u.rent):''}</td>`;
-      for(const m of ms){const p=pays(u,m),s=sum(p),d=p.reduce((a,x)=>String(x.d||'')>a?String(x.d):a,'');tot[m]+=s;h+=`<td>${esc(md(d))}</td><td>${dollars(s)}</td>`}
-      h+='</tr>';
+      t+=`<tr class="${live(u)?'':'dim'}"><td>${esc(u.acct||'')}</td><td class="nm">${esc(u.name)}</td><td class="ad">${esc(u.addr||'')}</td><td>${u.rent?dollars(u.rent):''}</td>`;
+      for(const m of ms){const p=pays(u,m),s=sum(p),k=state(u,m);tot[m]+=s;
+        const d=p.map(x=>md(x.d)).filter(Boolean).join(', ');
+        t+=s?`<td class="m ${k}"><b>${dollars(s)}</b><i>${esc(d)||'&nbsp;'}</i></td>`:`<td class="m${k==='due'?' due':''}">${k==='due'?'due':''}</td>`}
+      t+='</tr>';
     }
+    const mx=Math.max(...ms.map(m=>tot[m]));ms.forEach(m=>G[m]+=tot[m]);gRent+=rentTot;
+    t+=`<tr class="tot"><td colspan="3" class="l">${esc(String(l))} total</td><td>${dollars(rentTot)}</td>${ms.map(m=>`<td>${dollars(tot[m])}</td>`).join('')}</tr>`;
+    t+=`<tr class="var"><td colspan="4" class="l">Variance from highest month</td>${ms.map(m=>`<td>${tot[m]?neg(tot[m]-mx):''}</td>`).join('')}</tr>`;
+    if(l===L[L.length-1]&&L.length>1){const gx=Math.max(...ms.map(m=>G[m]));
+      t+=`<tr class="gt"><td colspan="3" class="l">All locations total</td><td>${dollars(gRent)}</td>${ms.map(m=>`<td>${dollars(G[m])}</td>`).join('')}</tr>`;
+      t+=`<tr class="var"><td colspan="4" class="l">Variance from highest month</td>${ms.map(m=>`<td>${G[m]?neg(G[m]-gx):''}</td>`).join('')}</tr>`}
+    h+=t+'</tbody></table>'+key+'</div>';
   }
-  const mx=Math.max(...ms.map(m=>tot[m]));
-  h+=`<tr class="tot"><td colspan="3" class="l">Total</td><td>${dollars(rentTot)}</td>${ms.map(m=>`<td></td><td>${dollars(tot[m])}</td>`).join('')}</tr>`;
-  h+=`<tr class="var"><td colspan="4" class="l">Variance from highest month</td>${ms.map(m=>{const v=tot[m]-mx;return `<td></td><td>${tot[m]?(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'):''}</td>`}).join('')}</tr>`;
-  doPrint(h+'</tbody></table>','ledger');
-  /* shrink to fit one landscape letter page (10.4 x 7.9 in printable) */
+  doPrint(h,'ledger');
+  /* shrink each location's page to fit one landscape letter page (10.4 x 7.9 in printable) */
   const a=$('#printArea');a.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:10.4in';
-  const pxIn=96,hgt=a.scrollHeight/pxIn;a.style.cssText='';
-  if(hgt>7.8)a.style.zoom=(7.8/hgt).toFixed(3);
+  const hs=[...a.querySelectorAll('.pg')].map(p=>p.scrollHeight/96);a.style.cssText='';
+  a.querySelectorAll('.pg').forEach((p,i)=>{if(hs[i]>7.8)p.style.zoom=(7.8/hs[i]).toFixed(3)});
 }
 $('#pr1').onclick=()=>printLedger();
 
