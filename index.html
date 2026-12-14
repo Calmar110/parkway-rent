@@ -253,6 +253,29 @@ dialog .body{padding:16px 20px 20px}
 #printArea.ledger .var td{font-size:6.5pt}
 #printArea.ledger .gt td{font-weight:700;background:#eee}
 #printArea.ledger :is(.tot,.var,.gt) td.l{text-align:right;white-space:normal}
+#printArea.charts{color-scheme:light;font:8pt/1.25 "Schibsted Grotesk",Arial,Helvetica,sans-serif;color:#14213d;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:10.4in}
+#printArea.charts .pg+.pg{break-before:page}
+#printArea.charts .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #14213d;padding-bottom:3px;margin-bottom:8px}
+#printArea.charts .ph h1{font-size:14pt;font-weight:800}#printArea.charts .ph span{font-size:8pt;color:#6b6457}
+#printArea.charts .sum{grid-template-columns:repeat(4,1fr);margin:0 0 8px;border-width:1.5px;border-radius:8px}
+#printArea.charts .sum>div{padding:5px 9px}#printArea.charts .sum>div+div{border-left-width:1.5px}#printArea.charts .sum strong{font-size:15pt}#printArea.charts .sum small,#printArea.charts .sum span{font-size:7.5pt}#printArea.charts .meter{height:5px;margin-top:3px}
+#printArea.charts .g3{display:grid;gap:8px;align-items:start}
+#printArea.charts .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#printArea.charts .g1{margin-top:8px}
+#printArea.charts .g3 .hb>div{min-height:24px}#printArea.charts .g3 .hb s{height:13px}#printArea.charts .g3 .hb s.two{height:17px}#printArea.charts .g3 .hb s.two i{height:7.5px}
+#printArea.charts .g1 .hb{--lw:2.2in!important}#printArea.charts .g1 .hb>*{grid-template-columns:var(--lw) minmax(0,1fr) 64px 40px}
+#printArea.charts .chc{break-inside:avoid;padding:7px 9px;border-width:1.5px;border-radius:8px;background:#fff}
+#printArea.charts .chc h2{font-size:10.5pt;margin:0 0 1px}
+#printArea.charts .note{font-size:7pt;margin:0 0 4px}#printArea.charts .plk{font-size:7pt;gap:10px;margin:0 0 4px}#printArea.charts .plk i{width:8px;height:8px}#printArea.charts .plk i.tick{width:1.5px;height:9px}
+#printArea.charts .cn{display:none}
+#printArea.charts .hb{gap:1px}
+#printArea.charts .hb>div,#printArea.charts .hb>button{grid-template-columns:var(--lw,26px) minmax(0,1fr) 54px var(--pw2,30px);gap:5px;font-size:7.5pt;padding:1px 0;color:inherit}
+#printArea.charts .hb.np>div{grid-template-columns:var(--lw,26px) minmax(0,1fr) 54px}
+#printArea.charts .hb>.on{background:none}
+#printArea.charts .hb s{height:11px}#printArea.charts .hb s.two{height:15px}#printArea.charts .hb s.two i{height:6.5px}
+#printArea.charts .hb em{font-size:7pt}
+#printArea.charts .hb small{font-size:6.5pt}
+#printArea.charts .tot{font-size:7.5pt;padding:3px 0 0;margin-top:3px}
 #printArea.stmt{font-size:11pt;line-height:1.45;max-width:7in}
 #printArea.stmt h1{font-size:18pt;margin:0}
 #printArea.stmt .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
@@ -493,7 +516,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
   <section data-view="charts">
     <div class="shead">
-    <div class="bar" style="margin-bottom:8px"><select class="ysel" aria-label="Year"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
+    <div class="bar" style="margin-bottom:8px"><select class="ysel" aria-label="Year"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label><button type="button" class="btn ghost" id="chpr" style="margin-left:auto">Print charts</button></div>
     </div>
     <div class="sum" id="chsum"></div>
     <div class="charts" id="chbox"></div>
@@ -717,7 +740,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.7';
+const BUILD='2026-12-14.8';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1535,6 +1558,7 @@ $('#plhide').onchange=e=>{st.plhide=e.target.checked;renderPL()};
 $('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(!r)return;if(data.units.some(u=>u.id===r.dataset.e))openUnit(r.dataset.e);else openTax(r.dataset.e)});
 
 /* ---------- Charts tab ---------- */
+let CH={};
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const wP=(v,mx)=>Math.max(0,Math.min(100,mx?v/mx*100:0)).toFixed(2)+'%';
 function renderCharts(){
@@ -1554,38 +1578,51 @@ function renderCharts(){
   const card=(t,sub,body,key='',cls='')=>`<div class="chc ${cls}"><h2>${t}</h2><p class="note">${sub}</p>${key?`<div class="plk">${key}</div>`:''}${body}<p class="note cn">Hover or tap a bar for details.</p></div>`;
   const row=(lab,bar,val,p,tip,cls='',tag='div',attr='')=>`<${tag} class="${cls}" data-tip="${esc(tip)}" title="${esc(tip)}" ${attr}><span>${lab}</span><s>${bar}</s><b>${val}</b>${p==null?'':`<em>${p}</em>`}</${tag}>`;
   const K=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
-  let h='';
+  let h='';CH={};
   /* 1. collected by month vs expected */
   {const mx=Math.max(1,...mt,...mex);
-   h+=card('Collected by month, '+Y,'Green bar is rent collected. The dark tick is the rent expected that month from active units at their current rent.',
+   h+=CH.mon=card('Collected by month, '+Y,'Green bar is rent collected. The dark tick is the rent expected that month from active units at their current rent.',
     `<div class="hb">${MON.map((m,i)=>{const v=mt[i],e=mex[i],f=!e&&!v;
       return row(m,`<i style="width:${wP(v,mx)}"></i>${e?`<u style="left:${wP(e,mx)}"></u>`:''}`,v?money(v):'—',e?pct(v,e):'',`${FULL[i]} ${Y}: collected ${money(v)}${e?', expected '+money(e)+' ('+pct(v,e)+')':', not yet due'}`,f?'fut':'')}).join('')}</div>
      <div class="tot"><span>Total ${Y}</span><span>${money(colT)}</span></div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected</span>')}
   /* 5. expenses by month */
   {const E=[...U,...parcels()].map(plYear),em=MON.map((_,i)=>E.reduce((a,p)=>({mx:a.mx+p.months[i].mx,tx:a.tx+p.months[i].tx}),{mx:0,tx:0}));
    const mxT=em.reduce((a,e)=>a+e.mx,0),txT=em.reduce((a,e)=>a+e.tx,0),mx=Math.max(1,...em.map(e=>e.mx+e.tx));
-   h+=card('Expenses by month, '+Y,'Maintenance and tax payments for all units and tax parcels. Net profit by unit is on the P&amp;L tab.',
+   h+=CH.exp=card('Expenses by month, '+Y,'Maintenance and tax payments for all units and tax parcels. Net profit by unit is on the P&amp;L tab.',
     mxT+txT?`<div class="hb np">${MON.map((m,i)=>{const e=em[i],t=e.mx+e.tx;return row(m,`${e.tx?`<i class="tx" style="width:${wP(e.tx,mx)}"></i>`:''}${e.mx?`<i class="mx" style="width:${wP(e.mx,mx)}"></i>`:''}`,t?money(t):'—',null,`${FULL[i]} ${Y}: taxes ${money(e.tx)}, maintenance ${money(e.mx)}`,t?'':'fut')}).join('')}</div>
      <div class="tot"><span>Taxes ${money(txT)} · Maintenance ${money(mxT)}</span><span>${money(mxT+txT)}</span></div>`:'<p class="empty">No maintenance or tax payments recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance'))}
   /* 2. by location */
   {const L=locs().map(l=>{const g=U.filter(u=>(u.loc||'Other')===l);let c=0,e=0,o=0;for(const u of g){for(let m=1;m<=12;m++)c+=sum(pays(u,m));e+=ex(u)*dm}o=O.filter(r=>(r.u.loc||'Other')===l).reduce((a,r)=>a+r.o,0);return{l,c,e,o,n:g.filter(live).length,sch:g.reduce((a,u)=>a+ex(u),0)}});
    const mx=Math.max(1,...L.map(r=>Math.max(r.c,r.e)));
-   h+=card('By location, '+Y,'Rent collected so far against rent expected to date, with the collection rate on the right.',
+   h+=CH.loc=card('By location, '+Y,'Rent collected so far against rent expected to date, with the collection rate on the right.',
     `<div class="hb" style="--lw:clamp(90px,30%,240px)">${L.map(r=>row(`${esc(r.l)}<br><small>${r.n} active · ${money(r.sch)}/mo</small>`,`<i style="width:${wP(r.c,mx)}"></i>${r.e?`<u style="left:${wP(r.e,mx)}"></u>`:''}`,money(r.c),pct(r.c,r.e),`${r.l}, ${Y}: collected ${money(r.c)} of ${money(r.e)} expected to date (${pct(r.c,r.e)}). Outstanding ${money(r.o)}.`)).join('')}</div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected to date</span>')}
   /* 4. year vs year: the selected year against the next one (or the previous one for a future year) */
   {const y1=Y<=CY?Y:Y-1,y2=y1+1,ym=y=>y===Y?mt:MON.map((_,i)=>U.reduce((a,u)=>a+sum(pays(u,i+1,y)),0)),A=ym(y1),B=ym(y2),aT=A.reduce((a,b)=>a+b,0),bT=B.reduce((a,b)=>a+b,0),mx=Math.max(1,...A,...B);
-   h+=card(`${y1} vs ${y2}`,`Rent collected each month in ${y1} against the same month in ${y2}.${bT?'':' No '+y2+' rent is recorded yet, so its bars fill in as payments are entered.'}`,
+   h+=CH.yoy=card(`${y1} vs ${y2}`,`Rent collected each month in ${y1} against the same month in ${y2}.${bT?'':' No '+y2+' rent is recorded yet, so its bars fill in as payments are entered.'}`,
      `<div class="hb">${MON.map((m,i)=>row(m,`<i style="width:${wP(A[i],mx)}"></i><i class="py" style="width:${wP(B[i],mx)}"></i>`,`${A[i]?money(A[i]):'—'}<br><small style="font-weight:500;color:var(--mute)">${B[i]?money(B[i]):'—'}</small>`,A[i]&&B[i]&&(y2<CY||(y2===CY&&i+1<CM))?((B[i]>=A[i]?'+':'')+Math.round((B[i]-A[i])/A[i]*100)+'%'):'',`${FULL[i]}: ${y1} ${money(A[i])}, ${y2} ${money(B[i])}`)).join('').replace(/<s>/g,'<s class="two">')}</div>
       <div class="tot"><span>${y1} ${money(aT)}</span><span>${y2} ${money(bT)}${aT&&bT&&y2<CY?' ('+(bT>=aT?'+':'')+Math.round((bT-aT)/aT*100)+'%)':''}</span></div>`,K('var(--em)',String(y1))+K('color-mix(in srgb,var(--mute) 55%,transparent)',String(y2)))}
   /* 3. outstanding by unit */
   {const mx=Math.max(1,...O.map(r=>r.o)),top=O.slice(0,15);
-   h+=card('Outstanding by unit, '+Y,dm?`Unpaid rent for months that are due (${thru}). Tap a unit to open it.`:'No months are due yet.',
+   h+=CH.out=card('Outstanding by unit, '+Y,dm?`Unpaid rent for months that are due (${thru}). Tap a unit to open it.`:'No months are due yet.',
     top.length?`<div class="hb" style="--lw:clamp(110px,34%,280px);--pw2:50px">${top.map(r=>{const u=r.u;return row(`<b style="text-align:left">${esc(u.addr?'Unit '+u.addr:'No address')}</b><br><small>${esc(u.name)}</small>`,`<i class="ow" style="width:${wP(r.o,mx)}"></i>`,money(r.o),r.k+' mo',`${u.addr?'Unit '+u.addr:u.name} (${u.name}): ${money(r.o)} unpaid over ${r.k} month${r.k===1?'':'s'}.`,'','button',`type="button" data-u="${esc(u.id)}"`)}).join('')}</div>${O.length>top.length?`<p class="note">${O.length-top.length} more units owe ${money(O.slice(15).reduce((a,r)=>a+r.o,0))}.</p>`:''}<div class="tot"><span>Total outstanding</span><span>${money(owT)}</span></div>`:'<p class="empty">Everyone is paid up.</p>','','wide')}
   $('#chbox').innerHTML=h;
 }
 $('#chbox').addEventListener('click',e=>{const r=e.target.closest('[data-tip]');if(!r)return;const c=r.closest('.chc');$$('#chbox [data-tip]').forEach(x=>x.classList.toggle('on',x===r));c.querySelector('.cn').textContent=r.dataset.tip;if(r.dataset.u)openUnit(r.dataset.u)});
 $('#chbox').addEventListener('mouseover',e=>{const r=e.target.closest('[data-tip]');if(r)r.closest('.chc').querySelector('.cn').textContent=r.dataset.tip});
 
+function printCharts(){
+  if(!CH.mon)renderCharts();
+  const hd=p=>`<div class="ph"><h1>Parkway Associates · Charts ${Y}</h1><span>${p} · printed ${esc(fmtD(today()))}</span></div>`;
+  const h=`<style>@page{size:letter landscape;margin:.3in}</style>
+   <div class="pg">${hd('Page 1 of 2')}<div class="sum">${$('#chsum').innerHTML}</div><div class="g3">${CH.mon}${CH.exp}${CH.yoy}</div><div class="g1">${CH.loc}</div></div>
+   <div class="pg">${hd('Page 2 of 2')}<div class="g1">${CH.out}</div></div>`;
+  doPrint(h,'charts');
+  /* shrink each page to fit one landscape letter page (10.4 x 7.9 in printable) */
+  const a=$('#printArea');a.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:10.4in';
+  const hs=[...a.querySelectorAll('.pg')].map(p=>p.scrollHeight/96);a.style.cssText='';
+  a.querySelectorAll('.pg').forEach((p,i)=>{if(hs[i]>7.75)p.style.zoom=(7.75/hs[i]).toFixed(3)});
+}
+$('#chpr').onclick=()=>printCharts();
 /* ---------- unit profit / loss ---------- */
 function fillPL(){
   const u=data.units.find(x=>x.id===editing);if(!u){$('#upl').innerHTML='';return}
