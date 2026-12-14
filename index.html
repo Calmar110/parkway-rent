@@ -353,6 +353,8 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 @media(min-width:701px){#gscroll{overflow:visible;overflow-x:clip;max-height:none}body.side #gscroll{overflow-x:auto}body.side #grid thead th{top:0}#grid{min-width:0;width:100%}#grid thead th{top:calc(var(--stick) + var(--sh,0px))}#grid .t{width:200px}}
 @media(min-width:701px) and (max-width:1199px){#grid{font-size:13px}#grid .t{width:150px}#grid td.c button{padding:5px 4px}#grid .tot{padding:6px 4px}}
 /* wide desktop: year grid spans the full window (phones untouched) */
+/* wide desktop: other tabs get a wider, still readable page (1240 -> 1680px) */
+@media(min-width:1300px){.wrap{max-width:1680px;padding:0 24px}}
 @media(min-width:1300px){body[data-v=grid] .wrap{max-width:none;padding:0 32px}body[data-v=grid] #grid .t{width:260px}}
 @media(min-width:2000px){body[data-v=grid] #grid{font-size:16px}body[data-v=grid] #grid .t{width:300px}body[data-v=grid] #grid .t span,body[data-v=grid] #grid td.c em{font-size:14px}body[data-v=grid] #grid td.c button{min-height:54px;padding:6px 10px}}
 @media print{.top,nav.tabs,.shead{position:static}#gscroll{max-height:none;overflow:visible}}
@@ -687,7 +689,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.4';
+const BUILD='2026-12-14.5';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
