@@ -4,7 +4,7 @@
 "Parkway Associates 2027", ...) in sync with the app's `data.json`.
 
 ## What syncs
-- Every month's **Paid** date and **Amount** for every unit, in both directions.
+- Every month's **Paid** date (the app's Check date) and **Amount** for every unit, in both directions. The app's Check deposited date stays in the app only.
   If the app has more than one payment in a month, the sheet shows the latest date and the total.
 - **Acct, name, address and rent**, in both directions, but only in the workbook for the
   current calendar year. Names differ between yearly books, so 2027 won't rename tenants during 2026.

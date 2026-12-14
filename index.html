@@ -140,6 +140,8 @@ dialog .body{padding:16px 20px 20px}
 .plist li:last-child{border-bottom:0}
 .plist li span{font-size:13px;color:var(--mute);display:block}
 .plist .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:22px;color:var(--mute)}
+.plist .pdep{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
+.plist .pdep input{font-size:14px;padding:4px 6px;min-height:0;width:auto}
 .plist .sumrow{font-weight:800;background:var(--soft)}
 .empty{padding:12px;color:var(--mute);font-size:15px}
 .note{font-size:14px;color:var(--mute);margin:6px 0 0}
@@ -497,10 +499,10 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
       <label class="w">Tenant<select id="pu"></select></label>
       <label class="w">Rent for<select id="pm"></select></label>
     </div>
-    <button class="btn em quick" id="pq" type="button" hidden></button>
     <ul class="plist" id="pl"></ul>
     <form id="pf" class="f">
-      <label>Date paid<input type="date" id="pdt" required></label>
+      <label>Check date<input type="date" id="pdt" required></label>
+      <label>Check deposited date<input type="date" id="pdd"></label>
       <label>Amount<input type="text" id="pa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
       <label>Check #<input id="pck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Note<input id="pn" maxlength="200" placeholder="Optional"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
@@ -667,7 +669,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-13.10';
+const BUILD='2026-12-14.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -795,7 +797,7 @@ function renderMonth(){
       const bal=k==='part'||k==='due'?r-s:0;
       return `<tr class="${'mk-'+k}${live(u)?'':' dim'}" data-u="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td>${u.acct?'#'+esc(u.acct):'—'}</td><td class="n">${r?money(r):'—'}</td><td class="n">${s?money(s):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(p.map(chk).filter(Boolean).join(', '))||'—'}</td><td class="n">${bal>0.5?money(bal):'—'}</td><td>${stc}</td></tr>`}).join('');
   }
-  if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Date paid</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+  if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Unit</th><th>Tenant</th><th>Acct</th><th class="n">Rent</th><th class="n">Paid</th><th>Check date</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
 function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
@@ -1108,7 +1110,7 @@ function renderLedger(){
     rows+=`<tr class="${m===CM&&Y===CY?'lgnow':''}"><td>${FULL[m-1]}</td><td class="n">${due?money(due):'—'}</td><td class="n">${paid?money(paid):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(cks)||'—'}</td>${hasN?`<td>${esc(notes)}</td>`:''}<td class="n${bal>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):'—'}</td><td class="lgtax">${taxCell}</td></tr>`;
   }
   const bal=dueT-paidT;
-  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Date paid</th><th>Check #</th>${hasN?'<th>Note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
+  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Check date</th><th>Check #</th>${hasN?'<th>Note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
   $('#lgsum').innerHTML=`<div class="a"><small>Rent paid in ${Y}</small><strong>${money(paidT)}</strong><span>of ${money(dueT)} due so far${u.rent?' · '+money(u.rent)+'/mo':''}</span></div>
    <div class="${bal>0.5?'b':''}"><small>${bal>0.5?'Balance due':bal<-0.5?'Credit':'Balance'}</small><strong>${money(Math.abs(bal))}</strong><span>${bal>0.5?'still owed for '+Y:bal<-0.5?'paid ahead':'paid in full'}</span></div>
    <div><small>Taxes paid in ${Y}</small><strong>${money(taxT)}</strong><span>${ob.length?ob.length+' open '+(ob.length===1?'bill':'bills')+' ('+money(ob.reduce((a,b)=>a+(+b.a||0),0))+')':'no open tax bills'}</span></div>`;
@@ -1381,25 +1383,24 @@ let cur={u:null,m:1};
 function fillPay(){
   const u=data.units.find(x=>x.id===cur.u);
   $('#pu').value=cur.u||'';$('#pm').value=cur.m;
-  if(!u){$('#pl').innerHTML='<li class="empty">Choose a tenant.</li>';$('#pdh').textContent='Record payment';$('#pdp').textContent=FULL[cur.m-1]+' '+Y;$('#pq').hidden=true;return}
+  if(!u){$('#pl').innerHTML='<li class="empty">Choose a tenant.</li>';$('#pdh').textContent='Record payment';$('#pdp').textContent=FULL[cur.m-1]+' '+Y;return}
   const p=pays(u,cur.m),s=sum(p),left=u.rent?Math.max(0,u.rent-s):0;
   $('#pdh').textContent=u.name;
   $('#pdp').textContent=`${FULL[cur.m-1]} ${Y} rent${u.addr?' · '+u.addr:''}${u.rent?' · '+money(u.rent)+' a month':''}`;
-  $('#pl').innerHTML=p.length?p.map(x=>`<li><div><b>${money(+x.a||0)}</b> paid ${esc(fmtD(x.d))}<span>${esc([chk(x)&&'Check #'+chk(x),noteOf(x),x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove payment">×</button></li>`).join('')+(p.length>1?`<li class="sumrow"><div>Total ${money(s)}</div></li>`:''):'<li class="empty">Nothing recorded for this month yet.</li>';
-  $('#pq').hidden=!left;$('#pq').textContent=`Paid in full today · ${money(left)}`;
+  $('#pl').innerHTML=p.length?p.map(x=>`<li><div><b>${money(+x.a||0)}</b> check dated ${esc(fmtD(x.d))}<span>${esc([chk(x)&&'Check #'+chk(x),x.dd&&'deposited '+fmtD(x.dd),noteOf(x),x.by&&'entered by '+x.by].filter(Boolean).join(' · '))}</span>${x.dd?'':`<label class="pdep">Deposited<input type="date" data-dep="${esc(x.i)}"></label>`}</div><button class="x" data-i="${esc(x.i)}" aria-label="Remove payment">×</button></li>`).join('')+(p.length>1?`<li class="sumrow"><div>Total ${money(s)}</div></li>`:''):'<li class="empty">Nothing recorded for this month yet.</li>';
   $('#pa').value=left?left.toFixed(2).replace(/\.00$/,''):'';
 }
 function openPay(id,m){
   cur={u:id,m:m||M};
   $('#pu').innerHTML='<option value="">Choose a tenant…</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===id)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#pm').innerHTML=FULL.map((f,i)=>`<option value="${i+1}">${f} ${Y}</option>`).join('');
-  $('#pdt').value=today();$('#pn').value='';$('#pck').value='';
+  $('#pdt').value=today();$('#pdd').value='';$('#pn').value='';$('#pck').value='';
   fillPay();openPanel('#pd');$('#pd').scrollTop=0;
 }
-async function addPay(amount,date,note,check){
+async function addPay(amount,date,note,check,dep){
   const u=data.units.find(x=>x.id===cur.u);if(!u)return;
-  const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};if(check)item.c=check;
-  if(!wide())$('#pd').close();else{$('#pn').value='';$('#pck').value=''}
+  const m=cur.m,item={i:uid('p'),d:date,a:amount,n:note,by:cfg.name,at:Date.now()};if(check)item.c=check;if(dep)item.dd=dep;
+  if(!wide())$('#pd').close();else{$('#pn').value='';$('#pck').value='';$('#pdd').value=''}
   const y=Y;
   const ok=await mutate(`${money(amount)} from ${u.name} for ${MON[m-1]} ${y}`,n=>{const L=n.ledger[y]=n.ledger[y]||{};const r=L[u.id]=L[u.id]||{};r['m'+m]=[...(r['m'+m]||[]),item]});
   if(ok)toast(`Saved ${money(amount)} for ${u.name}, ${MON[m-1]}`);
@@ -1407,8 +1408,11 @@ async function addPay(amount,date,note,check){
 $('#pu').onchange=e=>{cur.u=e.target.value;fillPay()};
 $('#pm').onchange=e=>{cur.m=+e.target.value;fillPay()};
 $('#pclose').onclick=()=>$('#pd').close();
-$('#pq').onclick=()=>{const u=data.units.find(x=>x.id===cur.u);if(!u)return;addPay(Math.max(0,u.rent-sum(pays(u,cur.m))),today(),$('#pn').value.trim(),$('#pck').value.trim())};
-$('#pf').addEventListener('submit',e=>{e.preventDefault();const a=num($('#pa').value);if(!(a>0)){$('#pa').focus();return}addPay(a,$('#pdt').value||today(),$('#pn').value.trim(),$('#pck').value.trim())});
+$('#pf').addEventListener('submit',e=>{e.preventDefault();const a=num($('#pa').value);if(!(a>0)){$('#pa').focus();return}addPay(a,$('#pdt').value||today(),$('#pn').value.trim(),$('#pck').value.trim(),$('#pdd').value)});
+$('#pl').addEventListener('change',async e=>{const t=e.target.closest('[data-dep]');if(!t||!t.value)return;
+  const u=data.units.find(x=>x.id===cur.u),m=cur.m,y=Y,pid=t.dataset.dep,v=t.value;if(!u)return;
+  const ok=await mutate(`deposited date ${fmtD(v)} for ${u.name}, ${MON[m-1]} ${y}`,n=>{const L=(n.ledger[y]||{})[u.id];const it=L&&(L['m'+m]||[]).find(x=>String(x.i)===pid);if(it)it.dd=v});
+  if(ok){toast(`Deposited date saved for ${u.name}`);fillPay()}});
 $('#pl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
   const u=data.units.find(x=>x.id===cur.u),m=cur.m,y=Y,pid=b.dataset.i,gone=pays(u,m).find(x=>String(x.i)===pid);if(!gone)return;
   const cut=n=>{const L=(n.ledger[y]||{})[u.id];if(L)L['m'+m]=(L['m'+m]||[]).filter(x=>String(x.i)!==pid)};
