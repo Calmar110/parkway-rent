@@ -717,7 +717,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.6';
+const BUILD='2026-12-14.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1572,13 +1572,11 @@ function renderCharts(){
    const mx=Math.max(1,...L.map(r=>Math.max(r.c,r.e)));
    h+=card('By location, '+Y,'Rent collected so far against rent expected to date, with the collection rate on the right.',
     `<div class="hb" style="--lw:clamp(90px,30%,240px)">${L.map(r=>row(`${esc(r.l)}<br><small>${r.n} active · ${money(r.sch)}/mo</small>`,`<i style="width:${wP(r.c,mx)}"></i>${r.e?`<u style="left:${wP(r.e,mx)}"></u>`:''}`,money(r.c),pct(r.c,r.e),`${r.l}, ${Y}: collected ${money(r.c)} of ${money(r.e)} expected to date (${pct(r.c,r.e)}). Outstanding ${money(r.o)}.`)).join('')}</div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected to date</span>')}
-  /* 4. year over year */
-  {const py=Y-1,pm=MON.map((_,i)=>U.reduce((a,u)=>a+sum(pays(u,i+1,py)),0)),pT=pm.reduce((a,b)=>a+b,0);
-   if(pT){const mx=Math.max(1,...mt,...pm);
-    h+=card(`${Y} vs ${py}`,'Rent collected each month this year against the same month last year.',
-     `<div class="hb">${MON.map((m,i)=>row(m,`<i style="width:${wP(mt[i],mx)}"></i><i class="py" style="width:${wP(pm[i],mx)}"></i>`,mt[i]?money(mt[i]):'—',pm[i]&&mt[i]?((mt[i]>=pm[i]?'+':'')+Math.round((mt[i]-pm[i])/pm[i]*100)+'%'):'',`${FULL[i]}: ${Y} ${money(mt[i])}, ${py} ${money(pm[i])}`)).join('').replace(/<s>/g,'<s class="two">')}</div>
-      <div class="tot"><span>${Y} ${money(colT)}</span><span>${py} ${money(pT)}</span></div>`,K('var(--em)',String(Y))+K('color-mix(in srgb,var(--mute) 55%,transparent)',String(py)))}
-   else h+=card(`${Y} vs ${py}`,`No ${py} rent is recorded in the app, so there is nothing to compare yet. This chart fills in once two years have payments.`,'')}
+  /* 4. year vs year: the selected year against the next one (or the previous one for a future year) */
+  {const y1=Y<=CY?Y:Y-1,y2=y1+1,ym=y=>y===Y?mt:MON.map((_,i)=>U.reduce((a,u)=>a+sum(pays(u,i+1,y)),0)),A=ym(y1),B=ym(y2),aT=A.reduce((a,b)=>a+b,0),bT=B.reduce((a,b)=>a+b,0),mx=Math.max(1,...A,...B);
+   h+=card(`${y1} vs ${y2}`,`Rent collected each month in ${y1} against the same month in ${y2}.${bT?'':' No '+y2+' rent is recorded yet, so its bars fill in as payments are entered.'}`,
+     `<div class="hb">${MON.map((m,i)=>row(m,`<i style="width:${wP(A[i],mx)}"></i><i class="py" style="width:${wP(B[i],mx)}"></i>`,`${A[i]?money(A[i]):'—'}<br><small style="font-weight:500;color:var(--mute)">${B[i]?money(B[i]):'—'}</small>`,A[i]&&B[i]&&(y2<CY||(y2===CY&&i+1<CM))?((B[i]>=A[i]?'+':'')+Math.round((B[i]-A[i])/A[i]*100)+'%'):'',`${FULL[i]}: ${y1} ${money(A[i])}, ${y2} ${money(B[i])}`)).join('').replace(/<s>/g,'<s class="two">')}</div>
+      <div class="tot"><span>${y1} ${money(aT)}</span><span>${y2} ${money(bT)}${aT&&bT&&y2<CY?' ('+(bT>=aT?'+':'')+Math.round((bT-aT)/aT*100)+'%)':''}</span></div>`,K('var(--em)',String(y1))+K('color-mix(in srgb,var(--mute) 55%,transparent)',String(y2)))}
   /* 3. outstanding by unit */
   {const mx=Math.max(1,...O.map(r=>r.o)),top=O.slice(0,15);
    h+=card('Outstanding by unit, '+Y,dm?`Unpaid rent for months that are due (${thru}). Tap a unit to open it.`:'No months are due yet.',
