@@ -229,6 +229,22 @@ dialog .body{padding:16px 20px 20px}
   body.printing{background:#fff;color:#000;font:10pt/1.25 Arial,Helvetica,sans-serif;padding:0}
 }
 #printArea table{border-collapse:collapse;width:100%}
+#lpd .acts{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;margin-top:6px;border-top:1px solid var(--line)}
+.lplist h4{margin:12px 0 2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.lplist h4:first-child{margin-top:0}
+.lplist .chk{min-height:40px;border-bottom:1px solid var(--line)}.lplist .chk span{flex:1;min-width:0}.lplist .chk em{font-style:normal;color:var(--mute);font-size:13px}
+#printArea.uledger{color-scheme:light;font:9.5pt/1.3 "Schibsted Grotesk",Arial,Helvetica,sans-serif;color:#14213d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea.uledger .pg{width:7.7in}#printArea.uledger .pg+.pg{break-before:page}
+#printArea.uledger .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #14213d;padding-bottom:3px;margin-bottom:10px}
+#printArea.uledger .ph b{font-size:10pt}#printArea.uledger .ph span{font-size:8.5pt;color:#6b6457}
+#printArea.uledger .lgtitle{font-size:16pt;margin:0 0 8px}#printArea.uledger .lgtitle span{font-size:10pt;color:#6b6457}
+#printArea.uledger .sum{grid-template-columns:repeat(3,1fr);margin:0 0 12px;border-width:1.5px;border-radius:8px}
+#printArea.uledger .sum>div{padding:6px 10px;display:block}#printArea.uledger .sum>div+div{border-left-width:1.5px}#printArea.uledger .sum strong{font-size:16pt}#printArea.uledger .sum small,#printArea.uledger .sum span{font-size:8.5pt}
+#printArea.uledger .sum .a{background:#dde7da}#printArea.uledger .sum .b{background:#f2dcd9;color:#6e1c27}
+#printArea.uledger .stbl{font-size:9pt;min-width:0;margin:0}#printArea.uledger .stbl th,#printArea.uledger .stbl td{border-bottom:1px solid #e2d9c6;padding:4px 4px;vertical-align:top;background:none}
+#printArea.uledger .stbl thead th{border-bottom:1.5px solid #14213d;text-align:left;position:static;box-shadow:none}#printArea.uledger .stbl thead th.n{text-align:right}
+#printArea.uledger .stbl .tot td{border-top:1.5px solid #14213d}#printArea.uledger .neg{color:#8c2f39;font-weight:700}#printArea.uledger .lgd{color:#6b6457;font-size:8pt}#printArea.uledger .lgopen b{color:#8c2f39}
+#printArea.uledger tr.lgnow td:first-child{box-shadow:none;padding-left:4px}
+#printArea.uledger tr{break-inside:avoid}#printArea.uledger .foot{margin:8px 0 0;font-size:8pt;color:#6b6457}
 #printArea.ledger{font:7.5pt/1.15 Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printArea.ledger .pg+.pg{break-before:page}
 #printArea.ledger h1{font-size:13pt;margin:0 0 4px}
@@ -456,7 +472,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
   <section data-view="ledger">
     <div class="shead">
-    <div class="bar"><select class="ysel" aria-label="Year"></select><input type="search" id="lgq" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 200px"><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button><button type="button" class="btn em" id="lgstmt">Tenant statement</button><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
+    <div class="bar"><select class="ysel" aria-label="Year"></select><input type="search" id="lgq" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 200px"><select id="lgu" aria-label="Unit and tenant" style="flex:1 1 260px"></select><button type="button" class="btn ghost" id="lgopen">Open unit</button><button type="button" class="btn em" id="lgstmt">Tenant statement</button><button type="button" class="btn ghost" id="lgprint">Print</button><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
     <h2 class="lgtitle" id="lgtitle"></h2>
     <div class="sum" id="lgsum"></div>
     </div>
@@ -629,6 +645,15 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
   </div>
 </dialog>
 
+<dialog id="lpd">
+  <header><button type="button" class="sidex" data-close="lpd" aria-label="Close panel">×</button><h3 id="lpdh" tabindex="-1" autofocus>Print ledgers</h3><p id="lpdp">Check the units to print. Each unit prints on its own page.</p></header>
+  <div class="body">
+    <div class="bar lpbar" style="margin:0 0 8px"><button type="button" class="btn ghost" id="lpall">Select all</button><button type="button" class="btn ghost" id="lplive">Active only</button><button type="button" class="btn ghost" id="lpnone">Select none</button></div>
+    <div id="lplist" class="lplist"></div>
+    <div class="acts"><button type="button" class="btn ghost l" data-close="lpd">Cancel</button><button type="button" class="btn pri" id="lpgo">Print</button></div>
+  </div>
+</dialog>
+
 <dialog id="ld">
   <header><button type="button" class="sidex" data-close="ld" aria-label="Close panel">×</button><h3 id="ldh" tabindex="-1" autofocus>Lease</h3><p id="ldp"></p></header>
   <form class="body f" id="lf" onsubmit="return false">
@@ -740,7 +765,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.8';
+const BUILD='2026-12-14.9';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1164,18 +1189,9 @@ $('#smail').onclick=()=>stmtEmail();
 $('#infob').onclick=()=>openPanel('#infod');
 $('#sum').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.mf){e.preventDefault();e.target.click()}});
 /* ---------- ledger tab: one unit's year ---------- */
-function renderLedger(){
-  const sel=$('#lgu');if(!sel)return;
-  const us=units().sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
-  const q=($('#lgq').value||'').trim();const fu=q?us.filter(u=>match(u,q)||(u.loc||'').toLowerCase().includes(q.toLowerCase())):us;
-  let cur=sel.value||LS.get('pw-lgu','');if(!fu.find(u=>u.id===cur))cur=(fu.find(live)||fu[0]||{}).id||'';
-  let h='',lastLoc=null;
-  fu.forEach(u=>{const l=u.loc||'Other';if(l!==lastLoc){if(lastLoc!==null)h+='</optgroup>';h+=`<optgroup label="${esc(l)}">`;lastLoc=l}
-    h+=`<option value="${u.id}"${u.id===cur?' selected':''}>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':' ('+esc(u.status||'inactive')+')'}</option>`});
-  sel.innerHTML=h+(lastLoc!==null?'</optgroup>':'');sel.value=cur;
-  const u=data.units.find(x=>x.id===cur);
-  $('#lgtitle').innerHTML=u?`Unit ${esc(u.addr||'?')} · ${esc(u.name)}<span>${esc([u.loc,u.acct?'Acct #'+u.acct:'',u.rent?money(u.rent)+'/mo':'',live(u)?'':(u.status||'inactive'),u.hidden?'hidden':''].filter(Boolean).join(' · '))}</span>`:'';
-  if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent=q?'No units match "'+q+'".':'No units yet.';return}
+const lgTitle=u=>`Unit ${esc(u.addr||'?')} · ${esc(u.name)}<span>${esc([u.loc,u.acct?'Acct #'+u.acct:'',u.rent?money(u.rent)+'/mo':'',live(u)?'':(u.status||'inactive'),u.hidden?'hidden':''].filter(Boolean).join(' · '))}</span>`;
+/* one unit's ledger table + summary boxes for year Y (Ledger tab and its print) */
+function lgParts(u){
   const last=Y<CY?12:Y>CY?0:CM;
   const inM=(d,m)=>{if(!d)return false;const x=String(d);return x.slice(0,4)===String(Y)&&+x.slice(5,7)===m};
   const tp=txPays(u),ob=openBills(u);
@@ -1191,15 +1207,53 @@ function renderLedger(){
     rows+=`<tr class="${m===CM&&Y===CY?'lgnow':''}"><td>${FULL[m-1]}</td><td class="n">${due?money(due):'—'}</td><td class="n">${paid?money(paid):'—'}</td><td>${esc(p.map(x=>fmtD(x.d)).filter(Boolean).join(', '))||'—'}</td><td>${esc(cks)||'—'}</td>${hasN?`<td>${esc(notes)}</td>`:''}<td class="n${bal>0.5?' neg':''}">${Math.abs(bal)>0.5?money(bal):'—'}</td><td class="lgtax">${taxCell}</td></tr>`;
   }
   const bal=dueT-paidT;
-  $('#lgt').innerHTML=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Check date</th><th>Check #</th>${hasN?'<th>Note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
-  $('#lgsum').innerHTML=`<div class="a"><small>Rent paid in ${Y}</small><strong>${money(paidT)}</strong><span>of ${money(dueT)} due so far${u.rent?' · '+money(u.rent)+'/mo':''}</span></div>
+  const table=`<thead><tr><th>Month</th><th class="n">Rent due</th><th class="n">Rent paid</th><th>Check date</th><th>Check #</th>${hasN?'<th>Note</th>':''}<th class="n">Balance</th><th>Tax payments (type)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total ${Y}</td><td class="n">${money(dueT)}</td><td class="n">${money(paidT)}</td><td></td><td></td>${hasN?'<td></td>':''}<td class="n">${money(bal)}</td><td>${money(taxT)} taxes paid</td></tr></tbody>`;
+  const sumH=`<div class="a"><small>Rent paid in ${Y}</small><strong>${money(paidT)}</strong><span>of ${money(dueT)} due so far${u.rent?' · '+money(u.rent)+'/mo':''}</span></div>
    <div class="${bal>0.5?'b':''}"><small>${bal>0.5?'Balance due':bal<-0.5?'Credit':'Balance'}</small><strong>${money(Math.abs(bal))}</strong><span>${bal>0.5?'still owed for '+Y:bal<-0.5?'paid ahead':'paid in full'}</span></div>
    <div><small>Taxes paid in ${Y}</small><strong>${money(taxT)}</strong><span>${ob.length?ob.length+' open '+(ob.length===1?'bill':'bills')+' ('+money(ob.reduce((a,b)=>a+(+b.a||0),0))+')':'no open tax bills'}</span></div>`;
+  return {table,sum:sumH};
+}
+function renderLedger(){
+  const sel=$('#lgu');if(!sel)return;
+  const us=units().sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
+  const q=($('#lgq').value||'').trim();const fu=q?us.filter(u=>match(u,q)||(u.loc||'').toLowerCase().includes(q.toLowerCase())):us;
+  let cur=sel.value||LS.get('pw-lgu','');if(!fu.find(u=>u.id===cur))cur=(fu.find(live)||fu[0]||{}).id||'';
+  let h='',lastLoc=null;
+  fu.forEach(u=>{const l=u.loc||'Other';if(l!==lastLoc){if(lastLoc!==null)h+='</optgroup>';h+=`<optgroup label="${esc(l)}">`;lastLoc=l}
+    h+=`<option value="${u.id}"${u.id===cur?' selected':''}>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':' ('+esc(u.status||'inactive')+')'}</option>`});
+  sel.innerHTML=h+(lastLoc!==null?'</optgroup>':'');sel.value=cur;
+  const u=data.units.find(x=>x.id===cur);
+  $('#lgtitle').innerHTML=u?lgTitle(u):'';
+  if(!u){$('#lgt').innerHTML='';$('#lgsum').innerHTML='';$('#lgnote').textContent=q?'No units match "'+q+'".':'No units yet.';return}
+  const L=lgParts(u);$('#lgt').innerHTML=L.table;$('#lgsum').innerHTML=L.sum;
   $('#lgnote').textContent=`${u.name} · Unit ${u.addr||'?'}${u.loc?', '+u.loc:''}${u.acct?' · Account #'+u.acct:''}. Tap a month to record or change a rent payment.`;
 }
 $('#lgu').addEventListener('change',e=>{LS.set('pw-lgu',e.target.value);renderLedger()});
 $('#lgq').addEventListener('input',()=>{$('#lgu').value='';renderLedger();const v=$('#lgu').value;if(v)LS.set('pw-lgu',v)});
 $('#lgstmt').onclick=()=>{const id=$('#lgu').value;if(id)openStmt(id)};
+function lpCount(){const n=$$('#lplist input:checked').length;$('#lpgo').textContent=n?`Print ${n} ${n===1?'page':'pages'}`:'Print';$('#lpgo').disabled=!n}
+$('#lgprint').onclick=()=>{
+  const us=units().sort((a,b)=>String(a.loc||'').localeCompare(String(b.loc||''))||String(a.addr||'').localeCompare(String(b.addr||''),undefined,{numeric:true}));
+  const cur=$('#lgu').value,keep=LS.get('pw-lgp',[]),pick=new Set(keep.length?keep:[cur]);
+  let h='',last=null;
+  us.forEach(u=>{const l=u.loc||'Other';if(l!==last){h+=`<h4>${esc(l)}</h4>`;last=l}
+    h+=`<label class="chk"><input type="checkbox" value="${esc(u.id)}"${pick.has(u.id)?' checked':''}><span>Unit ${esc(u.addr||'?')} · ${esc(u.name)}${live(u)?'':` <em>(${esc(u.status||'inactive')})</em>`}</span></label>`});
+  $('#lplist').innerHTML=h||'<p class="note">No units yet.</p>';$('#lpdh').textContent=`Print ledgers · ${Y}`;lpCount();openPanel('#lpd');
+};
+$('#lplist').addEventListener('change',lpCount);
+const lpSet=f=>{$$('#lplist input').forEach(c=>{const u=data.units.find(x=>x.id===c.value);c.checked=!!(u&&f(u))});lpCount()};
+$('#lpall').onclick=()=>lpSet(()=>true);$('#lpnone').onclick=()=>lpSet(()=>false);$('#lplive').onclick=()=>lpSet(live);
+$('#lpgo').onclick=()=>{
+  const ids=$$('#lplist input:checked').map(c=>c.value);if(!ids.length)return;LS.set('pw-lgp',ids);$('#lpd').close();
+  const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const h='<style>@page{size:letter portrait;margin:.4in}</style>'+ids.map(id=>data.units.find(u=>u.id===id)).filter(Boolean).map(u=>{const L=lgParts(u);
+    return `<div class="pg"><div class="ph"><b>Parkway Associates · Rent ledger ${Y}</b><span>Printed ${esc(today)}</span></div><h2 class="lgtitle">${lgTitle(u)}</h2><div class="sum">${L.sum}</div><table class="stbl lgt">${L.table}</table><p class="foot">${esc(u.name)} · Unit ${esc(u.addr||'?')}${u.loc?', '+esc(u.loc):''}${u.acct?' · Account #'+esc(u.acct):''}</p></div>`}).join('');
+  doPrint(h,'uledger');
+  /* shrink any unit page that runs past one portrait letter page (7.7 x 10.2 in printable) */
+  const a=$('#printArea');a.style.cssText='display:block;position:absolute;left:-9999px;top:0';
+  const hs=[...a.querySelectorAll('.pg')].map(p=>p.scrollHeight/96);a.style.cssText='';
+  a.querySelectorAll('.pg').forEach((p,i)=>{if(hs[i]>10.1)p.style.zoom=(10.1/hs[i]).toFixed(3)});
+};
 $('#lgopen').onclick=()=>{const id=$('#lgu').value;if(id)openUnit(id)};
 $('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.tot)');if(!tr)return;const m=[...tr.parentNode.children].indexOf(tr)+1;const id=$('#lgu').value;if(id&&m>=1&&m<=12)openPay(id,m)});
 /* ---------- action items: what needs attention, most urgent first ---------- */
