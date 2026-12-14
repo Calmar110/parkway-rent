@@ -110,11 +110,33 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 #grid td.cur{border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
 #grid .tot{font-weight:800;text-align:right;padding:6px 8px;white-space:nowrap}
 #grid tfoot td{font-weight:800;padding:10px 6px;border-top:2px solid var(--ink);border-bottom:0}
-.bars{display:grid;gap:6px;max-width:900px}
-.bars div{display:grid;grid-template-columns:40px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:14px}
-.bars s{display:block;height:20px;background:var(--emd);border-radius:4px;text-decoration:none}
-.bars s i{display:block;height:100%;background:var(--em);border-radius:4px}
-.bars b{text-align:right}
+/* charts tab */
+.charts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));align-items:start}
+.chc{border:2px solid var(--line);border-radius:14px;padding:14px 16px 12px;background:var(--card)}
+.chc.wide{grid-column:1/-1}
+.chc h2{margin:0 0 2px;font-size:18px}
+.chc>.note{margin:0 0 10px}
+.chc .plk{flex-wrap:wrap;margin:0 0 10px}
+.chc .cn{min-height:1.5em;margin:8px 0 0}
+.hb{display:grid;gap:2px}
+.hb>div,.hb>button{display:grid;grid-template-columns:var(--lw,44px) minmax(0,1fr) 84px var(--pw2,44px);gap:10px;align-items:center;font-size:14px;padding:3px 4px;border-radius:6px;border:0;background:none;text-align:left;width:100%}
+.hb.np>div,.hb.np>button{grid-template-columns:var(--lw,44px) minmax(0,1fr) 84px}
+.hb>*:hover,.hb>.on{background:var(--soft)}
+.hb>* >span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb>* >span small{color:var(--mute)}
+.hb s{position:relative;display:flex;gap:2px;height:18px;text-decoration:none}
+.hb s.two{flex-direction:column;height:22px;gap:2px}.hb s.two i{height:10px;flex:none}
+.hb s i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--em);flex:none}
+.hb s i.mx{background:var(--brass)}.hb s i.tx{background:var(--burg)}.hb s i.py{background:var(--mute);opacity:.55}.hb s i.ow{background:var(--burg)}
+.hb s:not(.two) i:not(:last-of-type){border-radius:0}
+.hb s u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.hb em{white-space:nowrap;font-style:normal;font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.hb .fut{color:var(--mute)}
+.chc .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:6px 4px 0;font-size:14px;font-weight:700}
+.plk i.tick{width:2px;height:14px;border-radius:1px;background:var(--ink);vertical-align:-2px}
+#chsum{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){#chsum{grid-template-columns:1fr 1fr}#chsum>div:nth-child(3){display:block}#chsum>div:nth-child(odd){border-left:0}#chsum>div:nth-child(n+3){border-top:2px solid var(--ink)}.hb>div,.hb>button{grid-template-columns:var(--lw,36px) minmax(0,1fr) 74px var(--pw2,38px);gap:8px;font-size:13px;padding:3px 2px}.hb.np>div,.hb.np>button{grid-template-columns:var(--lw,36px) minmax(0,1fr) 74px}.chc{padding:12px}}
 .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--emd)}
 .tag.vacant,.tag.out{background:var(--pink);color:var(--pinkink)}
 .tag.sold{background:var(--soft);color:var(--mute)}
@@ -378,7 +400,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -430,8 +452,6 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #d9a8a6"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
     </div>
     <div class="scroll" id="gscroll"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
-    <h2 id="bh"></h2>
-    <div class="bars" id="bars"></div>
   </section>
 
   <section data-view="tenants">
@@ -469,6 +489,14 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <div class="key"><span>Totals are for the year shown at the top. Tap a unit to add or view maintenance.</span></div>
     </div>
     <div id="mxlist"></div>
+  </section>
+
+  <section data-view="charts">
+    <div class="shead">
+    <div class="bar" style="margin-bottom:8px"><select class="ysel" aria-label="Year"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
+    </div>
+    <div class="sum" id="chsum"></div>
+    <div class="charts" id="chbox"></div>
   </section>
 
   <section data-view="pl">
@@ -689,7 +717,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.5';
+const BUILD='2026-12-14.6';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -790,7 +818,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 /* ---------- render ---------- */
 function render(){
   fillYears();{const n=data.units.filter(u=>u.hidden).length;$$('.showhw').forEach(l=>{l.hidden=!n&&!st.showH;l.querySelector('em').textContent=n?'('+n+')':''});$$('.showh').forEach(c=>c.checked=!!st.showH)}
-  renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderLeases();renderTaxes();renderTodos();renderMaint();renderPL();
+  renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderLeases();renderTaxes();renderTodos();renderMaint();renderPL();renderCharts();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
   if($('#td').open)fillTax();
@@ -839,9 +867,6 @@ function renderGrid(){
   let f='<tr><td class="t">Total shown</td>',all=0;
   for(let m=1;m<=12;m++){const s=V.reduce((a,u)=>a+sum(pays(u,m)),0);all+=s;f+=`<td class="${m===cm?'cur':''}">${s?money(s):''}</td>`}
   $('#grid tfoot').innerHTML=f+`<td class="tot">${money(all)}</td></tr>`;
-  const mt=MON.map((_,i)=>units().reduce((a,u)=>a+sum(pays(u,i+1)),0)),mx=Math.max(...mt,1);
-  $('#bh').textContent='Collected by month, '+Y;
-  $('#bars').innerHTML=mt.map((v,i)=>`<div><span>${MON[i]}</span><s><i style="width:${v/mx*100}%"></i></s><b>${v?money(v):'—'}</b></div>`).join('');
 }
 const incomeM=(u,m)=>sum(pays(u,m));
 const expM=(u,m)=>{const k=Y+'-'+String(m).padStart(2,'0');return{mx:sum((u.maint||[]).filter(x=>String(x.d).startsWith(k))),tx:sum(txPays(u).filter(x=>String(x.d).startsWith(k)))}};
@@ -1402,7 +1427,7 @@ $('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const 
 
 document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
 /* ---------- views ---------- */
-function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','maint','pl'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','maint','pl','charts'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
@@ -1508,6 +1533,60 @@ function renderPL(){
 $('#pls').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.pls=b.dataset.s;renderPL()});
 $('#plhide').onchange=e=>{st.plhide=e.target.checked;renderPL()};
 $('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(!r)return;if(data.units.some(u=>u.id===r.dataset.e))openUnit(r.dataset.e);else openTax(r.dataset.e)});
+
+/* ---------- Charts tab ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const wP=(v,mx)=>Math.max(0,Math.min(100,mx?v/mx*100:0)).toFixed(2)+'%';
+function renderCharts(){
+  const U=units(),dm=Y<CY?12:Y===CY?CM:0,ex=u=>live(u)&&+u.rent?+u.rent:0;
+  const got=m=>U.reduce((a,u)=>a+sum(pays(u,m)),0);
+  const mt=MON.map((_,i)=>got(i+1)),mex=MON.map((_,i)=>i<dm?U.reduce((a,u)=>a+ex(u),0):0);
+  const colT=mt.reduce((a,b)=>a+b,0),colD=mt.slice(0,dm).reduce((a,b)=>a+b,0),expD=mex.reduce((a,b)=>a+b,0);
+  /* outstanding per unit: rent minus paid for each month that is due (same rule as the Month tab) */
+  const O=U.filter(u=>ex(u)).map(u=>{let o=0,k=0;for(let m=1;m<=dm;m++){const b=ex(u)-sum(pays(u,m));if(b>0.5){o+=b;k++}}return{u,o,k}}).filter(r=>r.o>0).sort((a,b)=>b.o-a.o);
+  const owT=O.reduce((a,r)=>a+r.o,0);
+  const occ=U.filter(u=>['active','vacant'].includes(u.status)),act=occ.filter(live).length;
+  const thru=dm?(dm===12?'all of '+Y:'Jan–'+MON[dm-1]+' '+Y):'';
+  $('#chsum').innerHTML=`<div class="a"><small>Collected ${Y}</small><strong>${money(colT)}</strong><span>${dm?money(colD)+' of '+money(expD)+' expected':'Year has not started'}</span><div class="meter"><i style="width:${wP(colD,expD)}"></i></div></div>
+   <div><small>Collection rate</small><strong>${pct(colD,expD)}</strong><span>${dm?'Of scheduled rent, '+thru:'—'}</span></div>
+   <div class="b"><small>Outstanding</small><strong>${money(owT)}</strong><span>${O.length?O.length+(O.length===1?' unit owes':' units owe'):'Everyone is paid up'}</span></div>
+   <div><small>Occupied</small><strong>${act} of ${occ.length}</strong><span>${occ.length-act} vacant · ${money(scheduled())}/mo scheduled</span></div>`;
+  const card=(t,sub,body,key='',cls='')=>`<div class="chc ${cls}"><h2>${t}</h2><p class="note">${sub}</p>${key?`<div class="plk">${key}</div>`:''}${body}<p class="note cn">Hover or tap a bar for details.</p></div>`;
+  const row=(lab,bar,val,p,tip,cls='',tag='div',attr='')=>`<${tag} class="${cls}" data-tip="${esc(tip)}" title="${esc(tip)}" ${attr}><span>${lab}</span><s>${bar}</s><b>${val}</b>${p==null?'':`<em>${p}</em>`}</${tag}>`;
+  const K=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
+  let h='';
+  /* 1. collected by month vs expected */
+  {const mx=Math.max(1,...mt,...mex);
+   h+=card('Collected by month, '+Y,'Green bar is rent collected. The dark tick is the rent expected that month from active units at their current rent.',
+    `<div class="hb">${MON.map((m,i)=>{const v=mt[i],e=mex[i],f=!e&&!v;
+      return row(m,`<i style="width:${wP(v,mx)}"></i>${e?`<u style="left:${wP(e,mx)}"></u>`:''}`,v?money(v):'—',e?pct(v,e):'',`${FULL[i]} ${Y}: collected ${money(v)}${e?', expected '+money(e)+' ('+pct(v,e)+')':', not yet due'}`,f?'fut':'')}).join('')}</div>
+     <div class="tot"><span>Total ${Y}</span><span>${money(colT)}</span></div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected</span>')}
+  /* 5. expenses by month */
+  {const E=[...U,...parcels()].map(plYear),em=MON.map((_,i)=>E.reduce((a,p)=>({mx:a.mx+p.months[i].mx,tx:a.tx+p.months[i].tx}),{mx:0,tx:0}));
+   const mxT=em.reduce((a,e)=>a+e.mx,0),txT=em.reduce((a,e)=>a+e.tx,0),mx=Math.max(1,...em.map(e=>e.mx+e.tx));
+   h+=card('Expenses by month, '+Y,'Maintenance and tax payments for all units and tax parcels. Net profit by unit is on the P&amp;L tab.',
+    mxT+txT?`<div class="hb np">${MON.map((m,i)=>{const e=em[i],t=e.mx+e.tx;return row(m,`${e.tx?`<i class="tx" style="width:${wP(e.tx,mx)}"></i>`:''}${e.mx?`<i class="mx" style="width:${wP(e.mx,mx)}"></i>`:''}`,t?money(t):'—',null,`${FULL[i]} ${Y}: taxes ${money(e.tx)}, maintenance ${money(e.mx)}`,t?'':'fut')}).join('')}</div>
+     <div class="tot"><span>Taxes ${money(txT)} · Maintenance ${money(mxT)}</span><span>${money(mxT+txT)}</span></div>`:'<p class="empty">No maintenance or tax payments recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance'))}
+  /* 2. by location */
+  {const L=locs().map(l=>{const g=U.filter(u=>(u.loc||'Other')===l);let c=0,e=0,o=0;for(const u of g){for(let m=1;m<=12;m++)c+=sum(pays(u,m));e+=ex(u)*dm}o=O.filter(r=>(r.u.loc||'Other')===l).reduce((a,r)=>a+r.o,0);return{l,c,e,o,n:g.filter(live).length,sch:g.reduce((a,u)=>a+ex(u),0)}});
+   const mx=Math.max(1,...L.map(r=>Math.max(r.c,r.e)));
+   h+=card('By location, '+Y,'Rent collected so far against rent expected to date, with the collection rate on the right.',
+    `<div class="hb" style="--lw:clamp(90px,30%,240px)">${L.map(r=>row(`${esc(r.l)}<br><small>${r.n} active · ${money(r.sch)}/mo</small>`,`<i style="width:${wP(r.c,mx)}"></i>${r.e?`<u style="left:${wP(r.e,mx)}"></u>`:''}`,money(r.c),pct(r.c,r.e),`${r.l}, ${Y}: collected ${money(r.c)} of ${money(r.e)} expected to date (${pct(r.c,r.e)}). Outstanding ${money(r.o)}.`)).join('')}</div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected to date</span>')}
+  /* 4. year over year */
+  {const py=Y-1,pm=MON.map((_,i)=>U.reduce((a,u)=>a+sum(pays(u,i+1,py)),0)),pT=pm.reduce((a,b)=>a+b,0);
+   if(pT){const mx=Math.max(1,...mt,...pm);
+    h+=card(`${Y} vs ${py}`,'Rent collected each month this year against the same month last year.',
+     `<div class="hb">${MON.map((m,i)=>row(m,`<i style="width:${wP(mt[i],mx)}"></i><i class="py" style="width:${wP(pm[i],mx)}"></i>`,mt[i]?money(mt[i]):'—',pm[i]&&mt[i]?((mt[i]>=pm[i]?'+':'')+Math.round((mt[i]-pm[i])/pm[i]*100)+'%'):'',`${FULL[i]}: ${Y} ${money(mt[i])}, ${py} ${money(pm[i])}`)).join('').replace(/<s>/g,'<s class="two">')}</div>
+      <div class="tot"><span>${Y} ${money(colT)}</span><span>${py} ${money(pT)}</span></div>`,K('var(--em)',String(Y))+K('color-mix(in srgb,var(--mute) 55%,transparent)',String(py)))}
+   else h+=card(`${Y} vs ${py}`,`No ${py} rent is recorded in the app, so there is nothing to compare yet. This chart fills in once two years have payments.`,'')}
+  /* 3. outstanding by unit */
+  {const mx=Math.max(1,...O.map(r=>r.o)),top=O.slice(0,15);
+   h+=card('Outstanding by unit, '+Y,dm?`Unpaid rent for months that are due (${thru}). Tap a unit to open it.`:'No months are due yet.',
+    top.length?`<div class="hb" style="--lw:clamp(110px,34%,280px);--pw2:50px">${top.map(r=>{const u=r.u;return row(`<b style="text-align:left">${esc(u.addr?'Unit '+u.addr:'No address')}</b><br><small>${esc(u.name)}</small>`,`<i class="ow" style="width:${wP(r.o,mx)}"></i>`,money(r.o),r.k+' mo',`${u.addr?'Unit '+u.addr:u.name} (${u.name}): ${money(r.o)} unpaid over ${r.k} month${r.k===1?'':'s'}.`,'','button',`type="button" data-u="${esc(u.id)}"`)}).join('')}</div>${O.length>top.length?`<p class="note">${O.length-top.length} more units owe ${money(O.slice(15).reduce((a,r)=>a+r.o,0))}.</p>`:''}<div class="tot"><span>Total outstanding</span><span>${money(owT)}</span></div>`:'<p class="empty">Everyone is paid up.</p>','','wide')}
+  $('#chbox').innerHTML=h;
+}
+$('#chbox').addEventListener('click',e=>{const r=e.target.closest('[data-tip]');if(!r)return;const c=r.closest('.chc');$$('#chbox [data-tip]').forEach(x=>x.classList.toggle('on',x===r));c.querySelector('.cn').textContent=r.dataset.tip;if(r.dataset.u)openUnit(r.dataset.u)});
+$('#chbox').addEventListener('mouseover',e=>{const r=e.target.closest('[data-tip]');if(r)r.closest('.chc').querySelector('.cn').textContent=r.dataset.tip});
 
 /* ---------- unit profit / loss ---------- */
 function fillPL(){
