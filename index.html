@@ -419,6 +419,46 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 @media(min-width:1300px){body[data-v=grid] .wrap{max-width:none;padding:0 32px}body[data-v=grid] #grid .t{width:260px}}
 @media(min-width:2000px){body[data-v=grid] #grid{font-size:16px}body[data-v=grid] #grid .t{width:300px}body[data-v=grid] #grid .t span,body[data-v=grid] #grid td.c em{font-size:14px}body[data-v=grid] #grid td.c button{min-height:54px;padding:6px 10px}}
 @media print{.top,nav.tabs,.shead{position:static}#gscroll{max-height:none;overflow:visible}}
+/* compact, square desktop side panels with distinct sections (Ken 12/14). Phones keep the popups: div.sec is display:contents and h4.sh is hidden there. */
+div.sec{display:contents}h4.sh{display:none}
+@media(min-width:1000px){
+  dialog.side{font-size:14px}
+  dialog.side header{padding:9px 52px 9px 14px}
+  dialog.side header h3{font-size:17px}dialog.side header p{font-size:13px;margin-top:2px}
+  dialog.side .sidex{top:7px;right:10px;width:32px;height:32px;border-radius:0;border-width:1.5px;font-size:18px;line-height:1;padding:0}
+  dialog.side .body{padding:10px 12px 14px}
+  dialog.side .f{gap:7px 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+  dialog.side .f label{font-size:12px;gap:2px;color:var(--mute)}
+  dialog.side .f label.chk{color:var(--ink);font-size:13px}
+  dialog.side .f input,dialog.side .f select,dialog.side .f textarea{min-height:32px;padding:4px 8px;border-width:1px;border-radius:0;font-size:14px;color:var(--ink)}
+  dialog.side .f select{padding-right:28px;background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px}
+  dialog.side .f .chk input,dialog.side .uhidl input{width:16px!important;height:16px!important;min-height:0!important}
+  dialog.side .chk{min-height:28px;gap:6px}
+  dialog.side .f label:not(.w):not(.chk){align-content:space-between}
+  dialog.side .uhidl{font-size:12px!important}
+  dialog.side .btn{min-height:32px;padding:0 12px;border-radius:0;border-width:1.5px;font-size:13px}
+  dialog.side .acts{gap:6px;margin-top:8px}
+  dialog.side .note{font-size:12px;margin-top:4px}
+  dialog.side .plist,dialog.side .log,dialog.side .pl,dialog.side .lprev,dialog.side .card,dialog.side .tag{border-radius:0}
+  dialog.side .plist,dialog.side .log{border-width:1px}
+  dialog.side .plist li{padding:3px 4px 3px 8px;grid-template-columns:minmax(0,1fr) 30px;gap:6px}
+  dialog.side .log li{padding:4px 4px 4px 8px;grid-template-columns:minmax(0,1fr) 30px;gap:6px}
+  dialog.side .plist .x,dialog.side .log .x{width:30px;height:30px;border-radius:0;font-size:17px}
+  dialog.side .pl{padding:8px;border-width:1px}
+  dialog.side .plt b{font-size:16px}
+  dialog.side .quick{min-height:38px;font-size:15px;margin-bottom:8px}
+  dialog.side .ucols{gap:12px}
+  dialog.side .lplist .chk{min-height:30px}
+  /* sections */
+  dialog.side div.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:7px 10px;grid-column:1/-1;align-content:start;border:1px solid var(--line);padding:0 10px 10px;margin:0 0 10px;background:var(--card)}
+  dialog.side .f>div.sec{margin:0}
+  dialog.side div.sec>:not(label){grid-column:1/-1}
+  dialog.side div.sec>:not(h4){margin-top:0!important;margin-bottom:0!important}
+  dialog.side div.sec h4{display:block;grid-column:1/-1;margin:0 -10px!important;padding:5px 10px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:var(--soft);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+  dialog.side div.sec>.f:has(>h4:only-child){display:block}
+  dialog.side div.sec>.f:has(>h4:only-child)>h4{margin:0 -10px!important}
+  dialog.side div.sec .plist:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -582,11 +622,16 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 <dialog id="pd">
   <header><button type="button" class="sidex" data-close="pd" aria-label="Close panel">×</button><h3 id="pdh" tabindex="-1" autofocus>Record payment</h3><p id="pdp"></p></header>
   <div class="body">
+    <div class="sec"><h4 class="sh">Tenant and month</h4>
     <div class="f" style="margin-bottom:14px">
       <label class="w">Tenant<select id="pu"></select></label>
       <label class="w">Rent for<select id="pm"></select></label>
     </div>
+    </div>
+    <div class="sec"><h4 class="sh">Payments this month</h4>
     <ul class="plist" id="pl"></ul>
+    </div>
+    <div class="sec"><h4 class="sh">Add a payment</h4>
     <form id="pf" class="f">
       <label>Check date<input type="date" id="pdt" required></label>
       <label>Check deposited date<input type="date" id="pdd"></label>
@@ -594,6 +639,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
       <label>Check #<input id="pck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Note<input id="pn" maxlength="200" placeholder="Optional"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
     </form>
+    </div>
     <div class="acts"><button type="button" class="btn ghost" id="pstmt" style="width:100%">Tenant statement</button></div>
   </div>
 </dialog>
@@ -602,7 +648,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
   <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Unit</h3><p id="udp">Changes save for everyone.</p></header>
   <form class="body ucols" id="uf"><div class="f">
     <div class="w" id="upl"></div>
-    <h4 style="border:0;padding-top:0;margin-top:0">Unit and current tenant</h4>
+    <div class="sec"><h4 style="border:0;padding-top:0;margin-top:0">Unit and current tenant</h4>
     <label class="w">Current tenant<input id="un" required maxlength="120"></label>
     <label>Account #<input id="ua" maxlength="20" inputmode="numeric"></label>
     <label>Address / unit<input id="uad" maxlength="60"></label>
@@ -610,20 +656,21 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <label>Monthly rent<input id="ur" inputmode="decimal" autocomplete="off"></label>
     <label class="chk w uhidl"><input type="checkbox" id="uhid"> Hide this unit from the tables on every tab (sold, paid offline, etc.)</label>
     <label>Status<select id="us"><option value="active">Active</option><option value="vacant">Vacant</option><option value="out">Moved out</option><option value="sold">Sold</option></select></label>
+    </div><div class="sec"><h4 class="sh">Contact and notes</h4>
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
-    <h4>Lease</h4>
+    </div><div class="sec"><h4>Lease</h4>
     <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
     <p class="w note" id="uleasel" hidden></p>
-    <div class="acts w"><button type="button" class="btn ghost" id="ustmt" style="width:100%">Tenant statement</button></div>
+    <div class="acts w"><button type="button" class="btn ghost" id="ustmt" style="width:100%">Tenant statement</button></div></div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
     </div><div class="f ucol2">
-    <h4 class="h1st">Rent history and lease</h4>
-    <div class="w" id="urh"></div>
-    <h4>Maintenance</h4>
-    <div class="w" id="umx"></div>
-    <div class="w" id="ulogw" style="display:contents">
+    <div class="sec"><h4 class="h1st">Rent history and lease</h4>
+    <div class="w" id="urh"></div></div>
+    <div class="sec"><h4>Maintenance</h4>
+    <div class="w" id="umx"></div></div>
+    <div class="w sec" id="ulogw">
       <h4>Status log</h4>
       <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
       <div class="row2"><input id="ulogt" maxlength="2000" placeholder="Add an update, e.g. called about late rent" aria-label="New status log entry"><button type="button" class="btn em" id="ulogb">Add</button></div>
@@ -636,10 +683,10 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 <dialog id="sd">
   <header><button type="button" class="sidex" data-close="sd" aria-label="Close panel">×</button><h3 id="sdh" tabindex="-1" autofocus>Statement</h3><p id="sdp"></p></header>
   <div class="body f">
-    <div class="w scroll"><table class="stbl" id="stbl"></table></div>
-    <p class="w" id="sbal" style="margin:0;font-weight:800"></p>
-    <label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
-    <label class="w">Signed<input id="ssig" maxlength="120"></label>
+    <div class="sec"><h4 class="sh">Rent by month</h4><div class="w scroll"><table class="stbl" id="stbl"></table></div>
+    <p class="w" id="sbal" style="margin:0;font-weight:800"></p></div>
+    <div class="sec"><h4 class="sh">Message</h4><label class="w">Message to tenant (edit before printing)<textarea id="smsg" rows="8" maxlength="4000"></textarea></label>
+    <label class="w">Signed<input id="ssig" maxlength="120"></label></div>
     <div class="acts w"><button type="button" class="btn ghost l" id="sclose">Close</button><button type="button" class="btn ghost" id="scopy">Copy text</button><button type="button" class="btn em" id="smail">Email statement</button><button type="button" class="btn pri" id="sprint">Print or save PDF</button></div>
     <p class="w note" style="margin:0">Email statement copies the message and a formatted rent table, then opens a new email in your mail app. Click in the message and paste (⌘V, or tap Paste on iPhone).</p>
   </div>
@@ -657,20 +704,20 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 <dialog id="ld">
   <header><button type="button" class="sidex" data-close="ld" aria-label="Close panel">×</button><h3 id="ldh" tabindex="-1" autofocus>Lease</h3><p id="ldp"></p></header>
   <form class="body f" id="lf" onsubmit="return false">
-    <p class="w lsum" id="lsum"></p>
+    <div class="sec"><h4 class="sh">Lease</h4><p class="w lsum" id="lsum"></p>
     <label>Lease type<select id="ltype"><option value="commercial">Commercial</option><option value="residential">Residential</option></select></label>
     <label>Lease date<input type="date" id="ldate"></label>
-    <h4>Tenant</h4>
+    </div><div class="sec"><h4>Tenant</h4>
     <label class="w">Tenant (legal name)<input id="lten" maxlength="160"></label>
     <label>Signs as (name)<input id="lsig" maxlength="120"></label>
     <label>Title<input id="ltitle" maxlength="80" placeholder="e.g. Owner"></label>
     <label class="w">Tenant notice address<textarea id="laddr" rows="2" maxlength="300"></textarea></label>
     <label>Tenant phone<input id="lph" maxlength="40"></label>
-    <h4>Premises</h4>
+    </div><div class="sec"><h4>Premises</h4>
     <label class="w">Building address<input id="lbld" maxlength="200"></label>
     <label>Space<input id="lspace" maxlength="120" placeholder="office and warehouse space"></label>
     <label>Permitted use<input id="luse" maxlength="160" placeholder="an office and warehouse"></label>
-    <h4>Term and rent</h4>
+    </div><div class="sec"><h4>Term and rent</h4>
     <label>Start date<input type="date" id="lstart"></label>
     <label>Term (years)<input id="lterm" inputmode="numeric" maxlength="2"></label>
     <label>Rent starts<input type="date" id="lrs"></label>
@@ -682,13 +729,13 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
     <label>Renewal options<input id="lrc" inputmode="numeric" maxlength="2"></label>
     <label>Years per renewal<input id="lry" inputmode="numeric" maxlength="2"></label>
     <label class="w">Broker (leave blank if none)<input id="lbro" maxlength="160"></label>
-    <h4>Signing for Parkway</h4>
+    </div><div class="sec"><h4>Signing for Parkway</h4>
     <label>Name<input id="lsn" maxlength="120"></label>
     <label>Title<input id="lst" maxlength="80"></label>
-    <h4>Extras</h4>
+    </div><div class="sec"><h4>Extras</h4>
     <label class="w">Special conditions (one per line)<textarea id="lcond" rows="3" maxlength="4000" placeholder="e.g. Lessor agrees to replace the carpet in all rooms."></textarea></label>
     <label class="w">Rent notes for Exhibit A<textarea id="lnote" rows="2" maxlength="2000" placeholder="e.g. First 2 months' rent is waived."></textarea></label>
-    <label class="w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label>
+    <label class="w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label></div>
     <div class="acts w"><button type="button" class="btn ghost l" id="lreset">Reset to unit</button><button type="button" class="btn ghost" id="lsave">Save terms</button><button type="button" class="btn ghost" id="lprevb">Preview lease</button></div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn ghost l" id="lclose">Close</button><button type="button" class="btn ghost" id="lword">Download Word file</button><button type="button" class="btn em" id="lgdoc">Open in Google Docs</button><button type="button" class="btn pri" id="lprint">Print or save PDF</button></div>
     <p class="w note" style="margin:0">Open in Google Docs copies the lease and opens a new Google Doc. Paste it in (⌘V). Save terms keeps these fields on the unit for next time.</p>
@@ -699,27 +746,27 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 <dialog id="md">
   <header><button type="button" class="sidex" data-close="md" aria-label="Close panel">×</button><h3 id="mdh" tabindex="-1" autofocus>Maintenance</h3><p id="mdp"></p></header>
   <div class="body">
-    <form id="mdf" class="f">
+    <div class="sec"><h4 class="sh">Add maintenance</h4><form id="mdf" class="f">
       <label>Date completed<input type="date" id="mdd" required></label>
       <label>Cost<input id="mda" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label>Check #<input id="mdck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
       <label class="w">What was done<textarea id="mdn" rows="3" required maxlength="2000" placeholder="e.g. Replaced water heater"></textarea></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="mdclose">Close</button><button class="btn em" id="mdsave">Add maintenance</button></div>
-    </form>
-    <div class="f"><h4 id="mdlh">Maintenance history</h4></div>
-    <ul class="plist" id="mdl" style="margin-top:12px"></ul>
+    </form></div>
+    <div class="sec"><div class="f"><h4 id="mdlh">Maintenance history</h4></div>
+    <ul class="plist" id="mdl" style="margin-top:12px"></ul></div>
   </div>
 </dialog>
 
 <dialog id="dd">
   <header><button type="button" class="sidex" data-close="dd" aria-label="Close panel">×</button><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
   <form class="body f" id="df">
-    <label class="w">What needs doing<textarea id="dt" rows="2" required maxlength="500"></textarea></label>
+    <div class="sec"><h4 class="sh">Task</h4><label class="w">What needs doing<textarea id="dt" rows="2" required maxlength="500"></textarea></label>
     <label>Assigned to<select id="dw"><option>Rich</option><option>Ken</option><option>Rob</option></select></label>
     <label>Due date<input type="date" id="ddue"></label>
     <label class="w">Unit (optional)<select id="du"></select></label>
     <label class="w">Details<textarea id="dn" rows="3" maxlength="2000"></textarea></label>
-    <label class="chk w"><input type="checkbox" id="ddn"> Done</label>
+    <label class="chk w"><input type="checkbox" id="ddn"> Done</label></div>
     <p class="w note" id="dmeta"></p>
     <div class="acts w"><button type="button" class="btn danger l" id="ddel">Delete</button><button type="button" class="btn ghost" id="dclose">Cancel</button><button class="btn pri">Save</button></div>
   </form>
@@ -728,16 +775,16 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 <dialog id="td">
   <header><button type="button" class="sidex" data-close="td" aria-label="Close panel">×</button><h3 id="tdh" tabindex="-1" autofocus>Taxes</h3><p id="tdp"></p></header>
   <div class="body ucols"><div>
-    <form id="tdf" class="f">
+    <div class="sec"><h4 class="sh">Tax details</h4><form id="tdf" class="f">
       <label class="w">Tax / parcel ID<input id="tid" maxlength="60" autocomplete="off"></label>
       <label>Next due date<input type="date" id="tnd"></label>
       <label>Next due amount<input id="tna" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label class="w">Tax notes<input id="tno" maxlength="300" placeholder="e.g. county + township in spring, school in fall"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
     </form>
-    <div id="tinfo"></div>
+    <div id="tinfo"></div></div>
     </div><div>
-    <div class="f"><h4 class="h1st">Tax bills</h4></div>
+    <div class="sec"><div class="f"><h4 class="h1st">Tax bills</h4></div>
     <ul class="plist" id="tbl" style="margin-top:12px"></ul>
     <form id="tbf" class="f" style="margin-bottom:8px">
       <label>Bill<select id="tbt"><option>County</option><option>Municipal</option><option>School</option><option>Other</option></select></label>
@@ -746,8 +793,8 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
       <label>Amount<input id="tba" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
       <label class="w">Note<input id="tbn" maxlength="200" placeholder="e.g. 1st installment, discount amount"></label>
       <div class="acts w"><button class="btn ghost">Add bill</button></div>
-    </form>
-    <div class="f"><h4>Tax payments</h4></div>
+    </form></div>
+    <div class="sec"><div class="f"><h4>Tax payments</h4></div>
     <ul class="plist" id="tpl" style="margin-top:12px"></ul>
     <form id="tpf" class="f">
       <label>Date paid<input type="date" id="tpd" required></label>
@@ -755,7 +802,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
       <label>Check #<input id="tpck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Which bill or note<input id="tpn" maxlength="200" placeholder="e.g. School tax 2026-27, check 1042"></label>
       <label class="chk w"><input type="checkbox" id="tpc"> This pays the next due bill (clears the next due date)</label>
       <div class="acts w"><button class="btn em">Add tax payment</button></div>
-    </form>
+    </form></div>
     </div>
   </div>
 </dialog>
@@ -765,7 +812,7 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 
 <script>
 {
-const BUILD='2026-12-14.9';
+const BUILD='2026-12-14.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
