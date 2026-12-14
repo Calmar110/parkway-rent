@@ -458,6 +458,8 @@ div.sec{display:contents}h4.sh{display:none}
   dialog.side div.sec>.f:has(>h4:only-child)>h4{margin:0 -10px!important}
   dialog.side div.sec .plist:empty{display:none}
 }
+/* Month tab, desktop: search + hidden-units checkbox share the month-button row (Ken 12/14). Wraps below if there isn't room. */
+@media(min-width:701px){section[data-view=month] .shead{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}section[data-view=month] .shead>.chiprow{flex:0 1 auto;min-width:0}section[data-view=month] .shead>.bar{flex:1 0 400px;margin:0 0 8px;flex-wrap:nowrap}section[data-view=month] .shead>.bar input[type=search]{min-height:34px;border-radius:10px;min-width:180px}section[data-view=month] .shead>.bar .chk input{flex:none}section[data-view=month] .shead>.bar .chk{min-height:34px;white-space:nowrap}section[data-view=month] .shead>.sum{order:3;flex:1 0 100%;margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -811,7 +813,7 @@ div.sec{display:contents}h4.sh{display:none}
 
 <script>
 {
-const BUILD='2026-12-14.14';
+const BUILD='2026-12-14.15';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
