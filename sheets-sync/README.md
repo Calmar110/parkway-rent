@@ -13,10 +13,22 @@
 - If the same month changed in both places since the last sync, the most recent edit wins.
   Every change and conflict is written to a **Sync log** tab.
 - Taxes, lease links, status logs and to-dos stay in the app only.
-- The PAID/LATE tabs (Frey Rd, Old Wm Pn) are typed by hand and are not touched.
+- **Location tabs** (Frey Rd (A-P), Frey Rd (P-Z), Old Wm Pn): each month cell gets **PAID** or **PARTIAL**
+  to mirror the app, using the app's rule (payments that cover the rent = PAID, less than the rent = PARTIAL).
+  - Only blank, PAID, PARTIAL or LATE cells are changed. Any other text, and any formula, is left alone.
+  - A month with no payment in the app is left as it is, so hand-typed LATE stays (and still counts in Months Late).
+  - If a payment is deleted in the app, the cell is cleared only if it still shows what the sync wrote.
+  - Columns are tied to units by a hidden **App ID** row under each tab, filled in on the first run by matching
+    tenant name, acct, address and rent. Every match is written to the Sync log. If a column is matched wrong
+    or not at all, unhide that row and type the right app ID (u01, u02, ...) in it.
+  - This direction is one-way: typing PAID/LATE in these tabs does not change the app.
 
 The sync matches rows to units using a hidden **App ID** column (AC), which it fills in on the first run.
 Don't delete that column.
+
+## Updating the script
+When `Code.gs` changes, open each workbook's **Extensions > Apps Script**, replace `Code.gs` with the new file and Save.
+You don't need to run Set up sync again; the 5-minute sync picks up the new code.
 
 ## One-time setup (per workbook, about 5 minutes)
 1. **Make a token for the sheet.** On GitHub, go to Settings > Developer settings >
