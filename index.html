@@ -189,18 +189,17 @@ dialog .body{padding:16px 20px 20px}
 @media(max-width:760px){#tsum,#plsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3),#plsum>div:nth-child(3){display:block}#tsum strong,#plsum strong{font-size:18px}}
 .f label.chk{display:flex;font-weight:500}
 .f .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;-webkit-appearance:auto;appearance:auto}
-.todo{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:60px}
-.todo .ck{width:48px;height:100%;min-height:58px;border:0;background:transparent;display:grid;place-items:center}
-.todo .ck i{display:block;width:24px;height:24px;border:2px solid var(--ink);border-radius:7px}
-.todo.done .ck i{background:var(--em);border-color:var(--em);position:relative}
-.todo.done .ck i::after{content:"";position:absolute;left:6px;top:1px;width:7px;height:13px;border:solid var(--onem);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.todo .tx{border:0;background:transparent;text-align:left;padding:10px 6px;min-height:58px}
-.todo .tx b{display:block;font-weight:700;line-height:1.25}
-.todo.done .tx b{text-decoration:line-through;color:var(--mute);font-weight:500}
-.todo .tx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
-.todo .who{margin-right:10px}
+.dtbl td{vertical-align:middle}.dtbl th.c,.dtbl td.c{width:44px;padding:0 0 0 6px;text-align:center}
+.dtbl .ck{width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;padding:0;cursor:pointer}
+.dtbl .ck i{display:block;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;position:relative}
+.dtbl tr.done .ck i{background:var(--em);border-color:var(--em)}
+.dtbl tr.done .ck i::after{content:"";position:absolute;left:5px;top:0;width:7px;height:13px;border:solid var(--onem);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mtbl.dtbl tbody tr[tabindex] td:first-child{padding-left:10px;font-weight:400}
+.dtbl tbody tr.k-od[tabindex] td:first-child{box-shadow:inset 4px 0 0 var(--burg)}.dtbl tbody tr.k-soon[tabindex] td:first-child{box-shadow:inset 4px 0 0 var(--brass)}.dtbl tbody tr.done[tabindex] td:first-child{box-shadow:inset 4px 0 0 var(--em)}
+.dtbl .tt b{font-weight:700;line-height:1.25;overflow-wrap:anywhere}.dtbl tr.done .tt b{text-decoration:line-through;color:var(--mute);font-weight:500}
+.dtbl .tt small{display:block;color:var(--mute);font-size:12px;margin-top:2px;overflow-wrap:anywhere}.dtbl .tt small:empty{display:none}
+.dtbl .od{color:var(--burg);font-weight:800}.dtbl .mst,.dtbl td:nth-child(5){white-space:nowrap}.dtbl .mob{display:none}
 .tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
-.todo .od{color:var(--burg);font-weight:700}
 @media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
 @media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 #tbl li{grid-template-columns:minmax(0,1fr) auto}
@@ -392,7 +391,7 @@ nav.tabs .sm{display:none}
 .mst{display:inline-block;padding:1px 9px;border-radius:9px;font-size:12px;font-weight:800}.mst.full{background:var(--emd)}.mst.part{background:var(--pink);color:var(--pinkink)}.mst.due{border:1.5px dashed var(--burg);color:var(--burg)}.mst.none{color:var(--mute)}
 .mtbl tr.sel td{background:var(--soft)}
 @media(hover:hover){.mtbl tbody tr[tabindex]:hover td{background:var(--soft)}}
-@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mmonth :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7)):not(.mgrp td){display:none}.utbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}.xtbl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}}
+@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mmonth :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7)):not(.mgrp td){display:none}.utbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}.xtbl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}.dtbl :is(th,td):is(:nth-child(4),:nth-child(6)):not(.mgrp td){display:none}.dtbl .mob{display:inline}}
 .utbl td.ulast{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:13px}.utbl td.neg{color:var(--burg);font-weight:800}.xtbl tr.mk-due td:nth-child(7){color:var(--burg);font-weight:800}
 /* sticky table header rows */
 section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--shh,0px));z-index:6;background:var(--bg);box-shadow:inset 0 -2px 0 var(--ink)}
@@ -1007,14 +1006,20 @@ function renderTodos(){
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at);
   const done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const U=Object.fromEntries(data.units.map(u=>[u.id,u]));
-  const row=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN;
-    const dueTxt=t.due?(k<0&&!t.done?`<span class="od">overdue, was due ${esc(fmtD(t.due))}</span>`:k===0&&!t.done?'<span class="od">due today</span>':'due '+esc(fmtD(t.due))):'';
-    return `<div class="todo${t.done?' done':''}"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button><button class="tx" data-td="${esc(t.i)}"><b>${esc(t.t)}</b><small>${[dueTxt,u&&esc(u.name),t.done&&t.doneBy?'done by '+esc(t.doneBy):'',t.n?'has details':''].filter(Boolean).join(' · ')}</small></button><span class="tag who ${esc(t.who)}">${esc(t.who)}</span></div>`};
+  const row=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0,soon=!t.done&&k>0&&k<=7;
+    const dueTxt=t.due?`<span class="${od||td?'od':''}">${esc(fmtD(t.due))}</span>`:'—';
+    const stc=t.done?'<span class="mst full">Done</span>':od?'<span class="mst due">Overdue</span>':td?'<span class="mst due">Due today</span>':soon?'<span class="mst part">Due soon</span>':'<span class="mst none">Open</span>';
+    const rest=[t.done&&t.doneBy?'done by '+esc(t.doneBy):'',t.n?esc(String(t.n).split('\n')[0].slice(0,90)):''].filter(Boolean).join(' · ');
+    const sub=(u?`<span class="mob">${esc(u.name)}${rest?' · ':''}</span>`:'')+rest;
+    return `<tr class="${t.done?'done':od||td?'k-od':soon?'k-soon':''}" data-td="${esc(t.i)}" tabindex="0"><td class="c"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button></td><td class="tt"><b>${esc(t.t)}</b><small>${sub}</small></td><td><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span></td><td>${u?esc(u.name)+(u.addr?' <span class="note">· '+esc(u.addr)+'</span>':''):'—'}</td><td>${dueTxt}</td><td>${stc}</td></tr>`};
+  const grp=(l,n)=>`<tr class="mgrp"><td colspan="6">${esc(l)}<em>${n}</em></td></tr>`;
   let h='';
-  if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=`<div class="grp">${w} · ${g.length} open</div><div class="rows">${g.map(row).join('')}</div>`}}
-  else h+=open.length?`<div class="rows">${open.map(row).join('')}</div>`:'';
-  if(!open.length)h+=`<div class="card" style="margin:8px 0"><p style="margin:0"><b>Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}.</b></p><p class="note" style="margin:4px 0 0">Tap Add to-do to create one${done.length&&!st.tdone?', or check Show done to see '+done.length+' finished':''}.</p></div>`;
-  if(st.tdone&&done.length)h+=`<div class="grp">Done</div><div class="rows">${done.map(row).join('')}</div>`;
+  if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=grp(w,g.length+' open')+g.map(row).join('')}
+    const o=open.filter(t=>!PEOPLE.includes(t.who));if(o.length)h+=grp('Unassigned',o.length+' open')+o.map(row).join('')}
+  else if(open.length)h+=grp(st.tw,open.length+' open')+open.map(row).join('');
+  if(st.tdone&&done.length)h+=grp('Done',done.length)+done.map(row).join('');
+  if(h)h=`<div class="scroll"><table class="stbl mtbl dtbl"><thead><tr><th class="c">Done</th><th>To-do</th><th>Who</th><th>Unit</th><th>Due</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+  if(!open.length)h=`<div class="card" style="margin:8px 0"><p style="margin:0"><b>Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}.</b></p><p class="note" style="margin:4px 0 0">Tap Add to-do to create one${done.length&&!st.tdone?', or check Show done to see '+done.length+' finished':''}.</p></div>`+h;
   $('#todos').innerHTML=h;
 }
 let todoE=null,todoDel=false;
