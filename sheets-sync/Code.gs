@@ -5,7 +5,7 @@
  * ("Parkway Associates 2026", "Parkway Associates 2027", ...), save, reload the
  * sheet, then use the new "Parkway" menu > "Set up sync".
  *
- * What syncs (on the "Data" tab only):
+ * What syncs (on the "Data" tab, plus PAID/PARTIAL on the location tabs, see README):
  *   - Every month's Paid date + Amount for every unit, both ways.
  *   - Acct #, name, address and rent, both ways, but only in the workbook for the
  *     current calendar year (names differ between years, so older/newer books
@@ -21,7 +21,11 @@ var CFG = {
   idCol: 29,          // column AC: hidden app unit id
   firstMonthCol: 5,   // column E: January "Paid"
   file: 'data.json',
-  logSheet: 'Sync log'
+  logSheet: 'Sync log',
+  // Location tabs with one column per unit and one row per month. The sync writes
+  // PAID or PARTIAL there to mirror the app. A hidden "App ID" row ties columns to units.
+  statusTabs: ['Frey Rd (A-P)', 'Frey Rd (P-Z)', 'Old Wm Pn'],
+  statusWords: ['', 'PAID', 'PARTIAL', 'LATE']   // only these cell values are ever replaced
 };
 
 /* ------------------------------------------------------------------ *
@@ -172,7 +176,115 @@ function reconcile_(rows, data, opts) {
   return { appChanged: appChanged, writes: writes, inserts: inserts, base: base, log: log };
 }
 
-if (typeof module !== 'undefined') module.exports = { reconcile_: reconcile_, CFG: CFG };
+/* ---------------- Location tabs: PAID / PARTIAL ---------------- */
+
+var MONTHS_ = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+function nameTokens_(s) {
+  var stop = { AND: 1, THE: 1, LLC: 1, INC: 1, CORP: 1, CO: 1 };
+  return String(s || '').toUpperCase().replace(/\([^)]*\)/g, ' ').split(/[^A-Z0-9]+/).filter(function (t) { return t && !stop[t]; });
+}
+function nameScore_(a, b) {
+  var A = nameTokens_(a), B = nameTokens_(b); if (!A.length || !B.length) return 0;
+  var inB = {}; B.forEach(function (t) { inB[t] = 1; });
+  var both = 0, seen = {}; A.forEach(function (t) { if (inB[t] && !seen[t]) { both++; seen[t] = 1; } });
+  var all = {}; A.concat(B).forEach(function (t) { all[t] = 1; });
+  return both / Object.keys(all).length;
+}
+function addrNum_(s) { var m = String(s == null ? '' : s).match(/\d+/); return m ? m[0] : ''; }
+function money_(v) { if (typeof v === 'number') return v; var n = parseFloat(String(v || '').replace(/[$,\s]/g, '')); return isFinite(n) ? n : null; }
+
+/** The app's own rule: any payment that covers the rent is PAID, less than the rent is PARTIAL. */
+function appStatus_(u, list) {
+  var s = 0; (list || []).forEach(function (p) { s += Number(p.a) || 0; });
+  if (!(s > 0)) return '';
+  return u.rent && s < Number(u.rent) - 0.5 ? 'PARTIAL' : 'PAID';
+}
+
+/**
+ * Works out the PAID / PARTIAL cells for one location tab.
+ * rows: the tab's values (row 1 = rows[0]). data: data.json after the Data tab sync.
+ * base: what the sync wrote last time, keyed 'st|tab|unit|m'.
+ * returns {writes:[{r,c,v}], idRow:{r, ids:[{c,v}]}|null, log:[]}
+ */
+function statusPlan_(tab, rows, data, year, base) {
+  var out = { writes: [], idRow: null, log: [] }, R = {};
+  var width = 0; rows.forEach(function (r) { if (r.length > width) width = r.length; });
+  for (var i = 0; i < rows.length; i++) {
+    var lab = String(rows[i][1] == null ? '' : rows[i][1]).trim().toUpperCase();
+    if (lab === 'ACCT' || lab === 'ACCT.') R.acct = i;
+    else if (lab === 'ADDRESS') R.addr = i;
+    else if (lab === 'TENANT' || lab === 'TENENT' || lab === 'NAME') R.name = i;
+    else if (lab === 'RENT') R.rent = i;
+    else if (lab === 'APP ID') R.id = i;
+    else if (MONTHS_.indexOf(lab) >= 0 && R['m' + (MONTHS_.indexOf(lab) + 1)] == null) R['m' + (MONTHS_.indexOf(lab) + 1)] = i;
+  }
+  if (R.name == null || R.m1 == null) { out.log.push(tab + ': could not find the Tenant and month rows, skipped'); return out; }
+  function cell(ri, c) { return ri == null ? '' : String(rows[ri][c] == null ? '' : rows[ri][c]).trim(); }
+
+  var units = data.units || [], byId = {}; units.forEach(function (u) { byId[u.id] = u; });
+  var key = (tab.toUpperCase().match(/[A-Z]+/) || [''])[0];
+  var cand = units.filter(function (u) { return normLoc_(u.loc).indexOf(key) === 0; });
+  if (!cand.length) cand = units;
+
+  // Unit columns: anything from column C with an acct, address or tenant.
+  var cols = [];
+  for (var c = 2; c < width; c++) if (cell(R.acct, c) || cell(R.addr, c) || cell(R.name, c)) cols.push(c);
+
+  // 1. Columns that already carry an App ID keep it.
+  var colUnit = {}, used = {}, newIds = [];
+  cols.forEach(function (c) { var id = cell(R.id, c); if (id && byId[id] && !used[id]) { colUnit[c] = id; used[id] = 1; } });
+  // 2. Others: best match by tenant name, acct, address and rent, strongest pairs first.
+  var pairs = [];
+  cols.forEach(function (c) {
+    if (colUnit[c]) return;
+    var acct = cell(R.acct, c), addr = addrNum_(cell(R.addr, c)), rent = money_(R.rent == null ? '' : rows[R.rent][c]), nm = cell(R.name, c);
+    cand.forEach(function (u) {
+      if (used[u.id]) return;
+      var s = 4 * nameScore_(nm, u.name);
+      if (acct && acct === String(u.acct || '').trim()) s += 2;
+      if (addr && addr === addrNum_(u.addr)) s += 2;
+      if (rent != null && u.rent != null && Math.abs(rent - Number(u.rent)) < 0.5) s += 1;
+      if (s >= 4) pairs.push({ c: c, u: u, s: s });
+    });
+  });
+  pairs.sort(function (a, b) { return b.s - a.s || a.c - b.c; });
+  pairs.forEach(function (p) {
+    if (colUnit[p.c] || used[p.u.id]) return;
+    // A tie with another free unit for the same column is too close to call.
+    var tie = pairs.some(function (q) { return q !== p && q.c === p.c && q.s === p.s && !used[q.u.id]; });
+    if (tie) return;
+    colUnit[p.c] = p.u.id; used[p.u.id] = 1; newIds.push({ c: p.c, v: p.u.id });
+    out.log.push(tab + ': column "' + (cell(R.name, p.c) || cell(R.addr, p.c)) + '" matched to app unit ' + (p.u.addr || '') + ' ' + p.u.name);
+  });
+  cols.forEach(function (c) { if (!colUnit[c] && !cell(R.id, c)) out.log.push(tab + ': column "' + (cell(R.name, c) || cell(R.addr, c)) + '" has no clear app unit, left alone. Type its App ID in the App ID row to link it.'); });
+  if (newIds.length) out.idRow = { r: R.id == null ? null : R.id + 1, ids: newIds };
+
+  // 3. Month cells.
+  var L = (data.ledger || {})[String(year)] || {};
+  Object.keys(colUnit).forEach(function (c) {
+    c = +c; var u = byId[colUnit[c]];
+    for (var m = 1; m <= 12; m++) {
+      var ri = R['m' + m]; if (ri == null) continue;
+      var k = 'st|' + tab + '|' + u.id + '|' + m, cur = cell(ri, c).toUpperCase();
+      var want = appStatus_(u, (L[u.id] || {})['m' + m]);
+      if (want) {
+        if (cur !== want) {
+          if (CFG.statusWords.indexOf(cur) < 0) { out.log.push(tab + ': ' + u.name + ' ' + MONTHS_[m - 1].toLowerCase() + ' says "' + cell(ri, c) + '", left alone'); continue; }
+          out.writes.push({ r: ri + 1, c: c + 1, v: want });
+          out.log.push(tab + ': ' + u.name + ' ' + MONTHS_[m - 1].toLowerCase() + ' ' + (cur || 'blank') + ' -> ' + want);
+          base[k] = want;   // remember only what the sync itself wrote
+        }
+      } else if (base[k]) {
+        // The app no longer has this payment. Clear the cell only if it still shows what the sync wrote.
+        if (cur === base[k]) { out.writes.push({ r: ri + 1, c: c + 1, v: '' }); out.log.push(tab + ': ' + u.name + ' ' + MONTHS_[m - 1].toLowerCase() + ' ' + cur + ' cleared (payment removed in app)'); }
+        delete base[k];
+      }
+    }
+  });
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { reconcile_: reconcile_, statusPlan_: statusPlan_, CFG: CFG };
 
 /* ------------------------------------------------------------------ *
  * Google Apps Script side                                             *
@@ -313,6 +425,8 @@ function sync_() {
       });
       rg.setValues([v]);
     });
+    try { res.log = res.log.concat(writeStatusTabs_(ss, data, year, res.base)); }
+    catch (err) { res.log.push('Location tabs not updated: ' + err.message); }
     saveBase_(year, res.base, st.chunks);
     var stamp = Utilities.formatDate(new Date(), tz, 'M/d/yy h:mm a');
     if (res.log.length) logRows_(res.log.map(function (l) { return [stamp + '  ' + l]; }));
@@ -321,6 +435,28 @@ function sync_() {
     return msg;
   }
   throw new Error('The app kept saving during sync. It will try again in 5 minutes.');
+}
+
+/** Writes PAID / PARTIAL into the location tabs. Never touches formula cells. */
+function writeStatusTabs_(ss, data, year, base) {
+  var log = [];
+  CFG.statusTabs.forEach(function (tab) {
+    var sh = ss.getSheetByName(tab); if (!sh) return;
+    var last = sh.getLastRow(), lastC = sh.getLastColumn(); if (last < 2 || lastC < 3) return;
+    var rg = sh.getRange(1, 1, last, lastC), rows = rg.getValues(), f = rg.getFormulas();
+    var plan = statusPlan_(tab, rows, data, year, base);
+    if (plan.idRow) {
+      var r = plan.idRow.r;
+      if (!r) { r = last + 2; sh.getRange(r, 2).setValue('App ID'); sh.hideRows(r); }
+      plan.idRow.ids.forEach(function (x) { sh.getRange(r, x.c + 1).setValue(x.v); });
+    }
+    plan.writes.forEach(function (w) {
+      if (f[w.r - 1] && f[w.r - 1][w.c - 1]) return;
+      var c = sh.getRange(w.r, w.c); if (w.v) c.setValue(w.v); else c.clearContent();
+    });
+    log = log.concat(plan.log);
+  });
+  return log;
 }
 
 function logRows_(rows) {
