@@ -460,6 +460,9 @@ div.sec{display:contents}h4.sh{display:none}
 }
 /* Month tab, desktop: search + hidden-units checkbox share the month-button row (Ken 12/14). Wraps below if there isn't room. */
 @media(min-width:701px){section[data-view=month] .shead{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}section[data-view=month] .shead>.chiprow{flex:0 1 auto;min-width:0}section[data-view=month] .shead>.bar{flex:1 0 400px;margin:0 0 8px;flex-wrap:nowrap}section[data-view=month] .shead>.bar input[type=search]{min-height:34px;border-radius:10px;min-width:180px}section[data-view=month] .shead>.bar .chk input{flex:none}section[data-view=month] .shead>.bar .chk{min-height:34px;white-space:nowrap}section[data-view=month] .shead>.sum{order:3;flex:1 0 100%;margin-bottom:0}}
+/* all on-screen table columns left-aligned for even spacing (Ken 12/14); printouts keep right-aligned amounts */
+.stbl .n,.ltbl td.lbtn,#grid .tot,#grid tfoot td{text-align:left}#printArea .stbl .n,#printArea.uledger .stbl thead th.n{text-align:right}
+@media(min-width:701px){.stbl:not(#printArea *) :is(th,td){padding-right:16px}}
 </style>
 </head>
 <body>
@@ -813,7 +816,7 @@ div.sec{display:contents}h4.sh{display:none}
 
 <script>
 {
-const BUILD='2026-12-14.16';
+const BUILD='2026-12-14.17';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
