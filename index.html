@@ -486,6 +486,8 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 }
 /* buttons use the same 10px corners as the search boxes and dropdowns (Ken 12/15). Desktop only. */
 @media(min-width:701px){main .shead .bar .btn,main .shead .bar .seg,main .shead .acnav button,main .shead .chips button{border-radius:10px}}
+/* Action Items, desktop: Show hidden units sits on the filter row (Ken 12/15) */
+@media(min-width:701px){section[data-view=actions] .shead{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}section[data-view=actions] .shead>.sum{flex:1 0 100%}section[data-view=actions] .shead>.acnav{flex:1 1 auto;min-width:0}section[data-view=actions] .shead>.bar{flex:none;margin:0 0 0 auto!important}section[data-view=actions] .shead>.bar .chk{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -840,7 +842,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
 <script>
 {
-const BUILD='2026-12-15.6';
+const BUILD='2026-12-15.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
