@@ -495,6 +495,8 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 dialog.side #pf label:has(>#pn){grid-column:1/-1}
 /* Tenant statement side panel: message first, rent table below it (Ken 12/15) */
 #sd.side .sec:has(#smsg){order:-1}
+/* the payment panel keeps its original narrow width on every tab, e.g. Ledger (Ken 12/15) */
+@media(min-width:1300px){body:has(#pd.side[open]){--pw:min(500px,42vw)}}
 </style>
 </head>
 <body>
@@ -849,7 +851,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-15.13';
+const BUILD='2026-12-15.14';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
