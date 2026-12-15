@@ -478,6 +478,12 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
   main .shead .bar .chk{min-height:34px}
   main .shead .acnav button{min-height:32px;border-radius:16px;border-width:1.5px}
 }
+/* dropdowns exactly as tall as the search boxes (Ken 12/15). appearance:none so Safari honours the height; draw our own arrow. */
+@media(min-width:701px){
+  main .shead :is(input[type=search],select){height:34px;min-height:34px;box-sizing:border-box}
+  main .shead select:not(.ysel),main .shead #lgu{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+  main .shead .ysel{-webkit-appearance:none;appearance:none}
+}
 </style>
 </head>
 <body>
@@ -832,7 +838,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
 <script>
 {
-const BUILD='2026-12-15.4';
+const BUILD='2026-12-15.5';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
