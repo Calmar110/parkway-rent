@@ -468,6 +468,16 @@ nav.tabs .tabinfo{flex:none;align-self:center;margin:0 4px 0 auto;width:26px;hei
 nav.tabs .tabinfo:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
 nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg)}
 @media(max-width:700px){nav.tabs .tabinfo{margin:0 6px 0 4px;width:30px;height:30px}}
+/* every tab's toolbar matches the Month tab (Ken 12/15): 34px search boxes, 32px pill buttons, small year picker. Desktop only. */
+@media(min-width:701px){
+  main .shead .bar :is(input[type=search],select:not(.ysel)),main .shead #lgu{min-height:34px;border-radius:10px;font-size:15px}
+  main .shead .bar .ysel{min-height:32px;border-radius:10px;padding:0 26px 0 10px;background-position:right 9px center;font-size:14px}
+  main .shead .bar .btn{min-height:32px;border-radius:16px;border-width:1.5px;padding:0 12px;font-size:14px}
+  main .shead .bar .seg{border-width:1.5px;border-radius:16px}
+  main .shead .bar .seg button{min-height:29px;padding:0 12px;font-size:14px}
+  main .shead .bar .chk{min-height:34px}
+  main .shead .acnav button{min-height:32px;border-radius:16px;border-width:1.5px}
+}
 </style>
 </head>
 <body>
@@ -822,7 +832,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
 <script>
 {
-const BUILD='2026-12-15.3';
+const BUILD='2026-12-15.4';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
