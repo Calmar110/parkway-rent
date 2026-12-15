@@ -491,6 +491,8 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 /* money fields show a $ prefix inside the box (Ken 12/15); the typed value stays a plain number */
 .f input.money{padding-left:26px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Ctext x='0' y='13' font-family='Arial,Helvetica,sans-serif' font-size='15' font-weight='700' fill='%236b6457'%3E$%3C/text%3E%3C/svg%3E") no-repeat 12px 50%}
 dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
+/* Unit side panel: taller Notes box (Ken 12/15) */
+dialog.side #uno{min-height:130px}
 </style>
 </head>
 <body>
@@ -845,7 +847,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-15.10';
+const BUILD='2026-12-15.11';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
