@@ -554,7 +554,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <div class="bar">
       <select class="ysel" aria-label="Year"></select><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
-      <label class="chk"><input type="checkbox" id="hide" checked> Hide sold and moved-out</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
+      <label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
       <button class="btn ghost" id="pr1">Print year</button>
     </div>
     <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #d9a8a6"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
@@ -571,7 +571,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
   <section data-view="leases">
     <div class="shead">
-    <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk"><input type="checkbox" id="lhide" checked> Hide sold and moved-out</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
+    <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
     <div class="key"><span>Generate lease fills Parkway's lease with the unit's tenant, address and rent. Check the terms, then print or save a PDF, open it in Google Docs, or download a Word file.</span></div>
     </div>
     <div id="lslist"></div>
@@ -626,7 +626,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <div class="bar">
       <div class="seg" id="tf"><button data-f="all" aria-pressed="true">All</button><button data-f="due">Overdue or due soon</button><button data-f="none">No info yet</button></div>
       <select class="ysel" aria-label="Year"></select><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
-      <label class="chk"><input type="checkbox" id="thide" checked> Hide sold</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
+      <label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
     </div>
@@ -842,7 +842,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
 <script>
 {
-const BUILD='2026-12-15.8';
+const BUILD='2026-12-15.9';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -942,7 +942,7 @@ const scheduled=()=>units().filter(u=>live(u)&&u.rent).reduce((s,u)=>s+ +u.rent,
 
 /* ---------- render ---------- */
 function render(){
-  fillYears();{const n=data.units.filter(u=>u.hidden).length;$$('.showhw').forEach(l=>{l.hidden=!n&&!st.showH;l.querySelector('em').textContent=n?'('+n+')':''});$$('.showh').forEach(c=>c.checked=!!st.showH)}
+  fillYears();{const n=data.units.filter(u=>u.hidden).length,so=data.units.some(u=>/^(sold|out)$/.test(u.status));$$('.showhw').forEach(l=>{l.hidden=!n&&!so&&!st.showH;l.querySelector('em').textContent=n?'('+n+')':''});$$('.showh').forEach(c=>c.checked=!!st.showH)}
   renderMonth();renderLedger();renderActions();renderGrid();renderTenants();renderLeases();renderTaxes();renderTodos();renderMaint();renderPL();renderCharts();
   $('#locs').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
   if($('#pd').open)fillPay();
@@ -973,11 +973,10 @@ function renderMonth(){
   if(h)h=`<div class="scroll"><table class="stbl mtbl mmonth"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent</th><th class="n">Paid</th><th>Check date</th><th>Check #</th><th class="n">Owed</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
-function vis(){return units().filter(u=>(!st.hide||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
+function vis(){return units().filter(u=>(st.showH||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
 function renderGrid(){
   const L=locs();if(st.loc!=='all'&&!L.includes(st.loc))st.loc='all';
   $('#loc').innerHTML='<option value="all">All locations</option>'+L.map(l=>`<option${l===st.loc?' selected':''}>${esc(l)}</option>`).join('');
-  $('#hide').checked=st.hide;
   const cm=Y===CY?CM:0;
   $('#grid thead').innerHTML='<tr><th class="t">Tenant</th>'+MON.map((m,i)=>`<th>${m}</th>`).join('')+'<th class="tot">Total</th></tr>';
   const V=vis();let h='';
@@ -1010,14 +1009,13 @@ function renderTenants(){
 }
 
 function renderTaxes(){
-  const U=[...units().filter(u=>!(st.thide&&u.status==='sold')),...parcels()];
+  const U=[...units().filter(u=>!(!st.showH&&u.status==='sold')),...parcels()];
   const over=U.filter(u=>txState(u)==='over'),soon=U.filter(u=>txState(u)==='soon');
   const amt=a=>a.reduce((s,u)=>s+(+nextDue(u).a||0),0);
   const paid=U.reduce((s,u)=>s+txPaidIn(u,Y),0),paidN=U.filter(u=>txPaidIn(u,Y)>0).length;
   $('#tsum').innerHTML=`<div class="a"><small>Taxes paid in ${Y}</small><strong>${money(paid)}</strong><span>${paidN} ${paidN===1?'property':'properties'}</span></div>
    <div class="b"><small>Overdue</small><strong>${over.length} ${over.length===1?'property':'properties'}</strong><span>${over.length?money(amt(over))+' past due':'Nothing overdue.'}</span></div>
    <div><small>Due in the next 30 days</small><strong>${soon.length} ${soon.length===1?'property':'properties'}</strong><span>${soon.length?money(amt(soon)):'Nothing due soon.'}</span></div>`;
-  $('#thide').checked=st.thide;
   const q=$('#q3').value;let h='';
   for(const l of [...locs(),'__parcels']){
     const g=U.filter(u=>(l==='__parcels'?u.parcel:(!u.parcel&&(u.loc||'Other')===l))&&(!q||[u.name,u.addr,u.acct,tx(u).id].join(' ').toLowerCase().includes(q.toLowerCase()))).filter(u=>{const k=txState(u);return st.tf==='all'||(st.tf==='due'?['over','soon'].includes(k):k==='none'&&!txPays(u).length&&!txBills(u).length)});
@@ -1572,7 +1570,7 @@ $('#lsave').onclick=async()=>{const id=leU,u=data.units.find(x=>x.id===id);if(!u
 $('#lreset').onclick=()=>{const u=data.units.find(x=>x.id===leU);if(!u||!LK.set)return;const v=leaseDefaults(u,LK.set);LF.forEach(k=>$('#'+k).value=v[k]);delete $('#ldep').dataset.touched;leaseType()};
 function renderLeases(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
-  const q=($('#q6').value||'').toLowerCase(),lc=$('#lloc').value||'all',hide=$('#lhide').checked;
+  const q=($('#q6').value||'').toLowerCase(),lc=$('#lloc').value||'all',hide=!st.showH;
   const ls=locs();$('#lloc').innerHTML='<option value="all">All locations</option>'+ls.map(l=>`<option${l===lc?' selected':''}>${esc(l)}</option>`).join('');
   const U=units().filter(u=>!(hide&&/^(sold|out)$/.test(u.status))&&(lc==='all'||(u.loc||'Other')===lc)&&(!q||[u.name,u.addr,u.acct,u.loc,u.phone,u.email].join(' ').toLowerCase().includes(q)));
   let h='';
@@ -1582,7 +1580,7 @@ function renderLeases(){
   if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Saved terms</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
-$('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();$('#lhide').onchange=()=>renderLeases();
+$('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();
 $('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-lg]')||e.target.closest('[data-le]');if(b)openLease(b.dataset.lg||b.dataset.le)});
 
 document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
@@ -1860,9 +1858,9 @@ $('#tbl').addEventListener('click',async e=>{
 $('#q').oninput=e=>{st.q=e.target.value;$('#q2').value=st.q;renderMonth()};
 $('#q2').oninput=e=>{st.q=e.target.value;$('#q').value=st.q;renderGrid()};
 $('#loc').onchange=e=>{st.loc=e.target.value;keep();renderGrid()};
-$('#hide').onchange=e=>{st.hide=e.target.checked;keep();renderGrid()};
+
 $('#q3').oninput=()=>renderTaxes();
-$('#thide').onchange=e=>{st.thide=e.target.checked;keep();renderTaxes()};
+
 function setYear(y){Y=y;M=Y===CY?CM:Y<CY?12:1;render()}
 function fillYears(){const ks=Object.keys((data&&data.ledger)||{}).map(Number).filter(Boolean);const lo=Math.min(CY-3,Y,...ks),hi=Math.max(CY+1,Y,...ks);
   let h='';for(let y=hi;y>=lo;y--)h+=`<option value="${y}"${y===Y?' selected':''}>${y}</option>`;$$('.ysel').forEach(e=>{e.innerHTML=h;e.value=String(Y)});}
