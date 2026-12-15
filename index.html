@@ -463,11 +463,16 @@ div.sec{display:contents}h4.sh{display:none}
 /* all on-screen table columns left-aligned for even spacing (Ken 12/14); printouts keep right-aligned amounts */
 .stbl .n,.ltbl td.lbtn,#grid .tot,#grid tfoot td{text-align:left}#printArea .stbl .n,#printArea.uledger .stbl thead th.n{text-align:right}
 @media(min-width:701px){.stbl:not(#printArea *) :is(th,td){padding-right:16px}}
+/* info button lives at the right end of the tab row (Ken 12/15); turns red when saving failed or not connected */
+nav.tabs .tabinfo{flex:none;align-self:center;margin:0 4px 0 auto;width:26px;height:26px;border:1.5px solid var(--mute);background:transparent;color:var(--mute);font-size:14px;vertical-align:0}
+nav.tabs .tabinfo:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
+nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg)}
+@media(max-width:700px){nav.tabs .tabinfo{margin:0 6px 0 4px;width:30px;height:30px}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div><h1>Parkway Associates</h1><p>Rent ledger · <span id="sync">Starting…</span><button type="button" id="infob" class="infob" aria-label="This device: settings, backup and history" title="This device">i</button></p></div>
+  <div><h1>Parkway Associates</h1></div>
 </div></div>
 
 <section id="setup" hidden>
@@ -483,7 +488,7 @@ div.sec{display:contents}h4.sh{display:none}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -613,6 +618,7 @@ div.sec{display:contents}h4.sh{display:none}
   <header><button type="button" class="sidex" data-close="infod" aria-label="Close panel">×</button><h3 tabindex="-1" autofocus>This device</h3><p>Who is signed in, backups and history.</p></header>
   <div class="body">
 <p style="margin-top:0"><span id="who"></span></p>
+<p style="margin-top:0">Sync status: <b id="sync">Starting…</b></p>
       <div class="bar" style="margin:0">
         <button class="btn ghost" id="csv">Copy as CSV</button>
         <button class="btn ghost" id="bak">Download backup</button>
@@ -816,7 +822,7 @@ div.sec{display:contents}h4.sh{display:none}
 
 <script>
 {
-const BUILD='2026-12-15.2';
+const BUILD='2026-12-15.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -883,7 +889,7 @@ async function refresh(quiet){
   try{const old=sha;await load();if(sha!==old||!quiet)render();sync('Up to date')}
   catch(e){if(e.status===401||e.status===404||e.message==='repo')handle(e);else sync(navigator.onLine?'Could not reach GitHub':'Offline, showing saved copy')}
 }
-function sync(t){$('#sync').textContent=t}
+function sync(t){$('#sync').textContent=t;const b=$('#infob');b.title='This device · '+t;b.classList.toggle('warn',/^Not /.test(t))}
 
 /* ---------- helpers ---------- */
 const units=all=>[...data.units].filter(u=>all||st.showH||!u.hidden).sort((a,b)=>(a.order||0)-(b.order||0));
