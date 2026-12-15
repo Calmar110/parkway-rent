@@ -493,6 +493,8 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 /* Add a payment side panel: Note spans the full row (Ken 12/15) */
 dialog.side #pf label:has(>#pn){grid-column:1/-1}
+/* Tenant statement side panel: message first, rent table below it (Ken 12/15) */
+#sd.side .sec:has(#smsg){order:-1}
 </style>
 </head>
 <body>
@@ -847,7 +849,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-15.12';
+const BUILD='2026-12-15.13';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
