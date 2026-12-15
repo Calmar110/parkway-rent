@@ -222,7 +222,7 @@ dialog .body{padding:16px 20px 20px}
 .lprev .pb{border-top:1px dashed #bbb;margin:24px 0}
 @media print{#printArea.lease .pb{break-before:page}body.printing #printArea.lease{font:12pt/1.4 "Times New Roman",Times,serif}}
 @media print{
-  @page{size:letter landscape;margin:.4in}
+  @page{margin:.4in}
   body.printing>*:not(#printArea){display:none!important}
   body.printing #printArea{display:block}
   body.printing{background:#fff;color:#000;font:10pt/1.25 Arial,Helvetica,sans-serif;padding:0}
@@ -232,7 +232,7 @@ dialog .body{padding:16px 20px 20px}
 .lplist h4{margin:12px 0 2px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.lplist h4:first-child{margin-top:0}
 .lplist .chk{min-height:40px;border-bottom:1px solid var(--line)}.lplist .chk span{flex:1;min-width:0}.lplist .chk em{font-style:normal;color:var(--mute);font-size:13px}
 #printArea.uledger{color-scheme:light;font:9.5pt/1.3 "Schibsted Grotesk",Arial,Helvetica,sans-serif;color:#14213d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#printArea.uledger .pg{width:10.2in}#printArea.uledger .pg+.pg{break-before:page}
+#printArea.uledger .pg{width:7.7in}#printArea.uledger .pg+.pg{break-before:page}
 #printArea.uledger .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #14213d;padding-bottom:3px;margin-bottom:10px}
 #printArea.uledger .ph b{font-size:10pt}#printArea.uledger .ph span{font-size:8.5pt;color:#6b6457}
 #printArea.uledger .lgtitle{font-size:16pt;margin:0 0 8px}#printArea.uledger .lgtitle span{font-size:10pt;color:#6b6457}
@@ -291,7 +291,7 @@ dialog .body{padding:16px 20px 20px}
 #printArea.charts .hb em{font-size:7pt}
 #printArea.charts .hb small{font-size:6.5pt}
 #printArea.charts .tot{font-size:7.5pt;padding:3px 0 0;margin-top:3px}
-#printArea.stmt{font-size:11pt;line-height:1.45;max-width:10.2in}
+#printArea.stmt{font-size:11pt;line-height:1.45;max-width:7in}
 #printArea.stmt h1{font-size:18pt;margin:0}
 #printArea.stmt .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
 #printArea.stmt th,#printArea.stmt td{border-bottom:1px solid #bbb;padding:4px 6px;text-align:left}
@@ -816,7 +816,7 @@ div.sec{display:contents}h4.sh{display:none}
 
 <script>
 {
-const BUILD='2026-12-15.1';
+const BUILD='2026-12-15.2';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1303,13 +1303,13 @@ $('#lpall').onclick=()=>lpSet(()=>true);$('#lpnone').onclick=()=>lpSet(()=>false
 $('#lpgo').onclick=()=>{
   const ids=$$('#lplist input:checked').map(c=>c.value);if(!ids.length)return;LS.set('pw-lgp',ids);$('#lpd').close();
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  const h='<style>@page{size:letter landscape;margin:.4in}</style>'+ids.map(id=>data.units.find(u=>u.id===id)).filter(Boolean).map(u=>{const L=lgParts(u);
+  const h='<style>@page{size:letter portrait;margin:.4in}</style>'+ids.map(id=>data.units.find(u=>u.id===id)).filter(Boolean).map(u=>{const L=lgParts(u);
     return `<div class="pg"><div class="ph"><b>Parkway Associates · Rent ledger ${Y}</b><span>Printed ${esc(today)}</span></div><h2 class="lgtitle">${lgTitle(u)}</h2><div class="sum">${L.sum}</div><table class="stbl lgt">${L.table}</table><p class="foot">${esc(u.name)} · Unit ${esc(u.addr||'?')}${u.loc?', '+esc(u.loc):''}${u.acct?' · Account #'+esc(u.acct):''}</p></div>`}).join('');
   doPrint(h,'uledger');
-  /* shrink any unit page that runs past one landscape letter page (10.2 x 7.7 in printable) */
+  /* shrink any unit page that runs past one portrait letter page (7.7 x 10.2 in printable) */
   const a=$('#printArea');a.style.cssText='display:block;position:absolute;left:-9999px;top:0';
   const hs=[...a.querySelectorAll('.pg')].map(p=>p.scrollHeight/96);a.style.cssText='';
-  a.querySelectorAll('.pg').forEach((p,i)=>{if(hs[i]>7.6)p.style.zoom=(7.6/hs[i]).toFixed(3)});
+  a.querySelectorAll('.pg').forEach((p,i)=>{if(hs[i]>10.1)p.style.zoom=(10.1/hs[i]).toFixed(3)});
 };
 $('#lgopen').onclick=()=>{const id=$('#lgu').value;if(id)openUnit(id)};
 $('#lgt').addEventListener('click',e=>{const tr=e.target.closest('tbody tr:not(.tot)');if(!tr)return;const m=[...tr.parentNode.children].indexOf(tr)+1;const id=$('#lgu').value;if(id&&m>=1&&m<=12)openPay(id,m)});
