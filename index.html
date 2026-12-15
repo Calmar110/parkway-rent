@@ -488,6 +488,9 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 @media(min-width:701px){main .shead .bar .btn,main .shead .bar .seg,main .shead .acnav button,main .shead .chips button{border-radius:10px}}
 /* Action Items, desktop: Show hidden units sits on the filter row (Ken 12/15) */
 @media(min-width:701px){section[data-view=actions] .shead{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}section[data-view=actions] .shead>.sum{flex:1 0 100%}section[data-view=actions] .shead>.acnav{flex:1 1 auto;min-width:0}section[data-view=actions] .shead>.bar{flex:none;margin:0 0 0 auto!important}section[data-view=actions] .shead>.bar .chk{white-space:nowrap}}
+/* money fields show a $ prefix inside the box (Ken 12/15); the typed value stays a plain number */
+.f input.money{padding-left:26px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Ctext x='0' y='13' font-family='Arial,Helvetica,sans-serif' font-size='15' font-weight='700' fill='%236b6457'%3E$%3C/text%3E%3C/svg%3E") no-repeat 12px 50%}
+dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 </style>
 </head>
 <body>
@@ -665,7 +668,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <form id="pf" class="f">
       <label>Check date<input type="date" id="pdt" required></label>
       <label>Check deposited date<input type="date" id="pdd"></label>
-      <label>Amount<input type="text" id="pa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label>Amount<input type="text" id="pa" class="money" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
       <label>Check #<input id="pck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Note<input id="pn" maxlength="200" placeholder="Optional"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="pclose">Close</button><button class="btn pri" id="psave">Add payment</button></div>
     </form>
@@ -683,7 +686,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <label>Account #<input id="ua" maxlength="20" inputmode="numeric"></label>
     <label>Address / unit<input id="uad" maxlength="60"></label>
     <label>Location<input id="ul" list="locs" maxlength="60"></label>
-    <label>Monthly rent<input id="ur" inputmode="decimal" autocomplete="off"></label>
+    <label>Monthly rent<input id="ur" class="money" inputmode="decimal" autocomplete="off"></label>
     <label class="chk w uhidl"><input type="checkbox" id="uhid"> Hide this unit from the tables on every tab (sold, paid offline, etc.)</label>
     <label>Status<select id="us"><option value="active">Active</option><option value="vacant">Vacant</option><option value="out">Moved out</option><option value="sold">Sold</option></select></label>
     </div><div class="sec"><h4 class="sh">Contact and notes</h4>
@@ -751,11 +754,11 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <label>Start date<input type="date" id="lstart"></label>
     <label>Term (years)<input id="lterm" inputmode="numeric" maxlength="2"></label>
     <label>Rent starts<input type="date" id="lrs"></label>
-    <label>Monthly rent, year 1<input id="lrent" inputmode="decimal"></label>
-    <label>Increase each year ($/mo)<input id="linc" inputmode="decimal"></label>
-    <label>Security deposit<input id="ldep" inputmode="decimal"></label>
+    <label>Monthly rent, year 1<input id="lrent" class="money" inputmode="decimal"></label>
+    <label>Increase each year ($/mo)<input id="linc" class="money" inputmode="decimal"></label>
+    <label>Security deposit<input id="ldep" class="money" inputmode="decimal"></label>
     <label>Tax base year<input id="lbase" inputmode="numeric" maxlength="4"></label>
-    <label>Tenant repairs up to ($)<input id="lrep" inputmode="decimal"></label>
+    <label>Tenant repairs up to ($)<input id="lrep" class="money" inputmode="decimal"></label>
     <label>Renewal options<input id="lrc" inputmode="numeric" maxlength="2"></label>
     <label>Years per renewal<input id="lry" inputmode="numeric" maxlength="2"></label>
     <label class="w">Broker (leave blank if none)<input id="lbro" maxlength="160"></label>
@@ -778,7 +781,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
   <div class="body">
     <div class="sec"><h4 class="sh">Add maintenance</h4><form id="mdf" class="f">
       <label>Date completed<input type="date" id="mdd" required></label>
-      <label>Cost<input id="mda" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label>Cost<input id="mda" class="money" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label>Check #<input id="mdck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
       <label class="w">What was done<textarea id="mdn" rows="3" required maxlength="2000" placeholder="e.g. Replaced water heater"></textarea></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="mdclose">Close</button><button class="btn em" id="mdsave">Add maintenance</button></div>
@@ -808,7 +811,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <div class="sec"><h4 class="sh">Tax details</h4><form id="tdf" class="f">
       <label class="w">Tax / parcel ID<input id="tid" maxlength="60" autocomplete="off"></label>
       <label>Next due date<input type="date" id="tnd"></label>
-      <label>Next due amount<input id="tna" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label>Next due amount<input id="tna" class="money" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label class="w">Tax notes<input id="tno" maxlength="300" placeholder="e.g. county + township in spring, school in fall"></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
     </form>
@@ -820,7 +823,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
       <label>Bill<select id="tbt"><option>County</option><option>Municipal</option><option>School</option><option>Other</option></select></label>
       <label>Tax year<input id="tby" inputmode="numeric" maxlength="9"></label>
       <label>Due date<input type="date" id="tbd" required></label>
-      <label>Amount<input id="tba" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label>Amount<input id="tba" class="money" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
       <label class="w">Note<input id="tbn" maxlength="200" placeholder="e.g. 1st installment, discount amount"></label>
       <div class="acts w"><button class="btn ghost">Add bill</button></div>
     </form></div>
@@ -828,7 +831,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
     <ul class="plist" id="tpl" style="margin-top:12px"></ul>
     <form id="tpf" class="f">
       <label>Date paid<input type="date" id="tpd" required></label>
-      <label>Amount<input id="tpa" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
+      <label>Amount<input id="tpa" class="money" inputmode="decimal" autocomplete="off" required placeholder="0.00"></label>
       <label>Check #<input id="tpck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Which bill or note<input id="tpn" maxlength="200" placeholder="e.g. School tax 2026-27, check 1042"></label>
       <label class="chk w"><input type="checkbox" id="tpc"> This pays the next due bill (clears the next due date)</label>
       <div class="acts w"><button class="btn em">Add tax payment</button></div>
@@ -842,7 +845,7 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 
 <script>
 {
-const BUILD='2026-12-15.9';
+const BUILD='2026-12-15.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
