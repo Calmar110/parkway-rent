@@ -33,6 +33,8 @@
   - To-dos linked to an event are listed at the bottom of its Google description, with [x] when done.
   - Repeating Google events show in the app as read-only copies; change those in Google Calendar.
   - The sync looks 4 months back and 18 months ahead.
+  - The calendar uses the time zone of your main Google Calendar (Eastern). A calendar made by a script starts in UTC,
+    so the sync switches it on every run; events entered before 2026-12-17's fix move to the right time on the next sync.
   - To let Rich and Rob see it in their own Google Calendar, share it from Google Calendar:
     Settings > Parkway Associates > Share with specific people.
 
