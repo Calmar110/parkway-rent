@@ -595,7 +595,17 @@ function parkwayCal_() {
   if (!cal) cal = CalendarApp.getOwnedCalendarsByName(CAL.name)[0] || CalendarApp.getCalendarsByName(CAL.name)[0];
   if (!cal) cal = CalendarApp.createCalendar(CAL.name, { summary: 'Events, reminders and to-dos from the Parkway Rent app', color: CalendarApp.Color.BROWN });
   p.setProperty('CAL_ID', cal.getId());
+  // A calendar made by a script starts in UTC, which put a 1 PM app event at 8 AM. Use the owner's own time zone.
+  var tz = calHomeTz_();
+  if (tz && cal.getTimeZone() !== tz) cal.setTimeZone(tz);
   return cal;
+}
+function calHomeTz_() {
+  var tz = '';
+  try { tz = CalendarApp.getDefaultCalendar().getTimeZone(); } catch (e) {}
+  if (!tz || tz === 'UTC' || tz === 'Etc/UTC') { try { tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone(); } catch (e) {} }
+  if (!tz || tz === 'UTC' || tz === 'Etc/UTC') tz = 'America/New_York';
+  return tz;
 }
 
 function calYmd_(d, tz) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); }
