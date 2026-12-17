@@ -12,6 +12,8 @@
  *     never overwrite the app's tenant details).
  *   - Units added in the app get a new row at the end of their location section.
  *     Rows added in the sheet become new units in the app.
+ * The current year's workbook also keeps the app's calendar (To-Do tab) in two-way
+ * sync with a Google Calendar named "Parkway Associates", which it creates if needed.
  * When the same month was changed in both places since the last sync, the newer
  * edit wins and the "Sync log" tab records what was overwritten.
  */
@@ -286,6 +288,126 @@ function statusPlan_(tab, rows, data, year, base) {
 
 if (typeof module !== 'undefined') module.exports = { reconcile_: reconcile_, statusPlan_: statusPlan_, CFG: CFG };
 
+/* ---------------- Google Calendar "Parkway Associates" (pure logic) ---------------- */
+
+var CAL = {
+  name: 'Parkway Associates',
+  pastDays: 120,      // how far back and ahead the sync looks
+  aheadDays: 550,
+  marker: '-- Linked to-dos (Parkway Rent app) --',
+  stateKey: 'cal'
+};
+
+/** Text sent to Google as the event description: the notes, then the linked to-dos. */
+function calDesc_(ev, todos) {
+  var n = String(ev.n || '').replace(/\s+$/, '');
+  var t = (todos || []).filter(function (x) { return x.ev === ev.i; });
+  if (!t.length) return n;
+  return (n ? n + '\n\n' : '') + CAL.marker + '\n' + t.map(function (x) {
+    return (x.done ? '[x] ' : '[ ] ') + x.t + (x.who ? ' (' + x.who + ')' : '') + (x.due ? ', due ' + x.due : '');
+  }).join('\n');
+}
+function calNotes_(desc) {
+  var s = String(desc || ''), k = s.indexOf(CAL.marker);
+  return (k >= 0 ? s.slice(0, k) : s).replace(/\s+$/, '');
+}
+function calKey_(x) {
+  return [x.t || '', x.d || '', x.d2 && x.d2 !== x.d ? x.d2 : '', x.s || '', x.s ? (x.e || '') : '',
+    x.rem === '' || x.rem == null ? '' : String(Number(x.rem)), x.kind === 'reminder' ? 'reminder' : 'event', x.desc || ''].join('\u0001');
+}
+function calFields_(g) {
+  return { t: g.t || '', d: g.d, d2: g.d2 && g.d2 !== g.d ? g.d2 : '', s: g.s || '', e: g.s ? (g.e || '') : '',
+    rem: g.rem === '' || g.rem == null ? '' : Number(g.rem), kind: g.kind === 'reminder' ? 'reminder' : 'event', n: calNotes_(g.desc) };
+}
+
+/**
+ * Plans a two-way sync between data.events and the Google events.
+ * gev: plain Google events [{id, t, d, d2, s, e, desc, rem, kind, tag, updated, recurring}],
+ *      already including any event an app event points to (by g) that was found outside the window.
+ * state: {appId: {su: app time last synced, gu: Google updated time last synced}}
+ * opts: {now, from, to (YYYY-MM-DD window), newId()}
+ * Applies Google-side changes to data in place and returns what to do in Google.
+ */
+function calPlan_(data, gev, state, opts) {
+  var now = opts.now || Date.now(), out = { creates: [], updates: [], deletes: [], tags: [], appChanged: false, log: [], state: {} };
+  data.events = data.events || []; data.todos = data.todos || [];
+  var inWin = function (d) { return d && d >= opts.from && d <= opts.to; };
+  var byId = {}, byTag = {};
+  gev.forEach(function (g) { if (g.recurring) return; byId[g.id] = g; if (g.tag) byTag[g.tag] = g; });
+  var used = {}, keep = [];
+
+  data.events.forEach(function (a) {
+    if (a.ro) return;   // recurring copies are rebuilt below
+    var g = byTag[a.i] || (a.g && byId[a.g]);
+    if (g && used[g.id]) g = null;
+    if (!g) {
+      if (a.g) {   // it was on Google Calendar and is gone: deleted there
+        out.appChanged = true; out.log.push('Calendar: "' + a.t + '" was deleted in Google Calendar, removed from the app');
+        data.todos.forEach(function (t) { if (t.ev === a.i) t.ev = ''; });
+        return;
+      }
+      out.creates.push(a); keep.push(a); out.log.push('Calendar: "' + a.t + '" added to Google Calendar');
+      return;
+    }
+    used[g.id] = 1; keep.push(a);
+    if (a.g !== g.id) { a.g = g.id; out.appChanged = true; }
+    if (g.tag !== a.i) out.tags.push({ id: g.id, tag: a.i, kind: a.kind });
+    var st = state[a.i] || {};
+    var A = calKey_({ t: a.t, d: a.d, d2: a.d2, s: a.s, e: a.e, rem: a.rem, kind: a.kind, desc: calDesc_(a, data.todos) });
+    var G = calKey_(g);
+    if (A === G) { out.state[a.i] = { su: a.at || 0, gu: g.updated || 0 }; return; }
+    var aCh = !st.su || (a.at || 0) > st.su, gCh = !st.gu || (g.updated || 0) > st.gu;
+    var pull = gCh && (!aCh || (g.updated || 0) > (a.at || 0)) && !(!st.su && !st.gu);
+    if (pull) {
+      var f = calFields_(g);
+      // only the to-do list part differs: keep the app's version and push it
+      if (calKey_({ t: a.t, d: a.d, d2: a.d2, s: a.s, e: a.e, rem: a.rem, kind: a.kind, desc: a.n }) ===
+          calKey_({ t: f.t, d: f.d, d2: f.d2, s: f.s, e: f.e, rem: f.rem, kind: f.kind, desc: f.n })) pull = false;
+      else {
+        Object.keys(f).forEach(function (k) { a[k] = f[k]; });
+        a.at = now; a.ub = 'Google Calendar'; out.appChanged = true;
+        out.state[a.i] = { su: a.at, gu: g.updated || 0 };
+        out.log.push('Calendar: "' + a.t + '" changed in Google Calendar, updated in the app');
+        if (calDesc_(a, data.todos) !== String(g.desc || '')) out.updates.push({ id: g.id, ev: a });
+        return;
+      }
+    }
+    out.updates.push({ id: g.id, ev: a });
+    out.state[a.i] = { su: a.at || 0, gu: 0 };   // gu filled in after the update
+    out.log.push('Calendar: "' + a.t + '" changed in the app, updated in Google Calendar');
+  });
+
+  // Google events the app doesn't have.
+  var known = {}; keep.forEach(function (a) { known[a.i] = 1; });
+  gev.forEach(function (g) {
+    if (g.recurring || used[g.id]) return;
+    if (g.tag && !known[g.tag]) {   // it came from the app, and the app deleted it
+      if (inWin(g.d)) { out.deletes.push(g.id); out.log.push('Calendar: "' + g.t + '" was deleted in the app, removed from Google Calendar'); }
+      return;
+    }
+    if (g.tag) return;
+    var a = calFields_(g); a.i = opts.newId(); a.g = g.id; a.by = 'Google Calendar'; a.at = now; a.unit = '';
+    keep.push(a); out.appChanged = true;
+    out.tags.push({ id: g.id, tag: a.i, kind: a.kind, after: true });   // tag only once the app has saved it
+    out.state[a.i] = { su: a.at, gu: g.updated || 0 };
+    out.log.push('Calendar: "' + a.t + '" added in Google Calendar, copied to the app');
+  });
+
+  // Repeating Google events: read-only copies in the app, rebuilt every sync.
+  var oldRo = data.events.filter(function (a) { return a.ro; });
+  var ro = oldRo.filter(function (a) { return !inWin(a.d); });
+  gev.forEach(function (g) {
+    if (!g.recurring) return;
+    var a = calFields_(g); a.i = 'r' + g.d + (g.s || '') + '|' + g.id; a.g = g.id; a.ro = 1; a.by = 'Google Calendar';
+    ro.push(a);
+  });
+  var sig = function (l) { return JSON.stringify(l.map(function (a) { return [a.i, calKey_({ t: a.t, d: a.d, d2: a.d2, s: a.s, e: a.e, rem: a.rem, kind: a.kind, desc: a.n })]; }).sort()); };
+  if (sig(ro) !== sig(oldRo)) out.appChanged = true;
+
+  data.events = keep.concat(ro);
+  return out;
+}
+
 /* ------------------------------------------------------------------ *
  * Google Apps Script side                                             *
  * ------------------------------------------------------------------ */
@@ -399,13 +521,19 @@ function sync_() {
         return y + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
       }
     });
-    if (res.appChanged) {
-      var body = { message: 'Google Sheet ' + year + ': sync', sha: j.sha,
+    var cs = null;
+    if (currentYear) {   // only the current year's workbook syncs the calendar
+      try { cs = calendarSync_(data); res.log = res.log.concat(cs.log); }
+      catch (err) { cs = null; res.log.push('Google Calendar not synced: ' + err.message); }
+    }
+    if (res.appChanged || (cs && cs.appChanged)) {
+      var body = { message: (res.appChanged ? 'Google Sheet ' + year : 'Google Calendar') + ': sync', sha: j.sha,
         content: Utilities.base64Encode(Utilities.newBlob(JSON.stringify(data, null, 1)).getBytes()) };
       var p = gh_('put', '/contents/' + CFG.file, body);
       if (p.code === 409 || p.code === 422) continue;   // someone saved from the app meanwhile; start over
       if (p.code !== 200 && p.code !== 201) throw new Error('GitHub said ' + p.code + ' when saving.');
     }
+    if (cs) { try { cs.after(); } catch (err) { res.log.push('Google Calendar: ' + err.message); } }
     res.writes.forEach(function (w) {
       var c = sh.getRange(w.r, w.c);
       if (w.kind === 'date') {
@@ -457,6 +585,142 @@ function writeStatusTabs_(ss, data, year, base) {
     log = log.concat(plan.log);
   });
   return log;
+}
+
+/* ---------------- Google Calendar "Parkway Associates" (Apps Script side) ---------------- */
+
+/** Finds the "Parkway Associates" calendar, or makes it. */
+function parkwayCal_() {
+  var p = props_(), id = p.getProperty('CAL_ID'), cal = id ? CalendarApp.getCalendarById(id) : null;
+  if (!cal) cal = CalendarApp.getOwnedCalendarsByName(CAL.name)[0] || CalendarApp.getCalendarsByName(CAL.name)[0];
+  if (!cal) cal = CalendarApp.createCalendar(CAL.name, { summary: 'Events, reminders and to-dos from the Parkway Rent app', color: CalendarApp.Color.BROWN });
+  p.setProperty('CAL_ID', cal.getId());
+  // A calendar made by a script starts in UTC, which put a 1 PM app event at 8 AM. Use the owner's own time zone.
+  var tz = calHomeTz_();
+  if (tz && cal.getTimeZone() !== tz) cal.setTimeZone(tz);
+  return cal;
+}
+function calHomeTz_() {
+  var tz = '';
+  try { tz = CalendarApp.getDefaultCalendar().getTimeZone(); } catch (e) {}
+  if (!tz || tz === 'UTC' || tz === 'Etc/UTC') { try { tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone(); } catch (e) {} }
+  if (!tz || tz === 'UTC' || tz === 'Etc/UTC') tz = 'America/New_York';
+  return tz;
+}
+
+function calYmd_(d, tz) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); }
+function calHm_(d, tz) { return Utilities.formatDate(d, tz, 'HH:mm'); }
+function calDay_(ymd) { var p = ymd.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }   // midnight, script time zone
+function calAt_(ymd, hm, tz) { return Utilities.parseDate(ymd + ' ' + hm, tz, 'yyyy-MM-dd HH:mm'); }
+
+function calPlain_(ev, tz) {
+  var o = { id: ev.getId(), t: ev.getTitle(), desc: ev.getDescription() || '', tag: ev.getTag('pwid') || '',
+    kind: ev.getTag('pwkind') === 'reminder' ? 'reminder' : 'event', updated: ev.getLastUpdated().getTime(),
+    recurring: ev.isRecurringEvent() };
+  var r = ev.getPopupReminders(); o.rem = r && r.length ? Math.min.apply(null, r) : '';
+  var stz = Session.getScriptTimeZone();
+  if (ev.isAllDayEvent()) {
+    o.d = calYmd_(ev.getAllDayStartDate(), stz);
+    var end = new Date(ev.getAllDayEndDate().getTime() - 12 * 3600e3);   // end is exclusive
+    o.d2 = calYmd_(end, stz); if (o.d2 <= o.d) o.d2 = ''; o.s = ''; o.e = '';
+  } else {
+    o.d = calYmd_(ev.getStartTime(), tz); o.s = calHm_(ev.getStartTime(), tz);
+    o.d2 = calYmd_(ev.getEndTime(), tz); o.e = calHm_(ev.getEndTime(), tz);
+    if (o.d2 === o.d) o.d2 = '';
+  }
+  return o;
+}
+
+function calWrite_(ev, a, data, tz) {
+  ev.setTitle(a.t || '(no title)');
+  calTime_(ev, a, tz);
+  ev.setDescription(calDesc_(a, data.todos));
+  calReminder_(ev, a);
+  ev.setTag('pwkind', a.kind === 'reminder' ? 'reminder' : 'event');
+  var u = (data.units || []).filter(function (x) { return x.id === a.unit; })[0];
+  if (u && u.addr) ev.setLocation(u.addr);
+}
+function calTime_(ev, a, tz) {
+  if (!a.s) {
+    var end = calDay_(a.d2 && a.d2 > a.d ? a.d2 : a.d); end.setDate(end.getDate() + 1);
+    ev.setAllDayDates(calDay_(a.d), end);
+  } else {
+    var s = calAt_(a.d, a.s, tz), e = calAt_(a.d2 || a.d, a.e || a.s, tz);
+    if (e.getTime() <= s.getTime()) e = new Date(s.getTime() + 3600e3);
+    ev.setTime(s, e);
+  }
+}
+function calReminder_(ev, a) {
+  ev.removeAllReminders();
+  if (a.rem !== '' && a.rem != null && isFinite(Number(a.rem))) ev.addPopupReminder(Math.max(0, Math.min(40320, Number(a.rem))));
+}
+
+/**
+ * Runs inside sync_() before data.json is saved. Changes data in place.
+ * Returns {appChanged, log, after()} where after() runs once data.json is saved.
+ */
+function calendarSync_(data) {
+  var cal = parkwayCal_(), tz = cal.getTimeZone(), now = new Date();
+  var from = new Date(now.getTime() - CAL.pastDays * 864e5), to = new Date(now.getTime() + CAL.aheadDays * 864e5);
+  var list = cal.getEvents(from, to), gev = list.map(function (e) { return calPlain_(e, tz); });
+  var objs = {}; list.forEach(function (e) { objs[e.getId()] = e; });
+  (data.events || []).forEach(function (a) {   // app events whose Google copy is outside the window
+    if (a.ro || !a.g || objs[a.g]) return;
+    var e = null; try { e = cal.getEventById(a.g); } catch (err) {}
+    if (e) { objs[a.g] = e; gev.push(calPlain_(e, tz)); }
+  });
+  var saved = loadChunks_(CAL.stateKey), state = saved.text ? JSON.parse(saved.text) : {}, n = 0;
+  var plan = calPlan_(data, gev, state, {
+    now: now.getTime(), from: calYmd_(from, tz), to: calYmd_(to, tz),
+    newId: function () { return 'e' + Date.now().toString(36) + (n++) + Math.random().toString(36).slice(2, 5); }
+  });
+  var changed = plan.appChanged;
+  plan.creates.forEach(function (a) {
+    var e = a.s ? cal.createEvent(a.t || '(no title)', calAt_(a.d, a.s, tz), calAt_(a.d, a.s, tz))
+                : cal.createAllDayEvent(a.t || '(no title)', calDay_(a.d));
+    e.setTag('pwid', a.i);
+    calWrite_(e, a, data, tz);
+    a.g = e.getId(); changed = true;
+    plan.state[a.i] = { su: a.at || 0, gu: e.getLastUpdated().getTime() };
+  });
+  plan.updates.forEach(function (u) {
+    var e = objs[u.id]; if (!e) return;
+    calWrite_(e, u.ev, data, tz);
+    plan.state[u.ev.i] = { su: u.ev.at || 0, gu: e.getLastUpdated().getTime() };
+  });
+  plan.deletes.forEach(function (id) { var e = objs[id]; if (e) e.deleteEvent(); });
+  plan.tags.forEach(function (t) {
+    if (t.after) return; var e = objs[t.id]; if (!e) return;
+    e.setTag('pwid', t.tag);
+    if (plan.state[t.tag]) plan.state[t.tag].gu = e.getLastUpdated().getTime();
+  });
+  if (changed || !data.calSync || data.calSync.id !== cal.getId()) {
+    data.calSync = { id: cal.getId(), name: CAL.name, tz: tz, at: now.getTime() };
+    changed = true;
+  }
+  return {
+    appChanged: changed, log: plan.log,
+    after: function () {
+      plan.tags.forEach(function (t) {
+        if (!t.after) return; var e = objs[t.id]; if (!e) return;
+        e.setTag('pwid', t.tag); e.setTag('pwkind', t.kind);
+        if (plan.state[t.tag]) plan.state[t.tag].gu = e.getLastUpdated().getTime();
+      });
+      saveChunks_(CAL.stateKey, JSON.stringify(plan.state), saved.chunks);
+    }
+  };
+}
+
+function loadChunks_(key) {
+  var p = props_().getProperties(), s = '', i = 0;
+  while (p[key + '_' + i] != null) { s += p[key + '_' + i]; i++; }
+  return { text: s, chunks: i };
+}
+function saveChunks_(key, s, oldChunks) {
+  var p = props_(), set = {}, n = 0;
+  for (var i = 0; i < s.length; i += 8000) set[key + '_' + (n++)] = s.slice(i, i + 8000);
+  p.setProperties(set);
+  for (var k = n; k < oldChunks; k++) p.deleteProperty(key + '_' + k);
 }
 
 function logRows_(rows) {
