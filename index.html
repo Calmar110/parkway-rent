@@ -200,6 +200,52 @@ dialog .body{padding:16px 20px 20px}
 .dtbl .tt small{display:block;color:var(--mute);font-size:12px;margin-top:2px;overflow-wrap:anywhere}.dtbl .tt small:empty{display:none}
 .dtbl .od{color:var(--burg);font-weight:800}.dtbl .mst,.dtbl td:nth-child(5){white-space:nowrap}.dtbl .mob{display:none}
 .tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
+/* To-Do tab calendar (Ken 12/17) */
+.tdlay{container-type:inline-size}
+.tdin{display:grid;gap:16px;align-items:start}
+@container (min-width:900px){.tdin{grid-template-columns:minmax(0,1fr) clamp(380px,34%,540px)}.tdin #tcal{position:sticky;top:calc(var(--stick) + var(--shh,0px) + 4px)}}
+#tcal{margin-bottom:16px}
+.cal{border:1.5px solid var(--line);background:var(--card)}
+.calh{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
+.calh b{font-size:15px;font-weight:800;margin:0 6px;min-width:120px}
+.calh .nb{width:30px;height:30px;border:1.5px solid color-mix(in srgb,var(--bg) 60%,transparent);background:transparent;color:inherit;font-weight:800;padding:0;font-size:16px}
+.calh .tb{height:30px;border:1.5px solid color-mix(in srgb,var(--bg) 60%,transparent);background:transparent;color:inherit;font-weight:700;font-size:13px;padding:0 10px}
+.calh .sp{flex:1}
+.calh .ab{height:30px;border:0;background:var(--em);color:var(--onem);font-weight:700;font-size:13px;padding:0 10px}
+.calh .ab.rm{background:var(--brass);color:#14213d}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.calg .dow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:4px 5px;border-bottom:1px solid var(--line)}
+.calg .cd{min-height:74px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:2px 3px 3px;text-align:left;display:flex;flex-direction:column;gap:1px;cursor:pointer;overflow:hidden;font:inherit;color:inherit}
+.calg .cd:nth-child(7n){border-right:0}
+.calg .cd.out{background:var(--soft)}.calg .cd.out .dn{color:var(--mute)}
+.calg .cd .dn{font-size:12px;font-weight:700;line-height:18px;width:20px;height:20px;text-align:center;border-radius:50%}
+.calg .cd.today .dn{background:var(--burg);color:#fff}
+.calg .cd.sel{box-shadow:inset 0 0 0 2px var(--em)}
+@media(hover:hover){.calg .cd:hover{background:var(--soft)}}
+.calg .ce{display:block;font-size:11px;line-height:15px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;background:var(--emd);border-left:3px solid var(--em)}
+.calg .ce.rm{background:light-dark(#f4ead8,#3d321d);border-left-color:var(--brass)}
+.calg .ce.td{background:transparent;border-left:3px solid var(--mute)}
+.calg .ce.td.Rich{border-left-color:#5a7fd6}.calg .ce.td.Rob{border-left-color:#d99a2b}.calg .ce.td.Ken{border-left-color:var(--em)}
+.calg .ce.more{background:transparent;border:0;color:var(--mute)}
+.cagd{padding:8px 10px 10px;border-top:1px solid var(--line)}
+.cagd h4{margin:6px 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.cagd h4:first-child{margin-top:0}
+.cagd ul{list-style:none;margin:0 0 6px;padding:0}
+.cai{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:5px 2px;font:inherit;color:inherit;cursor:pointer}
+@media(hover:hover){.cai:hover{background:var(--soft)}}
+.cai .tm{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.cai b{font-weight:700;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.cai small{display:block;font-size:12px;color:var(--mute)}
+.cai .k{font-size:11px;font-weight:800;padding:1px 6px;background:var(--emd)}.cai .k.rm{background:light-dark(#f4ead8,#3d321d)}.cai .k.td{background:var(--soft)}
+.cai.done b{text-decoration:line-through;color:var(--mute)}
+.cagd .empty{padding:4px 2px;font-size:13px}
+.calsync{padding:6px 10px 8px;margin:0;border-top:1px solid var(--line);font-size:12px}
+.calsync a{color:var(--em);font-weight:700}
+.calg .ces{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%}
+@media(max-width:700px){.calg .ces{flex-direction:row;flex-wrap:wrap;gap:2px;justify-content:center}}
+.elk{display:flex;gap:6px;flex-wrap:wrap}.elk select{flex:1 1 180px}
+#ef .etm[hidden]{display:none}
+@media(max-width:700px){.calg .cd{min-height:48px;align-items:center}.calg .ce{width:6px;height:6px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--em)}.calg .ce.rm{background:var(--brass)}.calg .ce.td{background:var(--mute)}.calg .ce.more{display:none}.calh .ab{flex:1}}
+@media(min-width:1300px){body[data-v=todo]{--pw:min(520px,36vw)}}
 @media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
 @media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 #tbl li{grid-template-columns:minmax(0,1fr) auto}
@@ -593,7 +639,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
       <label class="chk"><input type="checkbox" id="tdone"> Show done</label>
     </div>
     </div>
-    <div id="todos"></div>
+    <div class="tdlay"><div class="tdin"><div id="todos"></div><aside id="tcal" aria-label="Calendar"></aside></div></div>
   </section>
 
   <section data-view="maint">
@@ -806,8 +852,32 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <label class="w">Unit (optional)<select id="du"></select></label>
     <label class="w">Details<textarea id="dn" rows="3" maxlength="2000"></textarea></label>
     <label class="chk w"><input type="checkbox" id="ddn"> Done</label></div>
+    <div class="sec"><h4 class="sh">Calendar</h4><label class="w">Calendar event<select id="dev"></select></label>
+    <p class="w note" id="devn">Link this to-do to an event on the Parkway Associates calendar.</p></div>
     <p class="w note" id="dmeta"></p>
     <div class="acts w"><button type="button" class="btn danger l" id="ddel">Delete</button><button type="button" class="btn ghost" id="dclose">Cancel</button><button class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="ed">
+  <header><button type="button" class="sidex" data-close="ed" aria-label="Close panel">×</button><h3 id="edh" tabindex="-1" autofocus>Event</h3><p id="edp">Syncs with the Parkway Associates Google Calendar.</p></header>
+  <form class="body f" id="ef">
+    <div class="sec"><h4 class="sh">Event</h4>
+    <label>Type<select id="ek"><option value="event">Event</option><option value="reminder">Reminder</option></select></label>
+    <label>Date<input type="date" id="ed1" required></label>
+    <label class="w">Title<input id="et" required maxlength="200" autocomplete="off"></label>
+    <label class="chk w"><input type="checkbox" id="eall"> All day</label>
+    <label class="etm">Starts<input type="time" id="es"></label>
+    <label class="etm">Ends<input type="time" id="ee"></label>
+    <label>Last day (optional)<input type="date" id="ed2"></label>
+    <label>Notify me<select id="erem"><option value="">No notification</option><option value="0">At the start</option><option value="10">10 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="120">2 hours before</option><option value="1440">1 day before</option><option value="2880">2 days before</option><option value="10080">1 week before</option></select></label>
+    <label class="w">Unit (optional)<select id="eu"></select></label>
+    <label class="w">Notes<textarea id="en" rows="3" maxlength="2000"></textarea></label></div>
+    <div class="sec"><h4 class="sh">Linked to-dos</h4>
+    <ul class="plist w" id="etl"></ul>
+    <div class="elk w"><select id="etlk" aria-label="Link a to-do"></select><button type="button" class="btn ghost" id="etlb">Link</button><button type="button" class="btn ghost" id="etnew">New to-do</button></div></div>
+    <p class="w note" id="emeta"></p>
+    <div class="acts w"><button type="button" class="btn danger l" id="edel">Delete</button><button type="button" class="btn ghost" id="eclose">Cancel</button><button class="btn pri" id="esave">Save</button></div>
   </form>
 </dialog>
 
@@ -851,7 +921,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-15.14';
+const BUILD='2026-12-17.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1059,13 +1129,17 @@ function renderTodos(){
   if(h)h=`<div class="scroll"><table class="stbl mtbl dtbl"><thead><tr><th class="c">Done</th><th>To-do</th><th>Who</th><th>Unit</th><th>Due</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   if(!open.length)h=`<div class="card" style="margin:8px 0"><p style="margin:0"><b>Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}.</b></p><p class="note" style="margin:4px 0 0">Tap Add to-do to create one${done.length&&!st.tdone?', or check Show done to see '+done.length+' finished':''}.</p></div>`+h;
   $('#todos').innerHTML=h;
+  renderCal();
 }
 let todoE=null,todoDel=false;
-function openTodo(id){
-  todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken')};
+function openTodo(id,pre){
+  todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken'),...(pre||{})};
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
   $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
+  const evs=evList().filter(e=>!e.ro&&(e.i===t.ev||(e.d2||e.d)>=addDays(today(),-7)));
+  $('#dev').innerHTML='<option value="">None</option><option value="new">+ New calendar event on the due date</option>'+evs.map(e=>`<option value="${esc(e.i)}">${esc(fmtD(e.d))}${e.s?' '+esc(fmtT(e.s)):''} · ${esc(e.t)}${e.kind==='reminder'?' (reminder)':''}</option>`).join('');
+  $('#dev').value=t.ev&&evs.some(e=>e.i===t.ev)?t.ev:'';
   $('#dmeta').textContent=id?[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. '):'';
   $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;
   openPanel('#dd');$('#dd').scrollTop=0;
@@ -1074,11 +1148,12 @@ $('#addt').onclick=()=>openTodo(null);
 $('#dclose').onclick=()=>$('#dd').close();
 $('#df').addEventListener('submit',async e=>{e.preventDefault();
   const id=todoE||uid('d'),old=(data.todos||[]).find(x=>x.i===id),done=$('#ddn').checked;
-  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done};
+  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value};
   if(done&&!old?.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
   if(!done){f.doneBy='';f.doneAt=null}
+  let nev=null;if(f.ev==='new'){nev={i:uid('e'),t:f.t.split('\n')[0].slice(0,200),d:f.due||today(),d2:'',s:'',e:'',kind:'event',rem:'',unit:f.unit,n:'',by:cfg.name,at:Date.now()};f.ev=nev.i}
   $('#dd').close();
-  if(await mutate((old?'updated to-do: ':'added to-do for '+f.who+': ')+f.t,n=>{n.todos=n.todos||[];const x=n.todos.find(v=>v.i===id);if(x)Object.assign(x,f);else n.todos.push({i:id,by:cfg.name,at:Date.now(),...f})}))toast(old?'To-do updated':'To-do added for '+f.who);
+  if(await mutate((old?'updated to-do: ':'added to-do for '+f.who+': ')+f.t+(nev?' (and calendar event)':''),n=>{n.todos=n.todos||[];if(nev){n.events=n.events||[];n.events.push(nev)}const x=n.todos.find(v=>v.i===id);if(x)Object.assign(x,f);else n.todos.push({i:id,by:cfg.name,at:Date.now(),...f})}))toast((old?'To-do updated':'To-do added for '+f.who)+(nev?' and put on the calendar':''));
 });
 $('#ddel').onclick=async()=>{
   if(!todoDel){todoDel=true;$('#ddel').textContent='Tap again to delete';return}
@@ -1094,6 +1169,112 @@ async function toggleTodo(id){
 $('#todos').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){toggleTodo(c.dataset.ck);return}const o=e.target.closest('[data-td]');if(o)openTodo(o.dataset.td)});
 $('#tdw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;st.tw=b.dataset.w;keep();renderTodos()});
 $('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
+
+/* ---------- calendar (To-Do tab, syncs with the Parkway Associates Google Calendar) ---------- */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmtT=s=>{if(!s)return'';const[h,m]=s.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'a':'p')};
+const evList=()=>[...(data.events||[])].sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.s||'').localeCompare(String(b.s||''))||String(a.t).localeCompare(String(b.t)));
+const evOn=(e,ymd)=>e.d<=ymd&&ymd<=(e.d2&&e.d2>e.d?e.d2:e.d);
+const evTime=e=>e.s?fmtT(e.s)+(e.e?'–'+fmtT(e.e):''):'All day';
+const linkedTodos=id=>(data.todos||[]).filter(t=>t.ev===id);
+const cs={m:today().slice(0,7),sel:today()};
+function calItems(ymd){
+  const ev=evList().filter(e=>evOn(e,ymd));
+  const td=(data.todos||[]).filter(t=>!t.done&&t.due===ymd&&(st.tw==='all'||t.who===st.tw));
+  return {ev,td};
+}
+function renderCal(){
+  const el=$('#tcal');if(!el)return;
+  const [y,m]=cs.m.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay()),tdy=today();
+  let g=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const ymd=iso(d);
+    if(k===35&&d.getMonth()!==m-1)break;
+    const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(t.who)}">☐ ${esc(t.t)}</i>`)];
+    const vis=all.length>3?all.slice(0,2).concat(`<i class="ce more">+${all.length-2} more</i>`):all;
+    const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(all.length?', '+all.length+' item'+(all.length>1?'s':''):'');
+    g+=`<button type="button" class="cd${d.getMonth()!==m-1?' out':''}${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}" data-cday="${ymd}" aria-label="${esc(lbl)}" aria-pressed="${ymd===cs.sel}"><span class="dn">${d.getDate()}</span><span class="ces">${vis.join('')}</span></button>`}
+  const item=e=>{const lt=linkedTodos(e.i).length,sub=[e.unit&&(ent(data,e.unit)||{}).name,lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ');
+    return `<li><button type="button" class="cai" data-cev="${esc(e.i)}"><span class="tm">${esc(evTime(e))}</span><span><b>${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="k${e.kind==='reminder'?' rm':''}">${e.kind==='reminder'?'Reminder':'Event'}</span></button></li>`};
+  const titem=(t,ymd)=>`<li><button type="button" class="cai" data-ctd="${esc(t.i)}"><span class="tm">${ymd?esc(fmtD(ymd)):'Due'}</span><span><b>${esc(t.t)}</b><small>${esc(t.who||'Unassigned')}${t.unit?' · '+esc((ent(data,t.unit)||{}).name||''):''}</small></span><span class="k td">To-do</span></button></li>`;
+  const sel=calItems(cs.sel),selD=pd(cs.sel);
+  let ag=`<h4>${esc(selD.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</h4>`;
+  ag+=sel.ev.length||sel.td.length?`<ul>${sel.ev.map(item).join('')}${sel.td.map(t=>titem(t)).join('')}</ul>`:`<p class="empty">Nothing on this day. Use + Event or + Reminder to add one.</p>`;
+  const lim=addDays(cs.sel,60),up=[];
+  evList().filter(e=>e.d>cs.sel&&e.d<=lim).forEach(e=>up.push({d:e.d,s:e.s||'',h:item(e).replace('<span class="tm">'+esc(evTime(e)),'<span class="tm">'+esc(fmtD(e.d)))}));
+  (data.todos||[]).filter(t=>!t.done&&t.due>cs.sel&&t.due<=lim&&(st.tw==='all'||t.who===st.tw)).forEach(t=>up.push({d:t.due,s:'~',h:titem(t,t.due)}));
+  up.sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s));
+  ag+=`<h4>Coming up</h4>`+(up.length?`<ul>${up.slice(0,10).map(x=>x.h).join('')}</ul>`:`<p class="empty">Nothing in the next 60 days.</p>`);
+  const pend=(data.events||[]).filter(e=>!e.ro&&!e.g).length,cy=data.calSync;
+  const sync=cy?`Synced with Google Calendar “${esc(cy.name||'Parkway Associates')}” every 5 minutes, both ways.${pend?` ${pend} waiting for the next sync.`:''} <a href="https://calendar.google.com/calendar/r/month/${y}/${m}/1" target="_blank" rel="noopener">Open Google Calendar</a>`
+    :`Not linked to Google Calendar yet${pend?` (${pend} waiting)`:''}. The updated sync script creates the “Parkway Associates” calendar the first time it runs.`;
+  el.innerHTML=`<div class="cal"><div class="calh"><button type="button" class="nb" data-cm="-1" aria-label="Previous month">‹</button><b>${FULL[m-1]} ${y}</b><button type="button" class="nb" data-cm="1" aria-label="Next month">›</button><button type="button" class="tb" data-cm="0">Today</button><span class="sp"></span><button type="button" class="ab" data-cadd="event">+ Event</button><button type="button" class="ab rm" data-cadd="reminder">+ Reminder</button></div>
+    <div class="calg">${g}</div><div class="cagd">${ag}</div><p class="note calsync">${sync}</p></div>`;
+}
+$('#tcal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cm],[data-cday],[data-cadd],[data-cev],[data-ctd]');if(!b)return;const D=b.dataset;
+  if(D.cm!=null){if(D.cm==='0'){cs.m=today().slice(0,7);cs.sel=today()}else{const[y,m]=cs.m.split('-').map(Number),d=new Date(y,m-1+ +D.cm,1);cs.m=iso(d).slice(0,7);if(cs.sel.slice(0,7)!==cs.m)cs.sel=cs.m===today().slice(0,7)?today():cs.m+'-01'}renderCal();return}
+  if(D.cday){if(cs.sel===D.cday&&e.detail>1){openEvent(null,{d:D.cday});return}cs.sel=D.cday;if(D.cday.slice(0,7)!==cs.m)cs.m=D.cday.slice(0,7);renderCal();const c=$(`#tcal [data-cday="${D.cday}"]`);if(c)c.focus();return}
+  if(D.cadd){openEvent(null,{kind:D.cadd,d:cs.sel});return}
+  if(D.cev){openEvent(D.cev);return}
+  if(D.ctd)openTodo(D.ctd);
+});
+
+let evE=null,evDel=false,evLinks=[];
+function evForm(){const all=$('#eall').checked;$$('#ef .etm').forEach(l=>l.hidden=all)}
+function fillEvLinks(){
+  const T=data.todos||[],L=evLinks.map(i=>T.find(t=>t.i===i)).filter(Boolean),ro=!!(evE&&((data.events||[]).find(x=>x.i===evE)||{}).ro);
+  $('#etl').innerHTML=L.length?L.map(t=>`<li><div><b class="${t.done?'dn':''}">${t.done?'✓ ':''}${esc(t.t)}</b><span>${esc(t.who||'Unassigned')}${t.due?' · due '+esc(fmtD(t.due)):''}${t.done?' · done':''}</span></div><button type="button" class="x" data-unlink="${esc(t.i)}" aria-label="Unlink ${esc(t.t)}" ${ro?'hidden':''}>×</button></li>`).join(''):`<li><div><span>No to-dos linked yet.</span></div></li>`;
+  const open=T.filter(t=>!t.done&&!evLinks.includes(t.i)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  $('#etlk').innerHTML='<option value="">Link a to-do…</option>'+PEOPLE.concat(['']).map(w=>{const g=open.filter(t=>w?t.who===w:!PEOPLE.includes(t.who));return g.length?`<optgroup label="${esc(w||'Unassigned')}">`+g.map(t=>`<option value="${esc(t.i)}">${esc(t.t.slice(0,80))}${t.due?' · '+esc(fmtD(t.due)):''}${t.ev?' (linked elsewhere)':''}</option>`).join('')+'</optgroup>':''}).join('');
+  $('#etlk').disabled=$('#etlb').disabled=ro;$('#etnew').hidden=ro;
+}
+function openEvent(id,pre){
+  evE=id;const e=(data.events||[]).find(x=>x.i===id)||{kind:'event',d:today(),s:'',e:'',rem:'',...(pre||{})};
+  if(!id){if(e.kind==='reminder'){e.s='09:00';e.e='';e.rem=0}else{e.s='10:00';e.e='11:00';e.rem=30}}
+  const ro=!!e.ro;
+  $('#edh').textContent=ro?'Repeating event':id?(e.kind==='reminder'?'Edit reminder':'Edit event'):(e.kind==='reminder'?'New reminder':'New event');
+  $('#eu').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===e.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#ek').value=e.kind==='reminder'?'reminder':'event';$('#et').value=e.t||'';$('#ed1').value=e.d||'';$('#ed2').value=e.d2&&e.d2>e.d?e.d2:'';
+  $('#eall').checked=!e.s;$('#es').value=e.s||'';$('#ee').value=e.e||'';$('#erem').value=e.rem===''||e.rem==null?'':String(e.rem);
+  if($('#erem').value===''&&e.rem!==''&&e.rem!=null){$('#erem').insertAdjacentHTML('beforeend',`<option value="${+e.rem}">${+e.rem} minutes before</option>`);$('#erem').value=String(+e.rem)}
+  $('#eu').value=e.unit||'';$('#en').value=e.n||'';evForm();
+  evLinks=id?linkedTodos(id).map(t=>t.i):[];fillEvLinks();
+  $$('#ef input,#ef select,#ef textarea').forEach(x=>{if(!x.closest('.elk'))x.disabled=ro});
+  $('#esave').hidden=ro;$('#edel').hidden=!id||ro;$('#edel').textContent='Delete';evDel=false;
+  $('#emeta').textContent=ro?'This repeats in Google Calendar. Change it there; the app shows a read-only copy.':id?[e.by&&'Added by '+e.by+(e.at?' on '+fmtStamp(e.at):''),e.ub&&'Last changed in '+e.ub,e.g?'On Google Calendar':'Goes to Google Calendar with the next sync (within 5 minutes)'].filter(Boolean).join('. ')+'.':'Goes to the Parkway Associates Google Calendar with the next sync (within 5 minutes).';
+  openPanel('#ed');$('#ed').scrollTop=0;
+}
+$('#eall').onchange=()=>{if(!$('#eall').checked&&!$('#es').value){$('#es').value='10:00';$('#ee').value='11:00'}evForm()};
+$('#ek').onchange=()=>{if(!evE)$('#edh').textContent=$('#ek').value==='reminder'?'New reminder':'New event'};
+$('#eclose').onclick=()=>$('#ed').close();
+$('#etl').addEventListener('click',e=>{const b=e.target.closest('[data-unlink]');if(!b)return;evLinks=evLinks.filter(i=>i!==b.dataset.unlink);fillEvLinks()});
+$('#etlb').onclick=()=>{const v=$('#etlk').value;if(!v)return;if(!evLinks.includes(v))evLinks.push(v);fillEvLinks()};
+$('#etlk').onchange=()=>$('#etlb').click();
+$('#etnew').onclick=()=>{
+  if(!evE){toast('Save the event first, then add a to-do to it.');return}
+  const e=(data.events||[]).find(x=>x.i===evE);if(!e)return;
+  openTodo(null,{t:e.t,due:e.d,unit:e.unit||'',ev:e.i});
+};
+$('#ef').addEventListener('submit',async ev=>{ev.preventDefault();
+  const id=evE||uid('e'),old=(data.events||[]).find(x=>x.i===id),all=$('#eall').checked;
+  const f={t:$('#et').value.trim(),kind:$('#ek').value,d:$('#ed1').value,d2:$('#ed2').value>$('#ed1').value?$('#ed2').value:'',s:all?'':$('#es').value,e:all?'':$('#ee').value,
+    rem:$('#erem').value===''?'':+$('#erem').value,unit:$('#eu').value,n:$('#en').value.trim(),at:Date.now()};
+  if(!all&&!f.s){toast('Add a start time, or check All day.');return}
+  if(f.s&&f.e&&!f.d2&&f.e<=f.s)f.e='';
+  const links=evLinks.slice();
+  $('#ed').close();
+  const what=f.kind==='reminder'?'reminder':'event';
+  if(await mutate((old?'updated '+what+': ':'added '+what+': ')+f.t+' ('+f.d+')',n=>{n.events=n.events||[];const x=n.events.find(v=>v.i===id);if(x)Object.assign(x,f);else n.events.push({i:id,by:cfg.name,...f});
+    (n.todos||[]).forEach(t=>{if(links.includes(t.i))t.ev=id;else if(t.ev===id)t.ev=''})})){
+    cs.sel=f.d;cs.m=f.d.slice(0,7);renderCal();toast(old?'Saved':(what==='reminder'?'Reminder':'Event')+' added to the calendar')}
+});
+$('#edel').onclick=async()=>{
+  if(!evDel){evDel=true;$('#edel').textContent='Tap again to delete';return}
+  const id=evE,e=(data.events||[]).find(x=>x.i===id);if(!e)return;const links=linkedTodos(id).map(t=>t.i);$('#ed').close();
+  if(await mutate('deleted '+(e.kind==='reminder'?'reminder':'event')+': '+e.t,n=>{n.events=(n.events||[]).filter(v=>v.i!==id);(n.todos||[]).forEach(t=>{if(t.ev===id)t.ev=''})}))
+    toast('Deleted. It comes off Google Calendar at the next sync.',()=>mutate('restored event: '+e.t,n=>{n.events=n.events||[];const r={...e};delete r.g;if(!n.events.some(v=>v.i===id))n.events.push(r);(n.todos||[]).forEach(t=>{if(links.includes(t.i))t.ev=id})}));
+};
 
 /* ---------- maintenance ---------- */
 const mx=u=>[...(u.maint||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d))||b.at-a.at);

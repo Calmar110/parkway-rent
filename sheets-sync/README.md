@@ -23,12 +23,29 @@
     or not at all, unhide that row and type the right app ID (u01, u02, ...) in it.
   - This direction is one-way: typing PAID/LATE in these tabs does not change the app.
 
+- **Google Calendar** (To-Do tab calendar): the workbook for the current calendar year also keeps the app's
+  events and reminders in two-way sync with a Google Calendar named **Parkway Associates**. The first run creates
+  that calendar in the Google account that approved the script. Then, every 5 minutes:
+  - Events and reminders added, changed or deleted in the app are added, changed or deleted on the calendar.
+  - Events added, changed or deleted on the calendar (in Google Calendar on a phone or computer) do the same in the app.
+  - If one event changed in both places, the newer change wins. Every change is written to the Sync log tab.
+  - "Notify me" becomes the event's Google notification. A reminder is a short event tagged as a reminder.
+  - To-dos linked to an event are listed at the bottom of its Google description, with [x] when done.
+  - Repeating Google events show in the app as read-only copies; change those in Google Calendar.
+  - The sync looks 4 months back and 18 months ahead.
+  - To let Rich and Rob see it in their own Google Calendar, share it from Google Calendar:
+    Settings > Parkway Associates > Share with specific people.
+
 The sync matches rows to units using a hidden **App ID** column (AC), which it fills in on the first run.
 Don't delete that column.
 
 ## Updating the script
 When `Code.gs` changes, open each workbook's **Extensions > Apps Script**, replace `Code.gs` with the new file and Save.
 You don't need to run Set up sync again; the 5-minute sync picks up the new code.
+
+**After the 2026-12-17 calendar update:** the script now also uses Google Calendar, so Google must approve that
+once. After pasting the new `Code.gs`, choose **Parkway > Sync now** in each workbook and approve the prompt
+(Advanced > Go to project). Until you do, the 5-minute sync in that workbook stops with "Authorization required".
 
 ## One-time setup (per workbook, about 5 minutes)
 1. **Make a token for the sheet.** On GitHub, go to Settings > Developer settings >
