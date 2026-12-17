@@ -200,6 +200,28 @@ dialog .body{padding:16px 20px 20px}
 .dtbl .tt small{display:block;color:var(--mute);font-size:12px;margin-top:2px;overflow-wrap:anywhere}.dtbl .tt small:empty{display:none}
 .dtbl .od{color:var(--burg);font-weight:800}.dtbl .mst,.dtbl td:nth-child(5){white-space:nowrap}.dtbl .mob{display:none}
 .tag.Rich{background:light-dark(#dbe7ff,#1b2c55)}.tag.Rob{background:light-dark(#ffe9c7,#4a3510)}
+/* sticky-note view of the to-do list (Ken 12/17) */
+.todobar .tdv{margin-left:auto}
+.board{padding:4px 0 16px}
+.pinh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 10px;padding:5px 10px;background:var(--ink);color:var(--bg)}
+.pinh em{font-style:normal;font-weight:700;opacity:.7;margin-left:8px;text-transform:none;letter-spacing:0}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px;padding:6px 6px 10px}
+.pin{position:relative;aspect-ratio:1;min-height:190px;padding:26px 16px 14px;color:#2b2a1f;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:linear-gradient(160deg,#fff9a8 0%,#fff176 45%,#fbe75b 100%);transform:rotate(var(--r,0deg));transform-origin:50% 0;box-shadow:0 1px 1px rgba(0,0,0,.15),0 10px 14px -6px rgba(0,0,0,.35),inset 0 -14px 18px -14px rgba(120,90,0,.35);border-bottom-right-radius:60px 8px;transition:transform .15s ease,box-shadow .15s ease}
+.pin::before{content:"";position:absolute;top:-6px;left:50%;width:74px;height:22px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.pin::after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:linear-gradient(135deg,#e8d34a 0%,#d9c13a 48%,rgba(0,0,0,.18) 50%,transparent 52%);border-top-left-radius:4px;box-shadow:-2px -2px 4px rgba(0,0,0,.12)}
+@media(hover:hover){.pin:hover{transform:rotate(0deg) translateY(-4px) scale(1.03);box-shadow:0 2px 2px rgba(0,0,0,.15),0 18px 22px -8px rgba(0,0,0,.4),inset 0 -14px 18px -14px rgba(120,90,0,.35);z-index:2}}
+.pin:focus-visible{outline:3px solid var(--em);outline-offset:4px}
+.pin b{font:700 18px/1.2 "Marker Felt","Segoe Print","Bradley Hand","Comic Sans MS",cursive;overflow-wrap:anywhere;padding-right:24px}
+.pin p{margin:0;font-size:13px;line-height:1.35;color:#4a4630;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.pin footer{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;font-weight:700;color:#5b5534;padding-right:22px}
+.pin footer .tag{font-size:12px;padding:1px 7px;background:rgba(255,255,255,.55);color:#2b2a1f}
+.pin footer .tag.Rich{background:#c9dbff}.pin footer .tag.Rob{background:#ffd9a0}.pin footer .tag.Ken{background:#cfe5d2}
+.pin .odd{color:#a3182b}
+.pin.od{box-shadow:0 1px 1px rgba(0,0,0,.15),0 10px 14px -6px rgba(0,0,0,.35),inset 0 0 0 3px rgba(163,24,43,.55),inset 0 -14px 18px -14px rgba(120,90,0,.35)}
+.pin .nck{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:2px solid #5b5534;background:rgba(255,255,255,.4);color:#1f4d3a;font-weight:900;font-size:15px;line-height:1;padding:0;display:grid;place-items:center;z-index:1}
+.pin.done{filter:saturate(.45);opacity:.75}.pin.done b{text-decoration:line-through}.pin.done .nck{background:#1f4d3a;border-color:#1f4d3a;color:#fff}
+@media(max-width:700px){.todobar .tdv{margin-left:0}.pins{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;padding:4px 2px 8px}.pin{min-height:150px;padding:22px 10px 10px}.pin b{font-size:15px}.pin p{-webkit-line-clamp:3;font-size:12px}.pin footer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.pin{transition:none}}
 /* To-Do tab calendar (Ken 12/17) */
 .tdlay{container-type:inline-size}
 .tdin{display:grid;gap:16px;align-items:start}
@@ -654,6 +676,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <div class="bar todobar"><button class="btn pri" id="addt">Add to-do</button>
       <div class="seg" id="tdw"><button data-w="all" aria-pressed="true">Everyone</button><button data-w="Rich">Rich</button><button data-w="Ken">Ken</button><button data-w="Rob">Rob</button></div>
       <label class="chk"><input type="checkbox" id="tdone"> Show done</label>
+      <div class="seg tdv" id="tdv" role="group" aria-label="To-do view"><button data-tv="table" aria-pressed="true">Table</button><button data-tv="notes" aria-pressed="false">Sticky notes</button></div>
     </div>
     </div>
     <div class="tdlay"><div class="tdin"><div id="todos"></div><aside id="tcal" aria-label="Calendar"></aside></div></div>
@@ -938,7 +961,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.3';
+const BUILD='2026-12-17.4';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -956,8 +979,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let cfg=LS.get('pw-cfg',null);
 let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
 let Y=CY,M=CM,busy=0;
-const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false,showH:false},LS.get('pw-ui',{}));
-const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone,showH:st.showH});
+const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false,tv:'table',showH:false},LS.get('pw-ui',{}));
+const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone,tv:st.tv,showH:st.showH});
 
 /* ---------- GitHub storage ---------- */
 const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
@@ -1126,7 +1149,7 @@ function renderTaxes(){
 
 const PEOPLE=['Rich','Ken','Rob'];
 function renderTodos(){
-  $$('#tdw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===st.tw));$('#tdone').checked=st.tdone;
+  $$('#tdw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===st.tw));$$('#tdv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===(st.tv||'table')));$('#tdone').checked=st.tdone;
   const T=(data.todos||[]).filter(t=>st.tw==='all'||t.who===st.tw);
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at);
   const done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
@@ -1143,7 +1166,22 @@ function renderTodos(){
     const o=open.filter(t=>!PEOPLE.includes(t.who));if(o.length)h+=grp('Unassigned',o.length+' open')+o.map(row).join('')}
   else if(open.length)h+=grp(st.tw,open.length+' open')+open.map(row).join('');
   if(st.tdone&&done.length)h+=grp('Done',done.length)+done.map(row).join('');
-  if(h)h=`<div class="scroll"><table class="stbl mtbl dtbl"><thead><tr><th class="c">Done</th><th>To-do</th><th>Who</th><th>Unit</th><th>Due</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+  if(st.tv==='notes'){
+    const note=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0;
+      let hsh=0;for(const c of String(t.i))hsh=(hsh*31+c.charCodeAt(0))|0;const rot=((Math.abs(hsh)%7)-3)*0.8;
+      const ev=t.ev&&(data.events||[]).find(e=>e.i===t.ev);
+      return `<div class="pin${t.done?' done':''}${od||td?' od':''}" style="--r:${rot}deg" data-td="${esc(t.i)}" tabindex="0" role="button" aria-label="${esc(t.t)}"><button class="nck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}">${t.done?'✓':''}</button>
+        <b>${esc(t.t)}</b>${t.n?`<p>${esc(String(t.n).slice(0,220))}</p>`:''}
+        <footer><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span>${t.due?`<span class="${od||td?'odd':''}">${od?'Overdue · ':td?'Today · ':''}${esc(fmtD(t.due))}</span>`:''}${u?`<span>${esc(u.name)}</span>`:''}${ev?`<span title="${esc(ev.t)}">📅 ${esc(fmtD(ev.d))}</span>`:''}${t.done&&t.doneBy?`<span>done by ${esc(t.doneBy)}</span>`:''}</footer></div>`};
+    const board=(l,n,list)=>`<h3 class="pinh">${esc(l)}<em>${n}</em></h3><div class="pins">${list.map(note).join('')}</div>`;
+    let b='';
+    if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)b+=board(w,g.length+' open',g)}
+      const o=open.filter(t=>!PEOPLE.includes(t.who));if(o.length)b+=board('Unassigned',o.length+' open',o)}
+    else if(open.length)b+=board(st.tw,open.length+' open',open);
+    if(st.tdone&&done.length)b+=board('Done',done.length,done);
+    h=b?`<div class="board">${b}</div>`:'';
+  }
+  else if(h)h=`<div class="scroll"><table class="stbl mtbl dtbl"><thead><tr><th class="c">Done</th><th>To-do</th><th>Who</th><th>Unit</th><th>Due</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   if(!open.length)h=`<div class="card" style="margin:8px 0"><p style="margin:0"><b>Nothing open${st.tw==='all'?'':' for '+esc(st.tw)}.</b></p><p class="note" style="margin:4px 0 0">Tap Add to-do to create one${done.length&&!st.tdone?', or check Show done to see '+done.length+' finished':''}.</p></div>`+h;
   $('#todos').innerHTML=h;
   renderCal();
@@ -1186,6 +1224,8 @@ async function toggleTodo(id){
 $('#todos').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){toggleTodo(c.dataset.ck);return}const o=e.target.closest('[data-td]');if(o)openTodo(o.dataset.td)});
 $('#tdw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;st.tw=b.dataset.w;keep();renderTodos()});
 $('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
+$('#tdv').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;st.tv=b.dataset.tv;keep();renderTodos()});
+$('#todos').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pin[data-td]')){e.preventDefault();openTodo(e.target.dataset.td)}});
 
 /* ---------- calendar (To-Do tab, syncs with the Parkway Associates Google Calendar) ---------- */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
