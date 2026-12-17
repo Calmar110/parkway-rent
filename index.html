@@ -242,6 +242,23 @@ dialog .body{padding:16px 20px 20px}
 .calsync a{color:var(--em);font-weight:700}
 .calg .ces{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%}
 @media(max-width:700px){.calg .ces{flex-direction:row;flex-wrap:wrap;gap:2px;justify-content:center}}
+.calv{margin:0 0 6px;width:max-content;max-width:100%}
+.calv button{min-height:32px;font-size:13px;padding:0 14px}
+.calw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cwd{border-right:1px solid var(--line);min-height:260px;padding:0 0 6px}.cwd:last-child{border-right:0}
+.cwd.sel{box-shadow:inset 0 0 0 2px var(--em)}
+.cwh{display:flex;flex-direction:column;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:4px 0;font:inherit;color:inherit;cursor:pointer}
+.cwh span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.cwh b{font-size:15px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%}
+.cwd.today .cwh b{background:var(--burg);color:#fff}
+@media(hover:hover){.cwh:hover{background:var(--soft)}}
+.cwd ul{list-style:none;margin:0;padding:3px}
+.cwd .cai{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 3px;font-size:12px}
+.cwd .cai .k{display:none}.cwd .cai .tm{font-size:11px}.cwd .cai b{font-size:12px}.cwd .cai small{font-size:11px}
+.cday{border-top:0}.cday ul{margin:0}
+.clist h4{margin:10px 0 2px!important}.clist h4.tdy button{color:var(--burg)}
+.cgo{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+@media(hover:hover){.cgo:hover{text-decoration:underline}}
+@media(max-width:700px){.calv{width:100%}.calv button{flex:1}.calw{grid-template-columns:1fr}.cwd{min-height:0;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start}.cwh{border-bottom:0;border-right:1px solid var(--line);height:100%;justify-content:flex-start}.cwd .cai{grid-template-columns:62px minmax(0,1fr);gap:8px}.cwd .cai .tm{font-size:12px}.cwd .cai b{font-size:14px}}
 .elk{display:flex;gap:6px;flex-wrap:wrap}.elk select{flex:1 1 180px}
 #ef .etm[hidden]{display:none}
 @media(max-width:700px){.calg .cd{min-height:48px;align-items:center}.calg .ce{width:6px;height:6px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--em)}.calg .ce.rm{background:var(--brass)}.calg .ce.td{background:var(--mute)}.calg .ce.more{display:none}.calh .ab{flex:1}}
@@ -921,7 +938,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.1';
+const BUILD='2026-12-17.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1178,42 +1195,80 @@ const evList=()=>[...(data.events||[])].sort((a,b)=>String(a.d).localeCompare(St
 const evOn=(e,ymd)=>e.d<=ymd&&ymd<=(e.d2&&e.d2>e.d?e.d2:e.d);
 const evTime=e=>e.s?fmtT(e.s)+(e.e?'–'+fmtT(e.e):''):'All day';
 const linkedTodos=id=>(data.todos||[]).filter(t=>t.ev===id);
-const cs={m:today().slice(0,7),sel:today()};
+const cs={m:today().slice(0,7),sel:today(),v:['month','week','day','list'].includes(LS.get('pw-calv','month'))?LS.get('pw-calv','month'):'month'};
+const CALV=[['month','Month'],['week','Week'],['day','Day'],['list','List']];
 function calItems(ymd){
   const ev=evList().filter(e=>evOn(e,ymd));
   const td=(data.todos||[]).filter(t=>!t.done&&t.due===ymd&&(st.tw==='all'||t.who===st.tw));
   return {ev,td};
 }
+const calSub=e=>{const lt=linkedTodos(e.i).length;return [e.unit&&(ent(data,e.unit)||{}).name,lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ')};
+const calEvItem=(e,tm)=>{const sub=calSub(e);return `<li><button type="button" class="cai" data-cev="${esc(e.i)}"><span class="tm">${esc(tm||evTime(e))}</span><span><b>${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="k${e.kind==='reminder'?' rm':''}">${e.kind==='reminder'?'Reminder':'Event'}</span></button></li>`};
+const calTdItem=(t,tm)=>`<li><button type="button" class="cai" data-ctd="${esc(t.i)}"><span class="tm">${esc(tm||'Due')}</span><span><b>${esc(t.t)}</b><small>${esc(t.who||'Unassigned')}${t.unit?' · '+esc((ent(data,t.unit)||{}).name||''):''}</small></span><span class="k td">To-do</span></button></li>`;
+const calDayList=(ymd,emptyTxt)=>{const {ev,td}=calItems(ymd);return ev.length||td.length?`<ul>${ev.map(e=>calEvItem(e)).join('')}${td.map(t=>calTdItem(t)).join('')}</ul>`:(emptyTxt==null?'':`<p class="empty">${emptyTxt}</p>`)};
+const weekStart=ymd=>{const d=pd(ymd);d.setDate(d.getDate()-d.getDay());return iso(d)};
+function calComing(from,days,n){
+  const lim=addDays(from,days),up=[];
+  evList().filter(e=>e.d>from&&e.d<=lim).forEach(e=>up.push({d:e.d,s:e.s||'',h:calEvItem(e,fmtD(e.d))}));
+  (data.todos||[]).filter(t=>!t.done&&t.due>from&&t.due<=lim&&(st.tw==='all'||t.who===st.tw)).forEach(t=>up.push({d:t.due,s:'~',h:calTdItem(t,fmtD(t.due))}));
+  up.sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s));
+  return `<h4>Coming up</h4>`+(up.length?`<ul>${up.slice(0,n).map(x=>x.h).join('')}</ul>`:`<p class="empty">Nothing in the next ${days} days.</p>`);
+}
 function renderCal(){
   const el=$('#tcal');if(!el)return;
-  const [y,m]=cs.m.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay()),tdy=today();
-  let g=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
-  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const ymd=iso(d);
-    if(k===35&&d.getMonth()!==m-1)break;
-    const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(t.who)}">☐ ${esc(t.t)}</i>`)];
-    const vis=all.length>3?all.slice(0,2).concat(`<i class="ce more">+${all.length-2} more</i>`):all;
-    const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(all.length?', '+all.length+' item'+(all.length>1?'s':''):'');
-    g+=`<button type="button" class="cd${d.getMonth()!==m-1?' out':''}${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}" data-cday="${ymd}" aria-label="${esc(lbl)}" aria-pressed="${ymd===cs.sel}"><span class="dn">${d.getDate()}</span><span class="ces">${vis.join('')}</span></button>`}
-  const item=e=>{const lt=linkedTodos(e.i).length,sub=[e.unit&&(ent(data,e.unit)||{}).name,lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ');
-    return `<li><button type="button" class="cai" data-cev="${esc(e.i)}"><span class="tm">${esc(evTime(e))}</span><span><b>${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="k${e.kind==='reminder'?' rm':''}">${e.kind==='reminder'?'Reminder':'Event'}</span></button></li>`};
-  const titem=(t,ymd)=>`<li><button type="button" class="cai" data-ctd="${esc(t.i)}"><span class="tm">${ymd?esc(fmtD(ymd)):'Due'}</span><span><b>${esc(t.t)}</b><small>${esc(t.who||'Unassigned')}${t.unit?' · '+esc((ent(data,t.unit)||{}).name||''):''}</small></span><span class="k td">To-do</span></button></li>`;
-  const sel=calItems(cs.sel),selD=pd(cs.sel);
-  let ag=`<h4>${esc(selD.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</h4>`;
-  ag+=sel.ev.length||sel.td.length?`<ul>${sel.ev.map(item).join('')}${sel.td.map(t=>titem(t)).join('')}</ul>`:`<p class="empty">Nothing on this day. Use + Event or + Reminder to add one.</p>`;
-  const lim=addDays(cs.sel,60),up=[];
-  evList().filter(e=>e.d>cs.sel&&e.d<=lim).forEach(e=>up.push({d:e.d,s:e.s||'',h:item(e).replace('<span class="tm">'+esc(evTime(e)),'<span class="tm">'+esc(fmtD(e.d)))}));
-  (data.todos||[]).filter(t=>!t.done&&t.due>cs.sel&&t.due<=lim&&(st.tw==='all'||t.who===st.tw)).forEach(t=>up.push({d:t.due,s:'~',h:titem(t,t.due)}));
-  up.sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s));
-  ag+=`<h4>Coming up</h4>`+(up.length?`<ul>${up.slice(0,10).map(x=>x.h).join('')}</ul>`:`<p class="empty">Nothing in the next 60 days.</p>`);
+  const v=cs.v,tdy=today(),selD=pd(cs.sel);
+  const [y,m]=cs.m.split('-').map(Number);
+  const longDay=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  let title='',body='',ag='';
+  if(v==='month'){
+    title=FULL[m-1]+' '+y;
+    const first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay());
+    let g=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+    for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const ymd=iso(d);
+      if(k===35&&d.getMonth()!==m-1)break;
+      const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(t.who)}">☐ ${esc(t.t)}</i>`)];
+      const vis=all.length>3?all.slice(0,2).concat(`<i class="ce more">+${all.length-2} more</i>`):all;
+      const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(all.length?', '+all.length+' item'+(all.length>1?'s':''):'');
+      g+=`<button type="button" class="cd${d.getMonth()!==m-1?' out':''}${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}" data-cday="${ymd}" aria-label="${esc(lbl)}" aria-pressed="${ymd===cs.sel}"><span class="dn">${d.getDate()}</span><span class="ces">${vis.join('')}</span></button>`}
+    body=`<div class="calg">${g}</div>`;
+    ag=`<h4>${esc(longDay(selD))}</h4>`+calDayList(cs.sel,'Nothing on this day. Use + Event or + Reminder to add one.')+calComing(cs.sel,60,10);
+  }else if(v==='week'){
+    const ws=weekStart(cs.sel),we=addDays(ws,6),a=pd(ws),z=pd(we);
+    title=MON[a.getMonth()]+' '+a.getDate()+(a.getFullYear()!==z.getFullYear()?', '+a.getFullYear():'')+' – '+(a.getMonth()!==z.getMonth()?MON[z.getMonth()]+' ':'')+z.getDate()+', '+z.getFullYear();
+    let w='';for(let k=0;k<7;k++){const ymd=addDays(ws,k),d=pd(ymd);
+      w+=`<div class="cwd${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}"><button type="button" class="cwh" data-cgo="${ymd}" aria-label="Open ${esc(longDay(d))}"><span>${DOW[k]}</span><b>${d.getDate()}</b></button>${calDayList(ymd,'')}</div>`}
+    body=`<div class="calw">${w}</div>`;
+  }else if(v==='day'){
+    title=selD.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+    body=`<div class="cagd cday">${calDayList(cs.sel,'Nothing on this day. Use + Event or + Reminder to add one.')}</div>`;
+    ag=calComing(cs.sel,30,8);
+  }else{
+    title=FULL[m-1]+' '+y;
+    const last=new Date(y,m,0).getDate();let l='';
+    for(let k=1;k<=last;k++){const ymd=cs.m+'-'+String(k).padStart(2,'0'),h=calDayList(ymd,null);
+      if(h)l+=`<h4 class="${ymd===tdy?'tdy':''}"><button type="button" class="cgo" data-cgo="${ymd}">${esc(pd(ymd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${ymd===tdy?' · Today':''}</button></h4>`+h}
+    body=`<div class="cagd clist">${l||'<p class="empty">Nothing this month. Use + Event or + Reminder to add one.</p>'}</div>`;
+  }
+  const unit={month:'month',week:'week',day:'day',list:'month'}[v];
   const pend=(data.events||[]).filter(e=>!e.ro&&!e.g).length,cy=data.calSync;
-  const sync=cy?`Synced with Google Calendar “${esc(cy.name||'Parkway Associates')}” every 5 minutes, both ways.${pend?` ${pend} waiting for the next sync.`:''} <a href="https://calendar.google.com/calendar/r/month/${y}/${m}/1" target="_blank" rel="noopener">Open Google Calendar</a>`
+  const gv={month:'month',week:'week',day:'day',list:'agenda'}[v],[gy,gm,gd]=cs.sel.split('-').map(Number);
+  const sync=cy?`Synced with Google Calendar “${esc(cy.name||'Parkway Associates')}” every 5 minutes, both ways.${pend?` ${pend} waiting for the next sync.`:''} <a href="https://calendar.google.com/calendar/r/${gv}/${gy}/${gm}/${gd}" target="_blank" rel="noopener">Open Google Calendar</a>`
     :`Not linked to Google Calendar yet${pend?` (${pend} waiting)`:''}. The updated sync script creates the “Parkway Associates” calendar the first time it runs.`;
-  el.innerHTML=`<div class="cal"><div class="calh"><button type="button" class="nb" data-cm="-1" aria-label="Previous month">‹</button><b>${FULL[m-1]} ${y}</b><button type="button" class="nb" data-cm="1" aria-label="Next month">›</button><button type="button" class="tb" data-cm="0">Today</button><span class="sp"></span><button type="button" class="ab" data-cadd="event">+ Event</button><button type="button" class="ab rm" data-cadd="reminder">+ Reminder</button></div>
-    <div class="calg">${g}</div><div class="cagd">${ag}</div><p class="note calsync">${sync}</p></div>`;
+  el.innerHTML=`<div class="calv seg" role="group" aria-label="Calendar view">${CALV.map(([k,l])=>`<button type="button" data-cv="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>
+    <div class="cal cal-${v}"><div class="calh"><button type="button" class="nb" data-cm="-1" aria-label="Previous ${unit}">‹</button><b>${esc(title)}</b><button type="button" class="nb" data-cm="1" aria-label="Next ${unit}">›</button><button type="button" class="tb" data-cm="0">Today</button><span class="sp"></span><button type="button" class="ab" data-cadd="event">+ Event</button><button type="button" class="ab rm" data-cadd="reminder">+ Reminder</button></div>
+    ${body}${ag?`<div class="cagd">${ag}</div>`:''}<p class="note calsync">${sync}</p></div>`;
+}
+function calMove(n){
+  if(cs.v==='week')cs.sel=addDays(cs.sel,7*n);
+  else if(cs.v==='day')cs.sel=addDays(cs.sel,n);
+  else{const[y,m]=cs.m.split('-').map(Number),d=new Date(y,m-1+n,1);cs.m=iso(d).slice(0,7);cs.sel=cs.m===today().slice(0,7)?today():cs.m+'-01'}
+  cs.m=cs.sel.slice(0,7);
 }
 $('#tcal').addEventListener('click',e=>{
-  const b=e.target.closest('[data-cm],[data-cday],[data-cadd],[data-cev],[data-ctd]');if(!b)return;const D=b.dataset;
-  if(D.cm!=null){if(D.cm==='0'){cs.m=today().slice(0,7);cs.sel=today()}else{const[y,m]=cs.m.split('-').map(Number),d=new Date(y,m-1+ +D.cm,1);cs.m=iso(d).slice(0,7);if(cs.sel.slice(0,7)!==cs.m)cs.sel=cs.m===today().slice(0,7)?today():cs.m+'-01'}renderCal();return}
+  const b=e.target.closest('[data-cv],[data-cm],[data-cday],[data-cgo],[data-cadd],[data-cev],[data-ctd]');if(!b)return;const D=b.dataset;
+  if(D.cv){cs.v=D.cv;LS.set('pw-calv',cs.v);cs.m=cs.sel.slice(0,7);renderCal();return}
+  if(D.cm!=null){if(D.cm==='0'){cs.sel=today();cs.m=cs.sel.slice(0,7)}else calMove(+D.cm);renderCal();return}
+  if(D.cgo){cs.sel=D.cgo;cs.m=D.cgo.slice(0,7);cs.v='day';LS.set('pw-calv','day');renderCal();return}
   if(D.cday){if(cs.sel===D.cday&&e.detail>1){openEvent(null,{d:D.cday});return}cs.sel=D.cday;if(D.cday.slice(0,7)!==cs.m)cs.m=D.cday.slice(0,7);renderCal();const c=$(`#tcal [data-cday="${D.cday}"]`);if(c)c.focus();return}
   if(D.cadd){openEvent(null,{kind:D.cadd,d:cs.sel});return}
   if(D.cev){openEvent(D.cev);return}
