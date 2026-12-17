@@ -189,6 +189,7 @@ dialog .body{padding:16px 20px 20px}
 .row .last{display:block;font-size:13px;color:var(--ink);margin-top:4px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:760px){#tsum,#plsum{grid-template-columns:repeat(3,1fr)}#tsum>div:nth-child(3),#plsum>div:nth-child(3){display:block}#tsum strong,#plsum strong{font-size:18px}}
 .f label.chk{display:flex;font-weight:500}
+.f fieldset.dwho{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;column-gap:16px;align-items:center}.f .dwho legend{padding:0;font-size:14px;font-weight:700;margin-bottom:4px}
 .f .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;-webkit-appearance:auto;appearance:auto}
 .dtbl td{vertical-align:middle}.dtbl th.c,.dtbl td.c{width:44px;padding:0 0 0 6px;text-align:center}
 .dtbl .ck{width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;padding:0;cursor:pointer}
@@ -537,6 +538,7 @@ div.sec{display:contents}h4.sh{display:none}
   dialog.side .f{gap:7px 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
   dialog.side .f label{font-size:12px;gap:2px;color:var(--mute)}
   dialog.side .f label.chk{color:var(--ink);font-size:13px}
+  dialog.side .f .dwho legend{font-size:12px}
   dialog.side .f input,dialog.side .f select,dialog.side .f textarea{min-height:32px;padding:4px 8px;border-width:1px;border-radius:0;font-size:14px;color:var(--ink)}
   dialog.side .f select{padding-right:28px;background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px}
   dialog.side .f .chk input,dialog.side .uhidl input{width:16px!important;height:16px!important;min-height:0!important}
@@ -920,7 +922,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
   <header><button type="button" class="sidex" data-close="dd" aria-label="Close panel">×</button><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
   <form class="body f" id="df">
     <div class="sec"><h4 class="sh">Task</h4><label class="w">What needs doing<textarea id="dt" rows="2" required maxlength="500"></textarea></label>
-    <label>Assigned to<select id="dw"><option>Rich</option><option>Ken</option><option>Rob</option></select></label>
+    <fieldset class="dwho" id="dw"><legend>Assigned to</legend><label class="chk"><input type="checkbox" name="dw" value="Rich"> Rich</label><label class="chk"><input type="checkbox" name="dw" value="Ken"> Ken</label><label class="chk"><input type="checkbox" name="dw" value="Rob"> Rob</label></fieldset>
     <label>Due date<input type="date" id="ddue"></label>
     <label class="w">Unit (optional)<select id="du"></select></label>
     <label class="w">Details<textarea id="dn" rows="3" maxlength="2000"></textarea></label>
@@ -995,7 +997,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.10';
+const BUILD='2026-12-17.11';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1190,10 +1192,14 @@ function renderTaxes(){
   $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
 }
 
-const PEOPLE=['Rich','Ken','Rob'],NCOL=['yellow','pink','blue','green','orange','purple'];
+const PEOPLE=['Rich','Ken','Rob'];
+// t.who is one name or several joined with ", " (e.g. "Rich, Ken").
+const whoL=t=>String((t&&t.who)||'').split(/\s*,\s*/).filter(Boolean),hasWho=(t,w)=>whoL(t).includes(w),noWho=t=>!whoL(t).some(w=>PEOPLE.includes(w));
+const whoTags=t=>{const L=whoL(t);return L.length?L.map(w=>`<span class="tag ${esc(w)}">${esc(w)}</span>`).join(' '):'<span class="tag">—</span>'};
+const NCOL=['yellow','pink','blue','green','orange','purple'];
 function renderTodos(){
   $$('#tdw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===st.tw));$$('#tdv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===(st.tv||'table')));$('#tdone').checked=st.tdone;
-  const T=(data.todos||[]).filter(t=>st.tw==='all'||t.who===st.tw);
+  const T=(data.todos||[]).filter(t=>st.tw==='all'||hasWho(t,st.tw));
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at);
   const done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const row=t=>{const u=uLbl(t.unit),k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0,soon=!t.done&&k>0&&k<=7;
@@ -1201,11 +1207,11 @@ function renderTodos(){
     const stc=t.done?'<span class="mst full">Done</span>':od?'<span class="mst due">Overdue</span>':td?'<span class="mst due">Due today</span>':soon?'<span class="mst part">Due soon</span>':'<span class="mst none">Open</span>';
     const rest=[t.done&&t.doneBy?'done by '+esc(t.doneBy):'',t.n?esc(String(t.n).split('\n')[0].slice(0,90)):''].filter(Boolean).join(' · ');
     const sub=(u?`<span class="mob">${esc(u.name)}${rest?' · ':''}</span>`:'')+rest;
-    return `<tr class="${t.done?'done':od||td?'k-od':soon?'k-soon':''}" data-td="${esc(t.i)}" tabindex="0"><td class="c"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button></td><td class="tt"><b>${esc(t.t)}</b><small>${sub}</small></td><td><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span></td><td>${uCell(t.unit)}</td><td>${dueTxt}</td><td>${stc}</td></tr>`};
+    return `<tr class="${t.done?'done':od||td?'k-od':soon?'k-soon':''}" data-td="${esc(t.i)}" tabindex="0"><td class="c"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button></td><td class="tt"><b>${esc(t.t)}</b><small>${sub}</small></td><td class="whos">${whoTags(t)}</td><td>${uCell(t.unit)}</td><td>${dueTxt}</td><td>${stc}</td></tr>`};
   const grp=(l,n)=>`<tr class="mgrp"><td colspan="6">${esc(l)}<em>${n}</em></td></tr>`;
   let h='';
-  if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=grp(w,g.length+' open')+g.map(row).join('')}
-    const o=open.filter(t=>!PEOPLE.includes(t.who));if(o.length)h+=grp('Unassigned',o.length+' open')+o.map(row).join('')}
+  if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>hasWho(t,w));if(g.length)h+=grp(w,g.length+' open')+g.map(row).join('')}
+    const o=open.filter(noWho);if(o.length)h+=grp('Unassigned',o.length+' open')+o.map(row).join('')}
   else if(open.length)h+=grp(st.tw,open.length+' open')+open.map(row).join('');
   if(st.tdone&&done.length)h+=grp('Done',done.length)+done.map(row).join('');
   if(st.tv==='notes'){
@@ -1214,11 +1220,11 @@ function renderTodos(){
       const ev=t.ev&&(data.events||[]).find(e=>e.i===t.ev);
       return `<div class="pin${t.done?' done':''}${od||td?' od':''}${NCOL.includes(t.c)&&t.c!=='yellow'?' c-'+t.c:''}" style="--r:${rot}deg" data-td="${esc(t.i)}" tabindex="0" role="button" aria-label="${esc(t.t)}"><button class="nck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}">${t.done?'✓':''}</button>
         <b>${esc(t.t)}</b>${t.n?`<p>${esc(String(t.n).slice(0,220))}</p>`:''}
-        <footer><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span>${t.due?`<span class="${od||td?'odd':''}">${od?'Overdue · ':td?'Today · ':''}${esc(fmtD(t.due))}</span>`:''}${u?`<span>${esc(u.name)}</span>`:''}${ev?`<span title="${esc(ev.t)}">📅 ${esc(fmtD(ev.d))}</span>`:''}${t.done&&t.doneBy?`<span>done by ${esc(t.doneBy)}</span>`:''}</footer></div>`};
+        <footer>${whoTags(t)}${t.due?`<span class="${od||td?'odd':''}">${od?'Overdue · ':td?'Today · ':''}${esc(fmtD(t.due))}</span>`:''}${u?`<span>${esc(u.name)}</span>`:''}${ev?`<span title="${esc(ev.t)}">📅 ${esc(fmtD(ev.d))}</span>`:''}${t.done&&t.doneBy?`<span>done by ${esc(t.doneBy)}</span>`:''}</footer></div>`};
     const board=(l,n,list)=>`<h3 class="pinh">${esc(l)}<em>${n}</em></h3><div class="pins">${list.map(note).join('')}</div>`;
     let b='';
-    if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)b+=board(w,g.length+' open',g)}
-      const o=open.filter(t=>!PEOPLE.includes(t.who));if(o.length)b+=board('Unassigned',o.length+' open',o)}
+    if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>hasWho(t,w));if(g.length)b+=board(w,g.length+' open',g)}
+      const o=open.filter(noWho);if(o.length)b+=board('Unassigned',o.length+' open',o)}
     else if(open.length)b+=board(st.tw,open.length+' open',open);
     if(st.tdone&&done.length)b+=board('Done',done.length,done);
     h=b?`<div class="board">${b}</div>`:'';
@@ -1233,7 +1239,7 @@ function openTodo(id,pre){
   todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken'),...(pre||{})};
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
   $('#du').innerHTML=unitOpts(t.unit);
-  $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
+  $('#dt').value=t.t||'';$$('#dw input').forEach(c=>c.checked=hasWho(t,c.value));$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
   {const c=NCOL.includes(t.c)?t.c:'yellow';$$('#df [name=dcol]').forEach(r=>r.checked=r.value===c)}
   const evs=evList().filter(e=>!e.ro&&(e.i===t.ev||(e.d2||e.d)>=addDays(today(),-7)));
   $('#dev').innerHTML='<option value="">None</option><option value="new">+ New calendar event on the due date</option>'+evs.map(e=>`<option value="${esc(e.i)}">${esc(fmtD(e.d))}${e.s?' '+esc(fmtT(e.s)):''} · ${esc(e.t)}${e.kind==='reminder'?' (reminder)':''}</option>`).join('');
@@ -1246,7 +1252,7 @@ $('#addt').onclick=()=>openTodo(null);
 $('#dclose').onclick=()=>$('#dd').close();
 $('#df').addEventListener('submit',async e=>{e.preventDefault();
   const id=todoE||uid('d'),old=(data.todos||[]).find(x=>x.i===id),done=$('#ddn').checked;
-  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value,c:($('#df [name=dcol]:checked')||{}).value||'yellow'};
+  const f={t:$('#dt').value.trim(),who:$$('#dw input:checked').map(c=>c.value).join(', '),due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value,c:($('#df [name=dcol]:checked')||{}).value||'yellow'};
   if(f.c==='yellow')f.c='';
   if(done&&!old?.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
   if(!done){f.doneBy='';f.doneAt=null}
@@ -1283,7 +1289,7 @@ const cs={m:today().slice(0,7),sel:today(),v:['month','week','day','list'].inclu
 const CALV=[['month','Month'],['week','Week'],['day','Day'],['list','List']];
 function calItems(ymd){
   const ev=evList().filter(e=>evOn(e,ymd));
-  const td=(data.todos||[]).filter(t=>!t.done&&t.due===ymd&&(st.tw==='all'||t.who===st.tw));
+  const td=(data.todos||[]).filter(t=>!t.done&&t.due===ymd&&(st.tw==='all'||hasWho(t,st.tw)));
   return {ev,td};
 }
 const calSub=e=>{const lt=linkedTodos(e.i).length;return [uName(e.unit),lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ')};
@@ -1294,7 +1300,7 @@ const weekStart=ymd=>{const d=pd(ymd);d.setDate(d.getDate()-d.getDay());return i
 function calComing(from,days,n){
   const lim=addDays(from,days),up=[];
   evList().filter(e=>e.d>from&&e.d<=lim).forEach(e=>up.push({d:e.d,s:e.s||'',h:calEvItem(e,fmtD(e.d))}));
-  (data.todos||[]).filter(t=>!t.done&&t.due>from&&t.due<=lim&&(st.tw==='all'||t.who===st.tw)).forEach(t=>up.push({d:t.due,s:'~',h:calTdItem(t,fmtD(t.due))}));
+  (data.todos||[]).filter(t=>!t.done&&t.due>from&&t.due<=lim&&(st.tw==='all'||hasWho(t,st.tw))).forEach(t=>up.push({d:t.due,s:'~',h:calTdItem(t,fmtD(t.due))}));
   up.sort((a,b)=>a.d.localeCompare(b.d)||a.s.localeCompare(b.s));
   return `<h4>Coming up</h4>`+(up.length?`<ul>${up.slice(0,n).map(x=>x.h).join('')}</ul>`:`<p class="empty">Nothing in the next ${days} days.</p>`);
 }
@@ -1310,7 +1316,7 @@ function renderCal(){
     let g=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
     for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const ymd=iso(d);
       if(k===35&&d.getMonth()!==m-1)break;
-      const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(t.who)}">☐ ${esc(t.t)}</i>`)];
+      const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(whoL(t)[0]||'')}">☐ ${esc(t.t)}</i>`)];
       const vis=all.length>3?all.slice(0,2).concat(`<i class="ce more">+${all.length-2} more</i>`):all;
       const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(all.length?', '+all.length+' item'+(all.length>1?'s':''):'');
       g+=`<button type="button" class="cd${d.getMonth()!==m-1?' out':''}${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}" data-cday="${ymd}" aria-label="${esc(lbl)}" aria-pressed="${ymd===cs.sel}"><span class="dn">${d.getDate()}</span><span class="ces">${vis.join('')}</span></button>`}
@@ -1365,7 +1371,7 @@ function fillEvLinks(){
   const T=data.todos||[],L=evLinks.map(i=>T.find(t=>t.i===i)).filter(Boolean),ro=!!(evE&&((data.events||[]).find(x=>x.i===evE)||{}).ro);
   $('#etl').innerHTML=L.length?L.map(t=>`<li><div><b class="${t.done?'dn':''}">${t.done?'✓ ':''}${esc(t.t)}</b><span>${esc(t.who||'Unassigned')}${t.due?' · due '+esc(fmtD(t.due)):''}${t.done?' · done':''}</span></div><button type="button" class="x" data-unlink="${esc(t.i)}" aria-label="Unlink ${esc(t.t)}" ${ro?'hidden':''}>×</button></li>`).join(''):`<li><div><span>No to-dos linked yet.</span></div></li>`;
   const open=T.filter(t=>!t.done&&!evLinks.includes(t.i)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
-  $('#etlk').innerHTML='<option value="">Link a to-do…</option>'+PEOPLE.concat(['']).map(w=>{const g=open.filter(t=>w?t.who===w:!PEOPLE.includes(t.who));return g.length?`<optgroup label="${esc(w||'Unassigned')}">`+g.map(t=>`<option value="${esc(t.i)}">${esc(t.t.slice(0,80))}${t.due?' · '+esc(fmtD(t.due)):''}${t.ev?' (linked elsewhere)':''}</option>`).join('')+'</optgroup>':''}).join('');
+  $('#etlk').innerHTML='<option value="">Link a to-do…</option>'+PEOPLE.concat(['']).map(w=>{const g=open.filter(t=>w?hasWho(t,w):noWho(t));return g.length?`<optgroup label="${esc(w||'Unassigned')}">`+g.map(t=>`<option value="${esc(t.i)}">${esc(t.t.slice(0,80))}${t.due?' · '+esc(fmtD(t.due)):''}${t.ev?' (linked elsewhere)':''}</option>`).join('')+'</optgroup>':''}).join('');
   $('#etlk').disabled=$('#etlb').disabled=ro;$('#etnew').hidden=ro;
 }
 function openEvent(id,pre){
