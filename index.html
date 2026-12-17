@@ -206,9 +206,9 @@ dialog .body{padding:16px 20px 20px}
 .pinh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 10px;padding:5px 10px;background:var(--ink);color:var(--bg)}
 .pinh em{font-style:normal;font-weight:700;opacity:.7;margin-left:8px;text-transform:none;letter-spacing:0}
 .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px;padding:6px 6px 10px}
-.pin{position:relative;aspect-ratio:1;min-height:190px;padding:26px 16px 14px;color:#2b2a1f;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:linear-gradient(160deg,#fff9a8 0%,#fff176 45%,#fbe75b 100%);transform:rotate(var(--r,0deg));transform-origin:50% 0;box-shadow:0 1px 1px rgba(0,0,0,.15),0 10px 14px -6px rgba(0,0,0,.35),inset 0 -14px 18px -14px rgba(120,90,0,.35);border-bottom-right-radius:60px 8px;transition:transform .15s ease,box-shadow .15s ease}
+.pin{position:relative;aspect-ratio:1;min-height:190px;padding:26px 16px 14px;color:#2b2a1f;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow:hidden;--n1:#fff9a8;--n2:#fff176;--n3:#fbe75b;--nk:#e8d34a;--nk2:#d9c13a;background:linear-gradient(160deg,var(--n1) 0%,var(--n2) 45%,var(--n3) 100%);transform:rotate(var(--r,0deg));transform-origin:50% 0;box-shadow:0 1px 1px rgba(0,0,0,.15),0 10px 14px -6px rgba(0,0,0,.35),inset 0 -14px 18px -14px rgba(120,90,0,.35);border-bottom-right-radius:60px 8px;transition:transform .15s ease,box-shadow .15s ease}
 .pin::before{content:"";position:absolute;top:-6px;left:50%;width:74px;height:22px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.pin::after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:linear-gradient(135deg,#e8d34a 0%,#d9c13a 48%,rgba(0,0,0,.18) 50%,transparent 52%);border-top-left-radius:4px;box-shadow:-2px -2px 4px rgba(0,0,0,.12)}
+.pin::after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:linear-gradient(135deg,var(--nk) 0%,var(--nk2) 48%,rgba(0,0,0,.18) 50%,transparent 52%);border-top-left-radius:4px;box-shadow:-2px -2px 4px rgba(0,0,0,.12)}
 @media(hover:hover){.pin:hover{transform:rotate(0deg) translateY(-4px) scale(1.03);box-shadow:0 2px 2px rgba(0,0,0,.15),0 18px 22px -8px rgba(0,0,0,.4),inset 0 -14px 18px -14px rgba(120,90,0,.35);z-index:2}}
 .pin:focus-visible{outline:3px solid var(--em);outline-offset:4px}
 .pin b{font:700 18px/1.2 "Marker Felt","Segoe Print","Bradley Hand","Comic Sans MS",cursive;overflow-wrap:anywhere;padding-right:24px}
@@ -222,6 +222,19 @@ dialog .body{padding:16px 20px 20px}
 .pin.done{filter:saturate(.45);opacity:.75}.pin.done b{text-decoration:line-through}.pin.done .nck{background:#1f4d3a;border-color:#1f4d3a;color:#fff}
 @media(max-width:700px){.todobar .tdv{margin-left:0}.pins{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;padding:4px 2px 8px}.pin{min-height:150px;padding:22px 10px 10px}.pin b{font-size:15px}.pin p{-webkit-line-clamp:3;font-size:12px}.pin footer{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.pin{transition:none}}
+.pin.c-pink{--n1:#ffd6e4;--n2:#ffb3cd;--n3:#ff9dbf;--nk:#f08db0;--nk2:#e27ca1}
+.pin.c-blue{--n1:#d6efff;--n2:#b3e0ff;--n3:#97d3fb;--nk:#86c3ec;--nk2:#74b3de}
+.pin.c-green{--n1:#e1fbcf;--n2:#c6f2a6;--n3:#aee88a;--nk:#9bd677;--nk2:#89c566}
+.pin.c-orange{--n1:#ffe4c2;--n2:#ffcc8f;--n3:#ffb870;--nk:#f0a75f;--nk2:#e2974f}
+.pin.c-purple{--n1:#eee0ff;--n2:#dcc4ff;--n3:#cbabfb;--nk:#ba98ec;--nk2:#a986de}
+.ncol{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ncl{font-size:14px;font-weight:700;width:100%}
+.sw{position:relative;cursor:pointer}.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{display:block;width:30px;height:30px;border:2px solid rgba(0,0,0,.25);box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.sw span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sw input:checked+i{outline:3px solid var(--ink);outline-offset:2px}.sw input:focus-visible+i{outline:3px solid var(--em);outline-offset:2px}
+.sw-yellow i{background:#fff176}.sw-pink i{background:#ffb3cd}.sw-blue i{background:#b3e0ff}.sw-green i{background:#c6f2a6}.sw-orange i{background:#ffcc8f}.sw-purple i{background:#dcc4ff}
+dialog.side .ncl{font-size:12px;color:var(--mute)}dialog.side .sw i{width:24px;height:24px}
+
 /* To-Do tab calendar (Ken 12/17) */
 .tdlay{container-type:inline-size}
 .tdin{display:grid;gap:16px;align-items:start}
@@ -891,7 +904,8 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <label>Due date<input type="date" id="ddue"></label>
     <label class="w">Unit (optional)<select id="du"></select></label>
     <label class="w">Details<textarea id="dn" rows="3" maxlength="2000"></textarea></label>
-    <label class="chk w"><input type="checkbox" id="ddn"> Done</label></div>
+    <label class="chk w"><input type="checkbox" id="ddn"> Done</label>
+    <div class="w ncol" role="radiogroup" aria-label="Sticky note color"><span class="ncl">Sticky note color</span><label class="sw sw-yellow" title="Yellow"><input type="radio" name="dcol" value="yellow"><i></i><span>Yellow</span></label><label class="sw sw-pink" title="Pink"><input type="radio" name="dcol" value="pink"><i></i><span>Pink</span></label><label class="sw sw-blue" title="Blue"><input type="radio" name="dcol" value="blue"><i></i><span>Blue</span></label><label class="sw sw-green" title="Green"><input type="radio" name="dcol" value="green"><i></i><span>Green</span></label><label class="sw sw-orange" title="Orange"><input type="radio" name="dcol" value="orange"><i></i><span>Orange</span></label><label class="sw sw-purple" title="Purple"><input type="radio" name="dcol" value="purple"><i></i><span>Purple</span></label></div></div>
     <div class="sec"><h4 class="sh">Calendar</h4><label class="w">Calendar event<select id="dev"></select></label>
     <p class="w note" id="devn">Link this to-do to an event on the Parkway Associates calendar.</p></div>
     <p class="w note" id="dmeta"></p>
@@ -961,7 +975,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.4';
+const BUILD='2026-12-17.5';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1147,7 +1161,7 @@ function renderTaxes(){
   $('#txlist').innerHTML=h||`<p class="empty">No units match.</p>`;
 }
 
-const PEOPLE=['Rich','Ken','Rob'];
+const PEOPLE=['Rich','Ken','Rob'],NCOL=['yellow','pink','blue','green','orange','purple'];
 function renderTodos(){
   $$('#tdw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===st.tw));$$('#tdv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tv===(st.tv||'table')));$('#tdone').checked=st.tdone;
   const T=(data.todos||[]).filter(t=>st.tw==='all'||t.who===st.tw);
@@ -1170,7 +1184,7 @@ function renderTodos(){
     const note=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0;
       let hsh=0;for(const c of String(t.i))hsh=(hsh*31+c.charCodeAt(0))|0;const rot=((Math.abs(hsh)%7)-3)*0.8;
       const ev=t.ev&&(data.events||[]).find(e=>e.i===t.ev);
-      return `<div class="pin${t.done?' done':''}${od||td?' od':''}" style="--r:${rot}deg" data-td="${esc(t.i)}" tabindex="0" role="button" aria-label="${esc(t.t)}"><button class="nck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}">${t.done?'✓':''}</button>
+      return `<div class="pin${t.done?' done':''}${od||td?' od':''}${NCOL.includes(t.c)&&t.c!=='yellow'?' c-'+t.c:''}" style="--r:${rot}deg" data-td="${esc(t.i)}" tabindex="0" role="button" aria-label="${esc(t.t)}"><button class="nck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}">${t.done?'✓':''}</button>
         <b>${esc(t.t)}</b>${t.n?`<p>${esc(String(t.n).slice(0,220))}</p>`:''}
         <footer><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span>${t.due?`<span class="${od||td?'odd':''}">${od?'Overdue · ':td?'Today · ':''}${esc(fmtD(t.due))}</span>`:''}${u?`<span>${esc(u.name)}</span>`:''}${ev?`<span title="${esc(ev.t)}">📅 ${esc(fmtD(ev.d))}</span>`:''}${t.done&&t.doneBy?`<span>done by ${esc(t.doneBy)}</span>`:''}</footer></div>`};
     const board=(l,n,list)=>`<h3 class="pinh">${esc(l)}<em>${n}</em></h3><div class="pins">${list.map(note).join('')}</div>`;
@@ -1192,6 +1206,7 @@ function openTodo(id,pre){
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
   $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
   $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
+  {const c=NCOL.includes(t.c)?t.c:'yellow';$$('#df [name=dcol]').forEach(r=>r.checked=r.value===c)}
   const evs=evList().filter(e=>!e.ro&&(e.i===t.ev||(e.d2||e.d)>=addDays(today(),-7)));
   $('#dev').innerHTML='<option value="">None</option><option value="new">+ New calendar event on the due date</option>'+evs.map(e=>`<option value="${esc(e.i)}">${esc(fmtD(e.d))}${e.s?' '+esc(fmtT(e.s)):''} · ${esc(e.t)}${e.kind==='reminder'?' (reminder)':''}</option>`).join('');
   $('#dev').value=t.ev&&evs.some(e=>e.i===t.ev)?t.ev:'';
@@ -1203,7 +1218,8 @@ $('#addt').onclick=()=>openTodo(null);
 $('#dclose').onclick=()=>$('#dd').close();
 $('#df').addEventListener('submit',async e=>{e.preventDefault();
   const id=todoE||uid('d'),old=(data.todos||[]).find(x=>x.i===id),done=$('#ddn').checked;
-  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value};
+  const f={t:$('#dt').value.trim(),who:$('#dw').value,due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value,c:($('#df [name=dcol]:checked')||{}).value||'yellow'};
+  if(f.c==='yellow')f.c='';
   if(done&&!old?.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
   if(!done){f.doneBy='';f.doneAt=null}
   let nev=null;if(f.ev==='new'){nev={i:uid('e'),t:f.t.split('\n')[0].slice(0,200),d:f.due||today(),d2:'',s:'',e:'',kind:'event',rem:'',unit:f.unit,n:'',by:cfg.name,at:Date.now()};f.ev=nev.i}
