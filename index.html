@@ -295,6 +295,7 @@ dialog.side .ncl{font-size:12px;color:var(--mute)}dialog.side .sw i{width:24px;h
 .cgo{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
 @media(hover:hover){.cgo:hover{text-decoration:underline}}
 @media(max-width:700px){.calv{width:100%}.calv button{flex:1}.calw{grid-template-columns:1fr}.cwd{min-height:0;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start}.cwh{border-bottom:0;border-right:1px solid var(--line);height:100%;justify-content:flex-start}.cwd .cai{grid-template-columns:62px minmax(0,1fr);gap:8px}.cwd .cai .tm{font-size:12px}.cwd .cai b{font-size:14px}}
+option.uo-h{font-weight:700}
 .elk{display:flex;gap:6px;flex-wrap:wrap}.elk select{flex:1 1 180px}
 #ef .etm[hidden]{display:none}
 @media(max-width:700px){.calg .cd{min-height:48px;align-items:center}.calg .ce{width:6px;height:6px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--em)}.calg .ce.rm{background:var(--brass)}.calg .ce.td{background:var(--mute)}.calg .ce.more{display:none}.calh .ab{flex:1}}
@@ -994,7 +995,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.9';
+const BUILD='2026-12-17.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1085,6 +1086,15 @@ const openBills=u=>txBills(u).filter(b=>!b.paidOn);
 const nextDue=u=>{const o=openBills(u)[0];if(o&&o.due)return{d:o.due,a:o.a,b:o};const n=tx(u).next;return n&&n.d?n:null};
 const parcels=()=>[...(data.parcels||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 const ent=(D,id)=>D.units.find(x=>x.id===id)||(D.parcels||[]).find(x=>x.id===id);
+// To-do / event "unit" can also be N/A, All units, or a whole location (loc:<name>).
+const uScope=v=>v==='__na'?{name:'N/A',sub:''}:v==='__all'?{name:'All units',sub:''}:String(v||'').startsWith('loc:')?{name:v.slice(4),sub:'whole location'}:null;
+const uLbl=v=>{if(!v)return null;const x=uScope(v);if(x)return x;const u=ent(data,v);return u?{name:u.name,sub:u.addr||''}:null};
+const uName=v=>(uLbl(v)||{}).name||'';
+const uCell=v=>{const x=uLbl(v);return x?esc(x.name)+(x.sub?' <span class="note">· '+esc(x.sub)+'</span>':''):'—'};
+function unitOpts(cur){
+  const L=locs();if(String(cur||'').startsWith('loc:')&&!L.includes(cur.slice(4)))L.push(cur.slice(4));
+  return '<option value="">None</option><option value="__na">N/A</option><option value="__all" class="uo-h">All units</option>'+L.map(l=>`<option value="loc:${esc(l)}" class="uo-h">${esc(l)} (all)</option>`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===cur)).map(u=>`<option value="${esc(u.id)}">\u00a0\u00a0\u00a0${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')).join('');
+}
 const txPaidIn=(u,y)=>sum(txPays(u).filter(p=>String(p.d).startsWith(y+'-')));
 function txState(u){const n=nextDue(u);if(n&&n.d){const k=daysTo(n.d);return k<0?'over':k<=30?'soon':'later'}return txPaidIn(u,Y)>0?'paid':'none'}
 const fmtStamp=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
@@ -1186,13 +1196,12 @@ function renderTodos(){
   const T=(data.todos||[]).filter(t=>st.tw==='all'||t.who===st.tw);
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at);
   const done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const U=Object.fromEntries(data.units.map(u=>[u.id,u]));
-  const row=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0,soon=!t.done&&k>0&&k<=7;
+  const row=t=>{const u=uLbl(t.unit),k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0,soon=!t.done&&k>0&&k<=7;
     const dueTxt=t.due?`<span class="${od||td?'od':''}">${esc(fmtD(t.due))}</span>`:'—';
     const stc=t.done?'<span class="mst full">Done</span>':od?'<span class="mst due">Overdue</span>':td?'<span class="mst due">Due today</span>':soon?'<span class="mst part">Due soon</span>':'<span class="mst none">Open</span>';
     const rest=[t.done&&t.doneBy?'done by '+esc(t.doneBy):'',t.n?esc(String(t.n).split('\n')[0].slice(0,90)):''].filter(Boolean).join(' · ');
     const sub=(u?`<span class="mob">${esc(u.name)}${rest?' · ':''}</span>`:'')+rest;
-    return `<tr class="${t.done?'done':od||td?'k-od':soon?'k-soon':''}" data-td="${esc(t.i)}" tabindex="0"><td class="c"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button></td><td class="tt"><b>${esc(t.t)}</b><small>${sub}</small></td><td><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span></td><td>${u?esc(u.name)+(u.addr?' <span class="note">· '+esc(u.addr)+'</span>':''):'—'}</td><td>${dueTxt}</td><td>${stc}</td></tr>`};
+    return `<tr class="${t.done?'done':od||td?'k-od':soon?'k-soon':''}" data-td="${esc(t.i)}" tabindex="0"><td class="c"><button class="ck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}"><i></i></button></td><td class="tt"><b>${esc(t.t)}</b><small>${sub}</small></td><td><span class="tag ${esc(t.who)}">${esc(t.who||'—')}</span></td><td>${uCell(t.unit)}</td><td>${dueTxt}</td><td>${stc}</td></tr>`};
   const grp=(l,n)=>`<tr class="mgrp"><td colspan="6">${esc(l)}<em>${n}</em></td></tr>`;
   let h='';
   if(st.tw==='all'){for(const w of PEOPLE){const g=open.filter(t=>t.who===w);if(g.length)h+=grp(w,g.length+' open')+g.map(row).join('')}
@@ -1200,7 +1209,7 @@ function renderTodos(){
   else if(open.length)h+=grp(st.tw,open.length+' open')+open.map(row).join('');
   if(st.tdone&&done.length)h+=grp('Done',done.length)+done.map(row).join('');
   if(st.tv==='notes'){
-    const note=t=>{const u=U[t.unit],k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0;
+    const note=t=>{const u=uLbl(t.unit),k=t.due?daysTo(t.due):NaN,od=!t.done&&k<0,td=!t.done&&k===0;
       let hsh=0;for(const c of String(t.i))hsh=(hsh*31+c.charCodeAt(0))|0;const rot=((Math.abs(hsh)%7)-3)*0.8;
       const ev=t.ev&&(data.events||[]).find(e=>e.i===t.ev);
       return `<div class="pin${t.done?' done':''}${od||td?' od':''}${NCOL.includes(t.c)&&t.c!=='yellow'?' c-'+t.c:''}" style="--r:${rot}deg" data-td="${esc(t.i)}" tabindex="0" role="button" aria-label="${esc(t.t)}"><button class="nck" data-ck="${esc(t.i)}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.t)}">${t.done?'✓':''}</button>
@@ -1223,7 +1232,7 @@ let todoE=null,todoDel=false;
 function openTodo(id,pre){
   todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken'),...(pre||{})};
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
-  $('#du').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===t.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#du').innerHTML=unitOpts(t.unit);
   $('#dt').value=t.t||'';$('#dw').value=t.who;$('#ddue').value=t.due||'';$('#du').value=t.unit||'';$('#dn').value=t.n||'';$('#ddn').checked=!!t.done;
   {const c=NCOL.includes(t.c)?t.c:'yellow';$$('#df [name=dcol]').forEach(r=>r.checked=r.value===c)}
   const evs=evList().filter(e=>!e.ro&&(e.i===t.ev||(e.d2||e.d)>=addDays(today(),-7)));
@@ -1277,9 +1286,9 @@ function calItems(ymd){
   const td=(data.todos||[]).filter(t=>!t.done&&t.due===ymd&&(st.tw==='all'||t.who===st.tw));
   return {ev,td};
 }
-const calSub=e=>{const lt=linkedTodos(e.i).length;return [e.unit&&(ent(data,e.unit)||{}).name,lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ')};
+const calSub=e=>{const lt=linkedTodos(e.i).length;return [uName(e.unit),lt&&lt+' linked to-do'+(lt>1?'s':''),e.ro&&'repeats in Google Calendar',e.d2&&e.d2>e.d&&'through '+fmtD(e.d2)].filter(Boolean).map(esc).join(' · ')};
 const calEvItem=(e,tm)=>{const sub=calSub(e);return `<li><button type="button" class="cai" data-cev="${esc(e.i)}"><span class="tm">${esc(tm||evTime(e))}</span><span><b>${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="k${e.kind==='reminder'?' rm':''}">${e.kind==='reminder'?'Reminder':'Event'}</span></button></li>`};
-const calTdItem=(t,tm)=>`<li><button type="button" class="cai" data-ctd="${esc(t.i)}"><span class="tm">${esc(tm||'Due')}</span><span><b>${esc(t.t)}</b><small>${esc(t.who||'Unassigned')}${t.unit?' · '+esc((ent(data,t.unit)||{}).name||''):''}</small></span><span class="k td">To-do</span></button></li>`;
+const calTdItem=(t,tm)=>`<li><button type="button" class="cai" data-ctd="${esc(t.i)}"><span class="tm">${esc(tm||'Due')}</span><span><b>${esc(t.t)}</b><small>${esc(t.who||'Unassigned')}${uName(t.unit)?' · '+esc(uName(t.unit)):''}</small></span><span class="k td">To-do</span></button></li>`;
 const calDayList=(ymd,emptyTxt)=>{const {ev,td}=calItems(ymd);return ev.length||td.length?`<ul>${ev.map(e=>calEvItem(e)).join('')}${td.map(t=>calTdItem(t)).join('')}</ul>`:(emptyTxt==null?'':`<p class="empty">${emptyTxt}</p>`)};
 const weekStart=ymd=>{const d=pd(ymd);d.setDate(d.getDate()-d.getDay());return iso(d)};
 function calComing(from,days,n){
@@ -1364,7 +1373,7 @@ function openEvent(id,pre){
   if(!id){if(e.kind==='reminder'){e.s='09:00';e.e='';e.rem=0}else{e.s='10:00';e.e='11:00';e.rem=30}}
   const ro=!!e.ro;
   $('#edh').textContent=ro?'Repeating event':id?(e.kind==='reminder'?'Edit reminder':'Edit event'):(e.kind==='reminder'?'New reminder':'New event');
-  $('#eu').innerHTML='<option value="">None</option>'+locs().map(l=>`<optgroup label="${esc(l)}">`+units(1).filter(u=>(u.loc||'Other')===l&&(u.status!=='sold'||u.id===e.unit)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')+'</optgroup>').join('');
+  $('#eu').innerHTML=unitOpts(e.unit);
   $('#ek').value=e.kind==='reminder'?'reminder':'event';$('#et').value=e.t||'';$('#ed1').value=e.d||'';$('#ed2').value=e.d2&&e.d2>e.d?e.d2:'';
   $('#eall').checked=!e.s;$('#es').value=e.s||'';$('#ee').value=e.e||'';$('#erem').value=e.rem===''||e.rem==null?'':String(e.rem);
   if($('#erem').value===''&&e.rem!==''&&e.rem!=null){$('#erem').insertAdjacentHTML('beforeend',`<option value="${+e.rem}">${+e.rem} minutes before</option>`);$('#erem').value=String(+e.rem)}
@@ -1716,7 +1725,7 @@ function renderActions(){
     rows:A.thisMonth.map(x=>[`data-pay="${x.u.id}"`,ua(x.u),un(x.u),money(x.u.rent),money(x.amt)])},
    {k:'todo',t:'To-dos',tone:'warm',intro:'',
     cols:['To-do','Who','Due','Unit'],num:[],
-    rows:A.todos.map(x=>[`data-todo="${x.t.i}"`,esc(x.t.t),esc(x.t.who||'—'),x.t.due?`${esc(fmtD(x.t.due))} (${dd(x.k)})`:'—',x.t.unit?esc((ent(data,x.t.unit)||{}).name||''):'—'])},
+    rows:A.todos.map(x=>[`data-todo="${x.t.i}"`,esc(x.t.t),esc(x.t.who||'—'),x.t.due?`${esc(fmtD(x.t.due))} (${dd(x.k)})`:'—',esc(uName(x.t.unit)||'—')])},
    {k:'money',t:'Losing money',tone:'cool',intro:`Maintenance plus taxes exceed rent collected in ${CY}.`,
     cols:['Unit','Tenant','Rent','Maintenance','Taxes','Net'],num:[2,3,4,5],
     rows:A.money.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),money(x.p.inc),money(x.p.mx),money(x.p.tx),money(x.net)])},
