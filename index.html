@@ -321,6 +321,17 @@ option.uo-h{font-weight:700}
 :is(.lprev,#printArea.lease) table{border-collapse:collapse;width:auto}:is(.lprev,#printArea.lease) table.rent :is(td,th){border:1px solid #000;padding:4px 10px;text-align:left}:is(.lprev,#printArea.lease) table.rent .n{text-align:right}
 :is(.lprev,#printArea.lease) :is(table.notice,table.sig) td{vertical-align:top;padding:4px 32px 12px 0}:is(.lprev,#printArea.lease) .ln{border-bottom:1px solid #000;width:2.8in;height:28px;margin-bottom:4px}
 .lprev .pb{border-top:1px dashed #bbb;margin:24px 0}
+/* Ledger tab unit panel: one column + sticky jump buttons (Ken 12/17) */
+.jmp{display:none}
+@media(min-width:1000px){
+  body[data-v=ledger]:has(#ud.side[open]){--pw:min(600px,44vw)}
+  body[data-v=ledger] #ud.side .ucols{display:block}
+  body[data-v=ledger] #ud.side .ucols>.f+.f{margin-top:0}
+  body[data-v=ledger] #ud.side .jmp:not(:empty){display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:var(--hh,72px);z-index:1;padding:8px 12px;background:var(--card);border-bottom:2px solid var(--line)}
+  body[data-v=ledger] #ud.side .jmp button{border:1.5px solid var(--em);background:var(--emd);color:var(--ink);font-weight:700;font-size:13px;line-height:1.1;font-family:inherit;padding:6px 10px;cursor:pointer}
+  body[data-v=ledger] #ud.side .jmp button:hover{background:var(--em);color:var(--onem)}
+  body[data-v=ledger] #ud.side :is(h4,#upl){scroll-margin-top:calc(var(--hh,72px) + var(--jh,40px) + 8px)}
+}
 /* lease review highlights (Ken 12/17) */
 .lprev [data-lv]{background:#fff3a6;border-radius:2px;box-shadow:0 0 0 1px #fff3a6}.lprev [data-lv].ed{background:#ffcf8f;box-shadow:0 0 0 1px #ffcf8f}.lprev [data-lv].bl{background:#ffc2c2;box-shadow:0 0 0 1px #ffc2c2}
 .lprev div[data-lv]{padding:2px 4px;margin:0 -4px}.lprev.nohl [data-lv]{background:none;box-shadow:none}
@@ -799,6 +810,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <dialog id="ud">
   <header><button type="button" class="sidex" data-close="ud" aria-label="Close panel">×</button><h3 id="udh" tabindex="-1" autofocus>Unit</h3><p id="udp">Changes save for everyone.</p></header>
+  <nav class="jmp" id="udj" aria-label="Jump to section"></nav>
   <form class="body ucols" id="uf"><div class="f">
     <div class="w" id="upl"></div>
     <div class="sec"><h4 style="border:0;padding-top:0;margin-top:0">Unit and current tenant</h4>
@@ -1001,7 +1013,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.13';
+const BUILD='2026-12-17.14';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2058,8 +2070,14 @@ function openUnit(id){
   $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();fillRentHist();
   $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
-  openPanel('#ud');$('#ud').scrollTop=0;
+  openPanel('#ud');$('#ud').scrollTop=0;udJump();
 }
+/* Ledger tab (Ken 12/17): unit panel is one column with a sticky row of jump buttons */
+function udJump(){const d=$('#ud'),on=document.body.dataset.v==='ledger'&&d.classList.contains('side');$('#udj').innerHTML='';if(!on)return;
+  const hs=[...$$('#uf h4')].filter(h=>h.offsetParent&&h.textContent.trim());
+  $('#udj').innerHTML=($('#upl').innerHTML.trim()?'<button type="button" data-j="upl">P&amp;L</button>':'')+hs.map((h,i)=>{h.id=h.id||'udh'+i;return `<button type="button" data-j="${h.id}">${esc(h.textContent.trim().replace(/^Unit and current tenant$/,'Unit and tenant').replace(/^Rent history and lease$/,'Rent history'))}</button>`}).join('');
+  d.style.setProperty('--hh',d.querySelector('header').offsetHeight+'px');d.style.setProperty('--jh',$('#udj').offsetHeight+'px')}
+$('#udj').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const t=document.getElementById(b.dataset.j);if(t)t.scrollIntoView({block:'start',behavior:'smooth'})});
 $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
