@@ -837,10 +837,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <label>Phone<input id="uph" type="tel" maxlength="40"></label>
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
-    </div><div class="sec"><h4>Lease</h4>
-    <label class="w">Link to current lease<input id="ulease" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a Google Drive or iCloud share link"></label>
-    <p class="w note" id="uleasel" hidden></p>
-    <div class="acts w"><button type="button" class="btn ghost" id="ustmt" style="width:100%">Tenant statement</button></div></div>
+    </div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
     </div><div class="f ucol2">
     <div class="sec"><h4 class="h1st">Rent history and lease</h4>
@@ -1031,7 +1028,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.2';
+const BUILD='2026-12-18.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1581,7 +1578,6 @@ function openStmt(id){
   openPanel('#sd');$('#sd').scrollTop=0;
 }
 $('#pstmt').onclick=()=>{const id=$('#pu').value;if(!id)return;$('#pd').close();openStmt(id)};
-$('#ustmt').onclick=()=>{const id=editing;$('#ud').close();openStmt(id)};
 $('#sclose').onclick=()=>$('#sd').close();
 function stmtHtml(){
   const u=data.units.find(x=>x.id===stU),r=stmtRows(u);LS.set('pw-sig',$('#ssig').value);
@@ -2125,9 +2121,8 @@ function openUnit(id){
   $('#udh').textContent=id?('Unit '+(u.addr||'')+(u.loc?' · '+u.loc:'')):'Add unit';$('#udp').textContent=id?(u.name||'')+' · changes save for everyone':'Changes save for everyone.';fillPL();
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uhid').checked=!!u.hidden;$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
-  $('#ulease').value=u.lease||'';const lu=safeUrl(u.lease);$('#uleasel').hidden=!lu;$('#uleasel').innerHTML=lu?`<a class="lk" href="${esc(lu)}" target="_blank" rel="noopener">Open current lease</a>`:'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();fillRentHist();
-  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#ustmt').hidden=!id;
+  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;
   openPanel('#ud');$('#ud').scrollTop=0;udJump();
 }
 /* Ledger tab (Ken 12/17): unit panel is one column with a sticky row of jump buttons */
@@ -2140,7 +2135,7 @@ $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
   const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
-  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:$('#ulease').value.trim(),hidden:$('#uhid').checked||undefined,order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
+  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:old?old.lease:undefined,hidden:$('#uhid').checked||undefined,order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
   $('#ud').close();
   if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0){n.units[i]={...n.units[i],...d};if(!d.hidden)delete n.units[i].hidden}else n.units.push(d)}))toast(old?'Unit updated':'Unit added');
 });
