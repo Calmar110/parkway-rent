@@ -341,6 +341,7 @@ option.uo-h{font-weight:700}
 .lhist{grid-column:1/-1;border:2px solid var(--line);border-radius:12px}
 .lhist .stbl{margin:0;font-size:14px}.lhist .stbl th{background:var(--card);box-shadow:inset 0 -2px 0 var(--ink);font-size:13px;white-space:nowrap;z-index:1}
 .lhist .stbl td{vertical-align:top;overflow-wrap:break-word}.lhist .stbl tr:last-child td{border-bottom:0}.lhist td.lht{font-weight:700}.lhist td.lhd{color:var(--mute);font-size:13px;white-space:nowrap}
+.ucols>.umxw{grid-column:1/-1;margin-top:12px}.lhist td.n,.lhist th.n{text-align:right;white-space:nowrap}.lhist td.mxw{min-width:160px}.lhist td.mxw small{display:block;color:var(--mute)}.lhist td.mxw p{margin:2px 0 0;white-space:pre-wrap;font-size:13px}.lhist td.mxd{white-space:nowrap;font-size:13px}
 .lhist td.lha{white-space:nowrap;text-align:right}.lhist td.lha .btn{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}.lhist td.lha .btn.danger.sure{background:var(--burg);color:#fff}
 .lhist .lhdocs{display:flex;flex-direction:column;gap:2px;font-size:13px}.lhist .lhdocs span{color:var(--mute)}.lhist .empty{margin:0;padding:10px 12px;color:var(--mute)}
 @media(max-width:600px){.lhist th.lhd,.lhist td.lhd,.lhist th.lhdoc,.lhist td.lhdoc{display:none}.lhist td.lha .btn{display:block;width:100%;margin:0 0 4px}}
@@ -842,8 +843,6 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     </div><div class="f ucol2">
     <div class="sec"><h4 class="h1st">Rent history and lease</h4>
     <div class="w" id="urh"></div></div>
-    <div class="sec"><h4>Maintenance</h4>
-    <div class="w" id="umx"></div></div>
     <div class="w sec" id="ulogw">
       <h4>Status log</h4>
       <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
@@ -851,6 +850,8 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
       <ul class="log" id="ulog"></ul>
     </div>
   </div>
+  <div class="f umxw"><div class="sec"><h4>Maintenance and documents</h4>
+    <div class="w" id="umx"></div></div></div>
   </form>
 </dialog>
 
@@ -942,10 +943,11 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
       <label>Cost<input id="mda" class="money" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label>Check #<input id="mdck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label><label>Done by (vendor or person)<input id="mdv" maxlength="120" placeholder="e.g. ABC Plumbing"></label>
       <label class="w">What was done<textarea id="mdn" rows="3" required maxlength="2000" placeholder="e.g. Replaced water heater"></textarea></label>
+      <label class="w">Documents (optional)<input id="mdf2" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,.odt,.pages,.numbers,.xlsx,image/*" multiple></label>
       <div class="acts w"><button type="button" class="btn ghost l" id="mdclose">Close</button><button class="btn em" id="mdsave">Add maintenance</button></div>
     </form></div>
     <div class="sec"><div class="f"><h4 id="mdlh">Maintenance history</h4></div>
-    <ul class="plist" id="mdl" style="margin-top:12px"></ul></div>
+    <div class="lhist mxt" id="mdl" style="margin-top:12px"></div></div>
   </div>
 </dialog>
 
@@ -1028,7 +1030,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.3';
+const BUILD='2026-12-18.5';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1455,22 +1457,23 @@ $('#edel').onclick=async()=>{
 /* ---------- maintenance ---------- */
 const mx=u=>[...(u.maint||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d))||b.at-a.at);
 const mxIn=(u,y)=>mx(u).filter(x=>String(x.d).startsWith(y+'-'));
+const jobs=L=>L.filter(x=>x.k!=='doc').length;
 st.mf2=st.mf2||'year';
 function renderMaint(){
   const U=units(),q=($('#q4').value||'').toLowerCase();
   const yt=U.reduce((s,u)=>s+sum(mxIn(u,Y)),0),withC=U.filter(u=>mxIn(u,Y).length);
   const top=withC.slice().sort((a,b)=>sum(mxIn(b,Y))-sum(mxIn(a,Y)))[0];
-  $('#msum').innerHTML=`<div class="a"><small>Maintenance in ${Y}</small><strong>${money(yt)}</strong><span>${withC.reduce((s,u)=>s+mxIn(u,Y).length,0)} jobs on ${withC.length} ${withC.length===1?'unit':'units'}</span></div>
+  $('#msum').innerHTML=`<div class="a"><small>Maintenance in ${Y}</small><strong>${money(yt)}</strong><span>${withC.reduce((s,u)=>s+jobs(mxIn(u,Y)),0)} jobs on ${withC.length} ${withC.length===1?'unit':'units'}</span></div>
    <div><small>Highest-cost unit</small><strong>${top?money(sum(mxIn(top,Y))):'—'}</strong><span>${top?esc(top.name)+(top.addr?' · '+esc(top.addr):''):'Nothing recorded yet.'}</span></div>
    <div><small>All years</small><strong>${money(U.reduce((s,u)=>s+sum(u.maint||[]),0))}</strong><span>Every unit, every year</span></div>`;
   $$('#mfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.mf2));
   let h='';
   for(const l of locs()){
-    const g=U.filter(u=>(u.loc||'Other')===l&&(st.mf2==='all'||mxIn(u,Y).length)&&(!q||[u.name,u.addr,u.acct,...(u.maint||[]).map(x=>x.v+' '+x.n)].join(' ').toLowerCase().includes(q)));
+    const g=U.filter(u=>(u.loc||'Other')===l&&(st.mf2==='all'||mxIn(u,Y).length)&&(!q||[u.name,u.addr,u.acct,...(u.maint||[]).map(x=>x.v+' '+x.n+' '+(x.files||[]).map(f=>f.name).join(' '))].join(' ').toLowerCase().includes(q)));
     if(!g.length)continue;
     const lt=g.reduce((s,u)=>s+sum(mxIn(u,Y)),0);
     h+=`<div class="grp">${esc(l)} · ${money(lt)} in ${Y}</div><div class="rows">`+g.map(u=>{const it=mxIn(u,Y),t=sum(it),last=mx(u)[0];
-      return `<button class="row${live(u)?'':' dim'}" data-mx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${last?' · last: '+esc(fmtD(last.d))+' '+esc(last.n.slice(0,60)):''}</small></span><span class="pill ${t?'full':'none'}">${t?money(t):'$0'}<em>${it.length} ${it.length===1?'job':'jobs'} in ${Y}</em></span></button>`}).join('')+'</div>';
+      return `<button class="row${live(u)?'':' dim'}" data-mx="${esc(u.id)}"><span><b>${esc(u.name)}</b><small>${esc(u.addr||'')}${last?' · last: '+esc(fmtD(last.d))+' '+esc(last.n.slice(0,60)):''}</small></span><span class="pill ${t?'full':'none'}">${t?money(t):'$0'}<em>${jobs(it)} ${jobs(it)===1?'job':'jobs'} in ${Y}</em></span></button>`}).join('')+'</div>';
   }
   $('#mxlist').innerHTML=h||`<p class="empty">${st.mf2==='year'?'No maintenance recorded for '+Y+'. Choose All units to add some.':'No units match.'}</p>`;
 }
@@ -1481,18 +1484,23 @@ function fillRentHist(){
   const facts=[u.sqft&&Number(u.sqft).toLocaleString('en-US')+' sq ft',u.sqft&&u.rent&&'$'+(u.rent*12/u.sqft).toFixed(2)+'/sq ft/yr at current rent'].filter(Boolean);
   el.innerHTML=(facts.length?`<p style="margin:0 0 8px">${esc(facts.join(' · '))}</p>`:'')+(H.length?`<div class="scroll"><table class="stbl"><thead><tr><th>Period</th><th class="n">Old rent</th><th class="n">New rent</th><th class="n">Increase</th><th>Lease date</th><th>Renewed</th></tr></thead><tbody>${H.map(h=>`<tr><td>${esc(h.period)}</td><td class="n">${h.old?money(h.old):'—'}</td><td class="n">${h.new?money(h.new):esc(h.newNote||'—')}</td><td class="n">${h.inc?money(h.inc):esc(h.incNote||'—')}${h.pct?' ('+esc(h.pct)+')':''}</td><td>${esc(h.lease||'')}</td><td>${esc(h.renewed||'')}</td></tr>${h.note||h.rate?`<tr><td colspan="6" class="note" style="padding-top:0">${esc([h.rate&&'Sheet rate '+h.rate+'/sq ft',h.target&&'target at $7/sq ft: '+h.target,h.note].filter(Boolean).join(' · '))}</td></tr>`:''}`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">No rent history recorded.</p>');
 }
+/* maintenance + documents table (Ken 12/18): same layout as Historical leases; k:'doc' rows are letters/notices with no cost */
+function mxTable(u){const L=mx(u);
+  if(!L.length)return '<p class="empty">No maintenance or documents recorded yet.</p>';
+  return `<table class="stbl" data-mxu="${esc(u.id)}"><thead><tr><th>Date</th><th class="n">Cost</th><th>What</th><th class="lhdoc">Documents</th><th class="lhd">Added</th><th></th></tr></thead><tbody>${L.map(x=>{const F=x.files||[],ln=String(x.n||'').split('\n'),t=ln[0],rest=ln.slice(1).join('\n');
+    return `<tr><td class="mxd">${esc(x.d?fmtD(x.d):'—')}</td><td class="n">${x.k==='doc'&&!(+x.a)?'—':money(+x.a||0)}</td><td class="mxw"><b>${esc(t)}</b>${x.v||x.c?`<small>${esc([x.v,x.c&&'Check #'+x.c].filter(Boolean).join(' · '))}</small>`:''}${rest?`<p>${esc(rest)}</p>`:''}</td><td class="lhdoc"><div class="lhdocs">${F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`).join('')||'<span>—</span>'}</div></td><td class="lhd">${x.at?esc(new Date(x.at).toLocaleDateString('en-US')):''}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length?`<button type="button" class="btn ghost" data-mxv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-mxx="${esc(x.i)}" aria-label="Delete ${esc(t)}">Delete</button></td></tr>`}).join('')}</tbody></table>`}
 function fillUnitMx(){
   const u=data.units.find(x=>x.id===editing);
   if(!u){$('#umx').innerHTML='<p class="note" style="margin:0">Save the tenant first, then add maintenance.</p>';return}
-  const L=mx(u),t=sum(mxIn(u,Y));
-  $('#umx').innerHTML=`<p style="margin:0 0 8px"><b>${money(t)}</b> in ${Y} · ${money(sum(L))} all years</p>`+(L.length?`<ul class="plist" style="margin:0 0 10px">${L.slice(0,3).map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}<span>${esc([x.n,x.v].filter(Boolean).join(' · '))}</span></div></li>`).join('')}</ul>`:'')+`<button type="button" class="btn ghost" id="umxb" style="width:100%">Add or view maintenance${L.length>3?' ('+L.length+' total)':''}</button>`;
+  const L=mx(u),t=sum(mxIn(u,Y)),nd=L.filter(x=>x.k==='doc').length;
+  $('#umx').innerHTML=`<p style="margin:0 0 8px"><b>${money(t)}</b> in ${Y} · ${money(sum(L))} all years${nd?' · '+nd+' '+(nd===1?'document':'documents'):''}</p><div class="lhist mxt">${mxTable(u)}</div><button type="button" class="btn ghost" id="umxb" style="width:100%;margin-top:10px">Add maintenance or a document</button>`;
 }
 let mxU=null;
 function fillMx(){
   const u=data.units.find(x=>x.id===mxU);if(!u)return;const L=mx(u);
   $('#mdh').textContent=u.name;$('#mdp').textContent=`Maintenance · ${[u.addr,u.loc].filter(Boolean).join(' · ')} · ${money(sum(mxIn(u,Y)))} in ${Y}`;
   $('#mdlh').textContent=`Maintenance history (${money(sum(L))} total)`;
-  $('#mdl').innerHTML=L.length?L.map(x=>`<li><div><b>${money(+x.a||0)}</b> ${esc(fmtD(x.d))}${x.v?' · '+esc(x.v):''}${x.c?' · Check #'+esc(x.c):''}<p style="margin:2px 0 0;white-space:pre-wrap">${esc(x.n)}</p><span>${x.by?'entered by '+esc(x.by):''}</span></div><button class="x" data-i="${esc(x.i)}" aria-label="Remove maintenance entry">×</button></li>`).join(''):'<li class="empty">No maintenance recorded yet.</li>';
+  $('#mdl').innerHTML=mxTable(u);
 }
 function openMx(id){mxU=id;$('#mdd').value=today();$('#mda').value='';$('#mdv').value='';$('#mdn').value='';fillMx();openPanel('#md');$('#md').scrollTop=0}
 $('#mdclose').onclick=()=>$('#md').close();
@@ -1503,13 +1511,25 @@ $('#mdf').addEventListener('submit',async e=>{e.preventDefault();
   const id=mxU,u=data.units.find(x=>x.id===id);if(!u)return;const a=num($('#mda').value);
   const item={i:uid('m'),d:$('#mdd').value||today(),a:a>0?a:0,v:$('#mdv').value.trim(),n:$('#mdn').value.trim(),by:cfg.name,at:Date.now()};if($('#mdck').value.trim())item.c=$('#mdck').value.trim();
   if(!item.n){$('#mdn').focus();return}
+  const F=[...$('#mdf2').files];if(F.some(f=>f.size>25e6)){toast('Files must be under 25 MB each.');return}
+  if(F.length){const b=$('#mdsave');b.disabled=true;busy++;const files=[];
+    try{for(const f of F){sync('Uploading '+f.name+'…');
+      const nm=f.name.replace(/[^\w.\- ]+/g,'_').replace(/\s+/g,'-').slice(-80)||'doc',path=`maint/${String(id).replace(/[^\w-]+/g,'_')}/${Date.now().toString(36)}-${nm}`;
+      const r=await api('/contents/'+encP(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`${cfg.name}: attached ${f.name} to maintenance for ${u.name}`,content:await fileB64(f)})});
+      if(!r.ok)throw new GHErr(r.status,'save');files.push({path,name:f.name,size:f.size,type:f.type||''})}}
+    catch(e){busy--;b.disabled=false;handle(e);return}
+    busy--;b.disabled=false;item.files=files;if(!item.a)item.k='doc'}
   if(await mutate(`maintenance ${money(item.a)} for ${u.name}: ${item.n.slice(0,60)}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.maint=[...(x.maint||[]),item]})){
-    toast('Maintenance saved');$('#mda').value='';$('#mdv').value='';$('#mdn').value='';$('#mdck').value='';}
+    toast(item.k==='doc'?'Document saved':'Maintenance saved');$('#mda').value='';$('#mdv').value='';$('#mdn').value='';$('#mdck').value='';$('#mdf2').value='';}
 });
-$('#mdl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
-  const id=mxU,u=data.units.find(x=>x.id===id),gone=(u.maint||[]).find(x=>x.i===b.dataset.i);if(!gone)return;
-  if(await mutate(`removed maintenance for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x)x.maint=(x.maint||[]).filter(v=>v.i!==gone.i)}))
-    toast('Entry removed',()=>mutate(`restored maintenance for ${u.name}`,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.maint||[]).some(v=>v.i===gone.i))x.maint=[...(x.maint||[]),gone]}));
+let mxSure=null;
+document.addEventListener('click',async e=>{const v=e.target.closest('[data-mxv]'),b=e.target.closest('[data-mxx]');if(!v&&!b)return;
+  const tb=e.target.closest('[data-mxu]'),id=tb&&tb.dataset.mxu,u=data.units.find(x=>x.id===id);if(!u)return;const M=u.maint||[];
+  if(v){const x=M.find(z=>z.i===v.dataset.mxv);if(x)openLV({t:String(x.n||'Document').split('\n')[0],p:[x.d&&fmtD(x.d),x.v].filter(Boolean).join(' · '),at:x.at,by:x.by,files:x.files});return}
+  if(!b.classList.contains('sure')){$$('.mxt .sure').forEach(z=>{z.classList.remove('sure');z.textContent='Delete'});b.classList.add('sure');b.textContent='Confirm delete';clearTimeout(mxSure);mxSure=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},5000);return}
+  clearTimeout(mxSure);const gone=M.find(x=>x.i===b.dataset.mxx);if(!gone)return;
+  if(await mutate(`removed maintenance for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)x.maint=(x.maint||[]).filter(z=>z.i!==gone.i)}))
+    toast('Entry removed',()=>mutate(`restored maintenance for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x&&!(x.maint||[]).some(z=>z.i===gone.i))x.maint=[...(x.maint||[]),gone]}));
 });
 
 /* ---------- printing ---------- */
@@ -2018,9 +2038,9 @@ async function showLV(k){
     else if(t.startsWith('text/')){const pre=document.createElement('pre');pre.textContent=await bl.text();$('#lvb').innerHTML='';$('#lvb').appendChild(pre)}
     else if(ext==='docx'){lvMsg('<p>Formatting '+esc(nm)+'…</p>');const m=await loadMammoth(),o=await m.convertToHtml({arrayBuffer:await bl.arrayBuffer()});if(req!==LV.req)return;
       const d=document.createElement('div');d.className='lvdoc';d.innerHTML=o.value;d.querySelectorAll('script,iframe,object,embed,link,style').forEach(z=>z.remove());$('#lvb').innerHTML='<p class="lvnote">Text preview of the Word file. Layout may differ slightly; Download for the original.</p>';$('#lvb').appendChild(d)}
-    else if(ext==='pages'&&(LV.pv=await zipFile(bl,/^(preview\.jpg|QuickLook\/Thumbnail\.jpg)$/))){if(req!==LV.req)return;LV.pvh=URL.createObjectURL(new Blob([LV.pv],{type:'image/jpeg'}));
-      $('#lvb').innerHTML=`<p class="lvnote">Pages files only include a picture of the first page. Download to open the full document in Pages.</p><img src="${LV.pvh}" alt="First page of ${esc(nm)}">`}
-    else lvMsg(`<p><b>${esc(nm)}</b> is a ${esc(ext.toUpperCase()||'document')} file, which browsers can't show inside the app.</p><p>Use Download to open it in Word or Pages. Leases saved as PDF preview here.</p>`);
+    else if((ext==='pages'||ext==='numbers')&&(LV.pv=await zipFile(bl,/^(preview\.jpg|QuickLook\/Thumbnail\.jpg)$/))){if(req!==LV.req)return;LV.pvh=URL.createObjectURL(new Blob([LV.pv],{type:'image/jpeg'}));
+      $('#lvb').innerHTML=`<p class="lvnote">${ext==='numbers'?'Numbers':'Pages'} files only include a picture of the first page. Download to open the full document in ${ext==='numbers'?'Numbers':'Pages'}.</p><img src="${LV.pvh}" alt="First page of ${esc(nm)}">`}
+    else lvMsg(`<p><b>${esc(nm)}</b> is a ${esc(ext.toUpperCase()||'document')} file, which browsers can't show inside the app.</p><p>Use Download to open it in Word or Pages. Files saved as PDF preview here.</p>`);
   }catch(e){console.error(e);if(req===LV.req)lvMsg(e.status===404?'<p>That file is no longer in the data repository.</p>':'<p>Could not load the file. Check your connection and try again.</p>')}
 }
 $('#lvfs').addEventListener('click',e=>{const b=e.target.closest('[data-lvk]');if(b)showLV(+b.dataset.lvk)});
