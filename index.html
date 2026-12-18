@@ -350,7 +350,7 @@ option.uo-h{font-weight:700}
 dialog#lvd{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40px);max-height:none;display:none;flex-direction:column;overflow:hidden}dialog#lvd[open]{display:flex}
 #lvd header{position:static;padding-right:20px}#lvd .lvbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
 #lvd .lvbar .btn{min-height:34px;padding:0 12px;font-size:13px}#lvd .lvbar .btn.on{background:var(--ink);color:var(--card)}#lvd .lvbar .sp{flex:1}
-#lvb{flex:1;min-height:0;overflow:auto;background:#e9e4d8;display:flex;flex-direction:column;align-items:center}#lvb iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}#lvb .lvnote{margin:10px 12px 0;font-size:13px;color:var(--mute);text-align:center}
+#lvb{flex:1;min-height:0;overflow:auto;background:#e9e4d8;display:flex;flex-direction:column;align-items:center}#lvb iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}#lvb img.lvpg{max-width:calc(100% - 24px);height:auto;margin:0 12px 12px;flex:none}#lvb .lvpn{margin:6px 12px}#lvb .lvnote{margin:10px 12px 0;font-size:13px;color:var(--mute);text-align:center}
 #lvb .lvdoc{background:#fff;margin:12px;padding:40px 48px;max-width:850px;width:calc(100% - 24px);box-shadow:0 2px 10px rgba(0,0,0,.2);font:12pt/1.45 "Times New Roman",Times,serif;color:#111}#lvb .lvdoc p{margin:0 0 .6em}#lvb .lvdoc table{border-collapse:collapse}#lvb .lvdoc td{padding:2px 6px;vertical-align:top}
 @media(max-width:600px){#lvb .lvdoc{padding:20px 16px;font-size:11pt}}#lvb img{max-width:calc(100% - 24px);height:auto;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);background:#fff}
 #lvb pre{white-space:pre-wrap;background:#fff;margin:12px;padding:16px;max-width:900px;width:100%;font-size:14px}#lvb .lvmsg{margin:auto;padding:24px;text-align:center;max-width:420px}
@@ -1036,7 +1036,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.9';
+const BUILD='2026-12-18.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2046,7 +2046,22 @@ async function zipFile(blob,re){const b=new Uint8Array(await blob.arrayBuffer())
   return null}
 let mammothP=null;
 const loadMammoth=()=>mammothP||(mammothP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js';sc.onload=()=>ok(window.mammoth);sc.onerror=()=>{mammothP=null;no(new Error('mammoth'))};document.head.appendChild(sc)}));
-const LV={x:null,k:0,href:null,url:null,name:'',req:0};
+/* all pages of a PDF as a scrolling stack of images (Ken 12/18: preview must show every page, also on iPhone). pdf.js loads only when needed */
+let pdfjsP=null;const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const loadPdfjs=()=>pdfjsP||(pdfjsP=import(PDFJS+'pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return m}).catch(e=>{pdfjsP=null;throw e}));
+async function lvPdf(bl,req,note){
+  const lib=await loadPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await bl.arrayBuffer())}).promise;if(req!==LV.req){doc.destroy();return}
+  const box=$('#lvb');box.innerHTML=(note?`<p class="lvnote">${note}</p>`:'')+`<p class="lvnote lvpn">${doc.numPages} page${doc.numPages===1?'':'s'}</p>`;
+  const W=Math.min(900,Math.max(280,box.clientWidth-24)),dpr=Math.min(2,window.devicePixelRatio||1),cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  for(let i=1;i<=doc.numPages;i++){if(req!==LV.req)break;
+    const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W*dpr/v0.width});
+    cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise;pg.cleanup();
+    const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.88));if(req!==LV.req||!b)break;
+    const im=new Image(),u=URL.createObjectURL(b);LV.imgs.push(u);im.src=u;im.alt='Page '+i;im.className='lvpg';im.style.width=W+'px';box.appendChild(im)}
+  doc.destroy()}
+const lvFree=()=>{(LV.imgs||[]).forEach(u=>URL.revokeObjectURL(u));LV.imgs=[];if(LV.view){URL.revokeObjectURL(LV.view);LV.view=null}};
+const LV={imgs:[],view:null,x:null,k:0,href:null,url:null,name:'',req:0};
 const lvMsg=h=>{$('#lvb').innerHTML=`<div class="lvmsg">${h}</div>`};
 const driveView=u=>u&&/^https:\/\/(drive|docs)\.google\.com\/(file|document|spreadsheets|presentation)\/d\/[\w-]+/.test(u)?u.replace(/^(https:\/\/[^/]+\/[^/]+\/d\/[\w-]+).*$/,'$1/preview'):null;
 function openLV(x){LV.x=x;const F=x.files||[],lk=safeUrl(x.url),n=F.length+(lk?1:0);
@@ -2055,7 +2070,7 @@ function openLV(x){LV.x=x;const F=x.files||[],lk=safeUrl(x.url),n=F.length+(lk?1
   $('#lvd').showModal();showLV(0)}
 async function showLV(k){
   const x=LV.x,F=x.files||[],req=++LV.req;LV.k=k;$$('#lvfs [data-lvk]').forEach(b=>b.classList.toggle('on',+b.dataset.lvk===k));
-  if(LV.href){URL.revokeObjectURL(LV.href);LV.href=null}if(LV.pvh){URL.revokeObjectURL(LV.pvh);LV.pvh=null}LV.url=null;
+  lvFree();if(LV.href){URL.revokeObjectURL(LV.href);LV.href=null}if(LV.pvh){URL.revokeObjectURL(LV.pvh);LV.pvh=null}LV.url=null;
   const dl=$('#lvdl'),nw=$('#lvnew');
   if(k>=F.length){const lk=safeUrl(x.url),dv=driveView(lk);LV.url=lk;dl.hidden=true;nw.hidden=false;
     if(dv)$('#lvb').innerHTML=`<iframe src="${esc(dv)}" title="Lease preview" allow="fullscreen"></iframe>`;
@@ -2065,7 +2080,12 @@ async function showLV(k){
     const bl=await r.blob();if(req!==LV.req)return;
     const ext=(nm.split('.').pop()||'').toLowerCase(),t=f.type||(ext==='pdf'?'application/pdf':/^(png|jpe?g|gif|webp)$/.test(ext)?'image/'+ext.replace('jpg','jpeg'):ext==='txt'?'text/plain':'');
     LV.href=URL.createObjectURL(new Blob([bl],{type:t||'application/octet-stream'}));nw.hidden=!/^(application\/pdf|image\/)/.test(t);
-    if(t==='application/pdf')$('#lvb').innerHTML=`<iframe src="${LV.href}" title="${esc(nm)}"></iframe>`;
+    if(t==='application/pdf'){try{await lvPdf(bl,req)}catch(e){console.error(e);if(req===LV.req)$('#lvb').innerHTML=`<iframe src="${LV.href}" title="${esc(nm)}"></iframe>`}return}
+    if(/^(pages|numbers|docx|doc|key)$/.test(ext)){/* a PDF copy made from the original sits beside it as <path>.pdf */
+      const r2=await api('/contents/'+encP(f.path+'.pdf'),{headers:{Accept:'application/vnd.github.raw+json'}}).catch(()=>null);if(req!==LV.req)return;
+      if(r2&&r2.ok){const pb=new Blob([await r2.blob()],{type:'application/pdf'});if(req!==LV.req)return;LV.view=URL.createObjectURL(pb);nw.hidden=false;
+        const app={pages:'Pages',numbers:'Numbers',key:'Keynote'}[ext]||'Word';
+        try{await lvPdf(pb,req,`PDF copy of the ${app} file. Layout can differ slightly; Download gets the original.`);return}catch(e){console.error(e);if(req!==LV.req)return}}}
     else if(t.startsWith('image/'))$('#lvb').innerHTML=`<img src="${LV.href}" alt="${esc(nm)}">`;
     else if(t.startsWith('text/')){const pre=document.createElement('pre');pre.textContent=await bl.text();$('#lvb').innerHTML='';$('#lvb').appendChild(pre)}
     else if(ext==='docx'){lvMsg('<p>Formatting '+esc(nm)+'…</p>');const m=await loadMammoth(),o=await m.convertToHtml({arrayBuffer:await bl.arrayBuffer()});if(req!==LV.req)return;
@@ -2077,8 +2097,8 @@ async function showLV(k){
 }
 $('#lvfs').addEventListener('click',e=>{const b=e.target.closest('[data-lvk]');if(b)showLV(+b.dataset.lvk)});
 $('#lvdl').onclick=()=>{if(!LV.href)return;const a=document.createElement('a');a.href=LV.href;a.download=LV.name;document.body.appendChild(a);a.click();a.remove()};
-$('#lvnew').onclick=()=>{const h=LV.url||LV.href;if(h)window.open(h,'_blank','noopener')};
-$('#lvd').addEventListener('close',()=>{LV.req++;$('#lvb').innerHTML='';if(LV.href){const h=LV.href;LV.href=null;setTimeout(()=>URL.revokeObjectURL(h),60000)}});
+$('#lvnew').onclick=()=>{const h=LV.url||LV.view||LV.href;if(h)window.open(h,'_blank','noopener')};
+$('#lvd').addEventListener('close',()=>{LV.req++;$('#lvb').innerHTML='';lvFree();if(LV.href){const h=LV.href;LV.href=null;setTimeout(()=>URL.revokeObjectURL(h),60000)}});
 $('#lhadd').onclick=addLH;
 let lhSure=null;
 $('#lhist').addEventListener('click',async e=>{const u=data.units.find(x=>x.id===leU),H=(u&&u.leaseHist)||[];
