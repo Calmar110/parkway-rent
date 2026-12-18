@@ -338,8 +338,8 @@ option.uo-h{font-weight:700}
 .lkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:0 0 6px}.lkey i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:#fff3a6;border:1px solid rgba(0,0,0,.2)}.lkey i.ed{background:#ffcf8f}.lkey i.bl{background:#ffc2c2}
 .lhlo{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;font-size:14px}
 #lf label.led>input,#lf label.led>textarea,#lf label.led>select{border-color:#e8912d;background:#fff6ea}
-.lhist{grid-column:1/-1;overflow-x:auto;border:2px solid var(--line);border-radius:12px;max-height:420px;overflow-y:auto}
-.lhist .stbl{margin:0;font-size:14px}.lhist .stbl th{position:sticky;top:0;background:var(--card);box-shadow:inset 0 -2px 0 var(--ink);font-size:13px;white-space:nowrap;z-index:1}
+.lhist{grid-column:1/-1;border:2px solid var(--line);border-radius:12px}
+.lhist .stbl{margin:0;font-size:14px}.lhist .stbl th{background:var(--card);box-shadow:inset 0 -2px 0 var(--ink);font-size:13px;white-space:nowrap;z-index:1}
 .lhist .stbl td{vertical-align:top;overflow-wrap:break-word}.lhist .stbl tr:last-child td{border-bottom:0}.lhist td.lht{font-weight:700}.lhist td.lhd{color:var(--mute);font-size:13px;white-space:nowrap}
 .lhist td.lha{white-space:nowrap;text-align:right}.lhist td.lha .btn{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}.lhist td.lha .btn.danger.sure{background:var(--burg);color:#fff}
 .lhist .lhdocs{display:flex;flex-direction:column;gap:2px;font-size:13px}.lhist .lhdocs span{color:var(--mute)}.lhist .empty{margin:0;padding:10px 12px;color:var(--mute)}
@@ -1031,7 +1031,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.1';
+const BUILD='2026-12-18.2';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
