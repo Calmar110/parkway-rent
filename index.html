@@ -762,7 +762,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <div class="shead">
     <div class="sum" id="msum"></div>
     <div class="bar">
-      <select class="ysel" aria-label="Year"></select><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance">
+      <select class="ysel" aria-label="Year"></select><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance"><select id="mxu" aria-label="Show one unit"></select>
       <div class="seg" id="mfx"><button data-f="all" aria-pressed="true">All years</button><button data-f="year" id="mfxy">This year</button></div><select id="mxadd" aria-label="Add maintenance or a document for a unit"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
     <div class="key"><span>Every maintenance job and document is listed below. Tap a unit name to open its maintenance, or use Add to add one.</span></div>
@@ -1060,7 +1060,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-18.21';
+const BUILD='2026-12-18.22';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1489,6 +1489,7 @@ const mx=u=>[...(u.maint||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d)
 const mxIn=(u,y)=>mx(u).filter(x=>String(x.d).startsWith(y+'-'));
 const jobs=L=>L.filter(x=>x.k!=='doc').length;
 if(st.mf2!=='year')st.mf2='all';
+let mxU1='';
 function renderMaint(){
   const U=units(),q=($('#q4').value||'').toLowerCase();
   const yt=U.reduce((s,u)=>s+sum(mxIn(u,Y)),0),withC=U.filter(u=>jobs(mxIn(u,Y)));
@@ -1499,19 +1500,22 @@ function renderMaint(){
   $$('#mfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.mf2));$('#mfxy').textContent=Y+' only';
   const ad=$('#mxadd'),U2=units().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'en',{numeric:true}));
   ad.innerHTML='<option value="">+ Add for a unit…</option>'+locs().map(l=>{const g=U2.filter(u=>(u.loc||'Other')===l);return g.length?`<optgroup label="${esc(l)}">${g.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')}</optgroup>`:''}).join('');
+  const fu=$('#mxu'),U3=units(true).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'en',{numeric:true}));if(mxU1&&!U3.some(u=>u.id===mxU1))mxU1='';
+  fu.innerHTML='<option value="">All units</option>'+locs().map(l=>{const g=U3.filter(u=>(u.loc||'Other')===l);return g.length?`<optgroup label="${esc(l)}">${g.map(u=>`<option value="${esc(u.id)}"${u.id===mxU1?' selected':''}>${esc(u.name)}${u.addr?' · '+esc(u.addr):''}</option>`).join('')}</optgroup>`:''}).join('');
   /* one table per location listing every job and document (Ken 12/18) */
   const hit=(u,x)=>!q||[u.name,u.addr,u.acct,x.v,x.n,x.c,(x.files||[]).map(f=>f.name).join(' ')].join(' ').toLowerCase().includes(q);
   let h='';
   for(const l of locs()){
-    const R=[];for(const u of units(true).filter(u=>(u.loc||'Other')===l))for(const x of(st.mf2==='year'?mxIn(u,Y):mx(u)))if(hit(u,x))R.push([u,x]);
+    const R=[];for(const u of units(true).filter(u=>(u.loc||'Other')===l&&(!mxU1||u.id===mxU1)))for(const x of(st.mf2==='year'?mxIn(u,Y):mx(u)))if(hit(u,x))R.push([u,x]);
     if(!R.length)continue;
     R.sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d))||(b[1].at||0)-(a[1].at||0));
     const lt=R.reduce((s,[,x])=>s+(+x.a||0),0),nd=R.filter(([,x])=>x.k==='doc').length,nj=jobs(R.map(r=>r[1]));
     h+=`<div class="grp">${esc(l)} · ${money(lt)}${st.mf2==='year'?' in '+Y:' all years'} · ${nj} ${nj===1?'job':'jobs'}${nd?' · '+nd+' '+(nd===1?'document':'documents'):''}</div><div class="lhist mxt mxall"><table class="stbl"><thead><tr><th>Unit</th><th>Date</th><th class="n">Cost</th><th>What</th><th class="lhdoc">Documents</th><th class="lhd">Added</th><th></th></tr></thead><tbody>`+R.map(([u,x])=>{const F=x.files||[],ln=String(x.n||'').split('\n'),t=ln[0],rest=ln.slice(1).join('\n');
       return `<tr data-mxu="${esc(u.id)}"><td class="mxu"><button type="button" class="lnk" data-mx="${esc(u.id)}" title="Open ${esc(u.name)} maintenance"><b>${esc(u.name)}</b>${u.addr||u.hidden?`<small>${esc([u.addr,u.hidden&&'hidden unit'].filter(Boolean).join(' · '))}</small>`:''}</button></td><td class="mxd">${esc(x.d?fmtD(x.d):'—')}</td><td class="n${x.k==='doc'&&!(+x.a)?' mxz':''}">${x.k==='doc'&&!(+x.a)?'—':money(+x.a||0)}</td><td class="mxw"><b>${esc(t)}</b>${x.v||x.c?`<small>${esc([x.v,x.c&&'Check #'+x.c].filter(Boolean).join(' · '))}</small>`:''}${rest?`<p>${esc(rest)}</p>`:''}</td><td class="lhdoc"><div class="lhdocs">${F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`).join('')||'<span>—</span>'}</div></td><td class="lhd">${x.at?esc(new Date(x.at).toLocaleDateString('en-US')):''}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length?`<button type="button" class="btn ghost" data-mxv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-mxx="${esc(x.i)}" aria-label="Delete ${esc(t)}">Delete</button></td></tr>`}).join('')+'</tbody></table></div>';
   }
-  $('#mxlist').innerHTML=h||`<p class="empty">${q?'Nothing matches your search.':st.mf2==='year'?'No maintenance or documents recorded for '+Y+'. Choose All years to see older ones.':'No maintenance or documents recorded yet. Use Add to add one.'}</p>`;
+  $('#mxlist').innerHTML=h||`<p class="empty">${q?'Nothing matches your search.':mxU1?'No maintenance or documents recorded for this unit'+(st.mf2==='year'?' in '+Y+'. Choose All years to see older ones.':'.'):st.mf2==='year'?'No maintenance or documents recorded for '+Y+'. Choose All years to see older ones.':'No maintenance or documents recorded yet. Use Add to add one.'}</p>`;
 }
+$('#mxu').onchange=e=>{mxU1=e.target.value;renderMaint()};
 $('#mxadd').onchange=e=>{const id=e.target.value;e.target.value='';if(id)openMx(id)};
 function fillRentHist(){
   const u=data.units.find(x=>x.id===editing),el=$('#urh');
