@@ -1030,7 +1030,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.6';
+const BUILD='2026-12-18.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2059,7 +2059,10 @@ $('#lhist').addEventListener('click',async e=>{const u=data.units.find(x=>x.id==
     toast('Historical lease deleted',async()=>{if(await mutate('restored a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.leaseHist||[]).some(v=>v.i===gone.i))x.leaseHist=[...(x.leaseHist||[]),gone]}))fillLH()})}
 });
 /* Leases tab (Ken 12/18): newest historical lease that has a file or link, for the Preview latest button */
-const latestLH=u=>[...((u&&u.leaseHist)||[])].filter(x=>(x.files||[]).length||safeUrl(x.url)).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
+/* newest by the lease's own date (first m/d/yyyy in the note, else a year in the label or note); real leases, renewals and amendments beat letters */
+const lhDate=x=>{const t=(x.p||'')+' '+(x.t||''),m=t.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);if(m)return +new Date(+m[3],m[1]-1,+m[2]);const y=((x.t||'')+' '+(x.p||'')).match(/\b(19|20)\d{2}\b/);return y?+new Date(+y[0],0,1):0};
+const lhRank=x=>/\bletter\b/i.test(x.t||'')&&!/\b(renewal|amendment|addendum|extension)\b/i.test(x.t||'')?0:1;
+const latestLH=u=>[...((u&&u.leaseHist)||[])].filter(x=>(x.files||[]).length||safeUrl(x.url)).sort((a,b)=>lhRank(b)-lhRank(a)||lhDate(b)-lhDate(a)||(b.at||0)-(a.at||0))[0]||null;
 function renderLeases(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
   const q=($('#q6').value||'').toLowerCase(),lc=$('#lloc').value||'all',hide=!st.showH;
