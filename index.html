@@ -1070,7 +1070,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-18.30';
+const BUILD='2026-12-18.31';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1835,6 +1835,11 @@ function renderActions(){
    {k:'todo',t:'To-dos',tone:'warm',intro:'',
     cols:['To-do','Who','Due','Unit'],num:[],
     rows:A.todos.map(x=>[`data-todo="${x.t.i}"`,esc(x.t.t),esc(x.t.who||'—'),x.t.due?`${esc(fmtD(x.t.due))} (${dd(x.k)})`:'—',esc(uName(x.t.unit)||'—')])},
+   {k:'events',t:'Events',tone:'warm',intro:'Every event and reminder on the Parkway calendar, upcoming first, then past ones. Tap a row to open it.',
+    cols:['Event','Date','Time','When','Unit','Type'],num:[],ph:[3,4,5],
+    rows:(()=>{const td=today(),E=evList(),up=E.filter(e=>(e.d2||e.d)>=td),past=E.filter(e=>(e.d2||e.d)<td).reverse();
+      const wk=e=>{const k=Math.round((Date.parse(e.d)-Date.parse(td))/864e5);return k===0||(e.d<td&&(e.d2||e.d)>=td)?'today':k>0?`in ${k} ${k===1?'day':'days'}`:`${-k} ${-k===1?'day':'days'} ago`};
+      return [...up,...past].map(e=>[`data-ev="${esc(e.i)}"${(e.d2||e.d)<td?' class="dim"':''}`,`${e.kind==='reminder'?'🔔 ':''}${esc(e.t||'(untitled)')}`,esc(fmtD(e.d)+(e.d2&&e.d2>e.d?' – '+fmtD(e.d2):'')),esc(evTime(e)),wk(e),esc(uName(e.unit)||'—'),e.kind==='reminder'?'Reminder':'Event'])})()},
    {k:'money',t:'Losing money',tone:'cool',intro:`Maintenance plus taxes exceed rent collected in ${CY}.`,
     cols:['Unit','Tenant','Rent','Maintenance','Taxes','Net'],num:[2,3,4,5],ph:[3,4],
     rows:A.money.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),money(x.p.inc),money(x.p.mx),money(x.p.tx),money(x.net)])},
@@ -1856,7 +1861,7 @@ function renderActions(){
 function acCls(c,i){const k=[c.num.includes(i)?'n':'',(c.ph||[]).includes(i)?'ph':''].filter(Boolean).join(' ');return k?` class="${k}"`:''}
 $('#acnav').addEventListener('click',e=>{const b=e.target.closest('[data-acs]');if(b){st.acs=b.dataset.acs;renderActions()}});
 $('#aclist').addEventListener('click',e=>{const b=e.target.closest('tr[tabindex]');if(!b)return;const d=b.dataset;
-  if(d.stmt)openStmt(d.stmt);else if(d.tax)openTax(d.tax);else if(d.pay){if(Y!==CY)setYear(CY);openPay(d.pay,CM)}else if(d.todo)openTodo(d.todo);else if(d.unit)openUnit(d.unit)});
+  if(d.stmt)openStmt(d.stmt);else if(d.tax)openTax(d.tax);else if(d.pay){if(Y!==CY)setYear(CY);openPay(d.pay,CM)}else if(d.todo)openTodo(d.todo);else if(d.ev)openEvent(d.ev);else if(d.unit)openUnit(d.unit)});
 $('#acsum').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){st.acs=t.dataset.go;renderActions()}});
 $('#aclist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[tabindex]'))e.target.click()});
 /* ---------- history: every saved change, from the data repo's commits ---------- */
