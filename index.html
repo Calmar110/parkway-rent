@@ -524,7 +524,7 @@ nav.tabs .sm{display:none}
 .mst{display:inline-block;padding:1px 9px;border-radius:9px;font-size:12px;font-weight:800}.mst.full{background:var(--emd)}.mst.part{background:var(--pink);color:var(--pinkink)}.mst.due{border:1.5px dashed var(--burg);color:var(--burg)}.mst.none{color:var(--mute)}
 .mtbl tr.sel td{background:var(--soft)}
 @media(hover:hover){.mtbl tbody tr[tabindex]:hover td{background:var(--soft)}}
-@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mmonth :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}.utbl :is(th,td):is(:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}.xtbl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}.dtbl :is(th,td):is(:nth-child(4),:nth-child(6)):not(.mgrp td){display:none}.dtbl .mob{display:inline}}
+@media(max-width:700px){.mtbl{min-width:0;font-size:13px}.mmonth :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}.utbl :is(th,td):nth-child(4):not(.mgrp td){display:none}.xtbl :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)):not(.mgrp td){display:none}.dtbl :is(th,td):is(:nth-child(4),:nth-child(6)):not(.mgrp td){display:none}.dtbl .mob{display:inline}}
 .utbl td.ulast{max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:13px}.utbl td.neg{color:var(--burg);font-weight:800}.xtbl tr.mk-due td:nth-child(7){color:var(--burg);font-weight:800}
 /* sticky table header rows */
 section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--shh,0px));z-index:6;background:var(--bg);box-shadow:inset 0 -2px 0 var(--ink)}
@@ -1030,7 +1030,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.5';
+const BUILD='2026-12-18.6';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1198,9 +1198,9 @@ function renderTenants(){
   const U=units().filter(u=>!q5||[u.name,u.addr,u.acct,u.loc,u.phone,u.email,u.notes,...(u.log||[]).map(x=>x.t)].join(' ').toLowerCase().includes(q5));
   let h='';
   for(const l of locs()){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
-    h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const lg=lastLog(u),pl=plYear(u),k=u.status;
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${safeUrl(u.lease)?'On file':'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
+    h+=`<tr class="mgrp"><td colspan="6">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const lg=lastLog(u),pl=plYear(u),k=u.status;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-e="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td class="ulast">${lg?`${esc(new Date(lg.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'}))}: ${esc(lg.t)}`:'—'}</td><td class="n${pl.net<0?' neg':''}">${pl.inc||pl.exp?money(pl.net):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl utbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Latest note</th><th class="n">Net ${Y}</th><th>Status</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#tlist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
   if(cfg)$('#who').textContent=`Signed in as ${cfg.name} · saving to ${cfg.repo} · app version ${BUILD}`;
 }
