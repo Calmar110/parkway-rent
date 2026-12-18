@@ -631,11 +631,25 @@ nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg
 .f input.money{padding-left:26px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Ctext x='0' y='13' font-family='Arial,Helvetica,sans-serif' font-size='15' font-weight='700' fill='%236b6457'%3E$%3C/text%3E%3C/svg%3E") no-repeat 12px 50%}
 dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 /* Add a payment side panel: Note spans the full row (Ken 12/15) */
-dialog.side #pf label:has(>#pn){grid-column:1/-1}
+#pf label:has(>#pn){grid-column:1/-1}
 /* Tenant statement side panel: message first, rent table below it (Ken 12/15) */
 #sd.side .sec:has(#smsg){order:-1}
 /* the payment panel keeps its original narrow width on every tab, e.g. Ledger (Ken 12/15) */
 @media(min-width:1300px){body:has(#pd.side[open]){--pw:min(500px,42vw)}}
+/* UI polish (Ken 12/18): phone fixes + slightly larger table text on big desktop screens */
+@media(max-width:700px){
+  main.wrap>section{padding-top:8px}
+  .actbl{min-width:0;font-size:13px}.actbl .ph{display:none}
+  .lgt:not(#printArea *){min-width:0}.lgt:not(#printArea *) :is(th,td):is(:nth-child(5),:last-child),.lgt:not(#printArea *) tr>:nth-child(6):nth-last-child(3){display:none}
+  #tsum,#plsum{grid-template-columns:1fr 1fr}#tsum>div:nth-child(3),#plsum>div:nth-child(3){grid-column:1/-1;border-left:0;border-top:2px solid var(--ink)}#tsum strong,#plsum strong{font-size:20px}
+  .calh{row-gap:6px}.calh .sp{flex-basis:100%;height:0}.calh .ab{flex:1 1 0;min-width:0}
+  .bar input[type=search]{flex-basis:140px}
+  main .stbl .btn,main .ltbl .lbtn .btn,main .lhist td.lha .btn{min-height:40px}
+  .calh .nb{width:38px;height:38px}.calh .tb,.calh .ab{height:38px}.calv button{min-height:40px}
+}
+@media(min-width:1300px){body[data-v=grid] .top .wrap{max-width:none;padding-left:32px;padding-right:32px}}
+@media(min-width:1000px){body.side .top .wrap{max-width:none;margin:0 var(--pw) 0 0;padding-left:24px}dialog.side .stbl:not(#printArea *){font-size:13px}dialog.side .stbl:not(#printArea *) :is(th,td){padding-right:8px}}
+@media(min-width:1800px){main .stbl:not(#printArea *){font-size:15px}.mtbl tr.mgrp td{font-size:14px}.sum small,.sum span{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1036,7 +1050,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.10';
+const BUILD='2026-12-18.20';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1777,7 +1791,7 @@ function renderActions(){
   const ua=u=>esc(u.addr||'?'),un=u=>esc(u.name),pn=e=>e.parcel?esc(e.name):'Unit '+ua(e)+' · '+un(e);
   const S=[
    {k:'rent',t:'Past-due rent',tone:'hot',intro:`Owed for months before ${FULL[CM-1]} ${CY}, counted from each tenant's first payment this year.`,
-    cols:['Unit','Tenant','Behind','Since','Short pays','Rent/mo','Owed','Next step'],num:[2,4,5,6],
+    cols:['Unit','Tenant','Behind','Since','Short pays','Rent/mo','Owed','Next step'],num:[2,4,5,6],ph:[3,4,5],
     rows:A.rent.map(x=>[`data-stmt="${x.u.id}"`,ua(x.u),un(x.u),x.months+' mo',MON[x.first-1],x.short||'—',money(x.u.rent),money(x.amt),x.sev>=3?'Call this week; statement + late notice':x.sev>=1?'Send statement, then call':'Send statement'])},
    {k:'tax',t:'Overdue taxes',tone:'hot',intro:'Open bills past due, oldest first. Pay, then tap Mark paid on the bill.',
     cols:['Property','Bill','Due','Status','Amount'],num:[4],
@@ -1795,7 +1809,7 @@ function renderActions(){
     cols:['To-do','Who','Due','Unit'],num:[],
     rows:A.todos.map(x=>[`data-todo="${x.t.i}"`,esc(x.t.t),esc(x.t.who||'—'),x.t.due?`${esc(fmtD(x.t.due))} (${dd(x.k)})`:'—',esc(uName(x.t.unit)||'—')])},
    {k:'money',t:'Losing money',tone:'cool',intro:`Maintenance plus taxes exceed rent collected in ${CY}.`,
-    cols:['Unit','Tenant','Rent','Maintenance','Taxes','Net'],num:[2,3,4,5],
+    cols:['Unit','Tenant','Rent','Maintenance','Taxes','Net'],num:[2,3,4,5],ph:[3,4],
     rows:A.money.map(x=>[`data-unit="${x.u.id}"`,ua(x.u),un(x.u),money(x.p.inc),money(x.p.mx),money(x.p.tx),money(x.net)])},
    {k:'ideas',t:'Suggestions',tone:'cool',intro:'',
     cols:['Unit','Tenant','Suggestion','Impact'],num:[3],
@@ -1809,8 +1823,10 @@ function renderActions(){
   if(!S.find(x=>x.k===st.acs))st.acs=S[0].k;
   $('#acnav').innerHTML=S.map(x=>`<button type="button" class="${x.tone}" data-acs="${x.k}" aria-pressed="${x.k===st.acs}">${esc(x.t)}<em>${x.rows.length}</em></button>`).join('');
   const c=S.find(x=>x.k===st.acs);
-  el.innerHTML=`${c.intro?`<p class="note" style="margin:0 0 8px">${c.intro}</p>`:''}<div class="scroll"><table class="stbl actbl ${c.tone}"><thead><tr>${c.cols.map((h,i)=>`<th${c.num.includes(i)?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr ${r[0]} tabindex="0">${r.slice(1).map((v,i)=>`<td${c.num.includes(i)?' class="n"':''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  el.innerHTML=`${c.intro?`<p class="note" style="margin:0 0 8px">${c.intro}</p>`:''}<div class="scroll"><table class="stbl actbl ${c.tone}"><thead><tr>${c.cols.map((h,i)=>`<th${acCls(c,i)}>${h}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr ${r[0]} tabindex="0">${r.slice(1).map((v,i)=>`<td${acCls(c,i)}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+/* column classes: n = number, ph = hidden on phones (UI polish 12/18) */
+function acCls(c,i){const k=[c.num.includes(i)?'n':'',(c.ph||[]).includes(i)?'ph':''].filter(Boolean).join(' ');return k?` class="${k}"`:''}
 $('#acnav').addEventListener('click',e=>{const b=e.target.closest('[data-acs]');if(b){st.acs=b.dataset.acs;renderActions()}});
 $('#aclist').addEventListener('click',e=>{const b=e.target.closest('tr[tabindex]');if(!b)return;const d=b.dataset;
   if(d.stmt)openStmt(d.stmt);else if(d.tax)openTax(d.tax);else if(d.pay){if(Y!==CY)setYear(CY);openPay(d.pay,CM)}else if(d.todo)openTodo(d.todo);else if(d.unit)openUnit(d.unit)});
