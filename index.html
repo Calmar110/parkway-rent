@@ -31,6 +31,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);white-space:nowrap}a.btn[hidden]{display:none}
 .btn.pri{background:#14213d;color:#fbf8f0;border-color:#14213d}
 .btn.em{background:var(--em);color:var(--onem);border-color:var(--em)}
 .btn.ghost{border-color:var(--line)}
@@ -725,7 +726,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
       <select class="ysel" aria-label="Year"></select><input type="search" id="q2" placeholder="Search tenant, address or account" aria-label="Search tenants">
       <select id="loc" aria-label="Location"></select>
       <label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
-      <button class="btn ghost" id="pr1">Print year</button>
+      <button class="btn ghost" id="pr1">Print year</button><a class="btn ghost" id="gsheet" target="_blank" rel="noopener" hidden>Google Sheet</a>
     </div>
     <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #d9a8a6"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
     </div>
@@ -1060,7 +1061,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-18.22';
+const BUILD='2026-12-18.23';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1201,7 +1202,10 @@ function renderMonth(){
   $('#mlist').innerHTML=h||`<p class="empty">${U.length?'No tenants match.':'No tenants yet. Add them on the Units tab.'}</p>`;
 }
 function vis(){return units().filter(u=>(st.showH||!['sold','out'].includes(u.status)||hasPays(u))&&(st.loc==='all'||(u.loc||'Other')===st.loc)&&match(u,st.q))}
+/* Year grid link to that year's Google Sheet (Ken 12/18) */
+const SHEETS={2026:'1eyUWOURfB3WdR0ZEGqE6FvzQ--dWuA0EOC52h4lcdRY',2027:'1wJLyDCNvK3bBEYpcbNn8RkfziiVrdRX-9PAqaMFsY98'};
 function renderGrid(){
+  {const g=$('#gsheet'),sid=SHEETS[Y];g.hidden=!sid;if(sid){g.href='https://docs.google.com/spreadsheets/d/'+sid+'/edit';g.textContent='Open '+Y+' Google Sheet'}}
   const L=locs();if(st.loc!=='all'&&!L.includes(st.loc))st.loc='all';
   $('#loc').innerHTML='<option value="all">All locations</option>'+L.map(l=>`<option${l===st.loc?' selected':''}>${esc(l)}</option>`).join('');
   const cm=Y===CY?CM:0;
