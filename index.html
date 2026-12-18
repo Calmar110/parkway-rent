@@ -338,8 +338,20 @@ option.uo-h{font-weight:700}
 .lkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:0 0 6px}.lkey i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:#fff3a6;border:1px solid rgba(0,0,0,.2)}.lkey i.ed{background:#ffcf8f}.lkey i.bl{background:#ffc2c2}
 .lhlo{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;font-size:14px}
 #lf label.led>input,#lf label.led>textarea,#lf label.led>select{border-color:#e8912d;background:#fff6ea}
-.lhist li p{font-weight:700}.lhist li small{display:block;font-size:13px;color:var(--mute)}.lhist li .lks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
-.lhist li .lks button{border:0;background:none;padding:0;font:inherit;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lhist{grid-column:1/-1;overflow-x:auto;border:2px solid var(--line);border-radius:12px;max-height:420px;overflow-y:auto}
+.lhist .stbl{margin:0;font-size:14px}.lhist .stbl th{position:sticky;top:0;background:var(--card);box-shadow:inset 0 -2px 0 var(--ink);font-size:13px;white-space:nowrap;z-index:1}
+.lhist .stbl td{vertical-align:top;overflow-wrap:break-word}.lhist .stbl tr:last-child td{border-bottom:0}.lhist td.lht{font-weight:700}.lhist td.lhd{color:var(--mute);font-size:13px;white-space:nowrap}
+.lhist td.lha{white-space:nowrap;text-align:right}.lhist td.lha .btn{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}.lhist td.lha .btn.danger.sure{background:var(--burg);color:#fff}
+.lhist .lhdocs{display:flex;flex-direction:column;gap:2px;font-size:13px}.lhist .lhdocs span{color:var(--mute)}.lhist .empty{margin:0;padding:10px 12px;color:var(--mute)}
+@media(max-width:600px){.lhist th.lhd,.lhist td.lhd,.lhist th.lhdoc,.lhist td.lhdoc{display:none}.lhist td.lha .btn{display:block;width:100%;margin:0 0 4px}}
+dialog#lvd{width:min(1100px,calc(100% - 24px));height:calc(100dvh - 40px);max-height:none;display:none;flex-direction:column;overflow:hidden}dialog#lvd[open]{display:flex}
+#lvd header{position:static;padding-right:20px}#lvd .lvbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+#lvd .lvbar .btn{min-height:34px;padding:0 12px;font-size:13px}#lvd .lvbar .btn.on{background:var(--ink);color:var(--card)}#lvd .lvbar .sp{flex:1}
+#lvb{flex:1;min-height:0;overflow:auto;background:#e9e4d8;display:flex;flex-direction:column;align-items:center}#lvb iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}#lvb .lvnote{margin:10px 12px 0;font-size:13px;color:var(--mute);text-align:center}
+#lvb .lvdoc{background:#fff;margin:12px;padding:40px 48px;max-width:850px;width:calc(100% - 24px);box-shadow:0 2px 10px rgba(0,0,0,.2);font:12pt/1.45 "Times New Roman",Times,serif;color:#111}#lvb .lvdoc p{margin:0 0 .6em}#lvb .lvdoc table{border-collapse:collapse}#lvb .lvdoc td{padding:2px 6px;vertical-align:top}
+@media(max-width:600px){#lvb .lvdoc{padding:20px 16px;font-size:11pt}}#lvb img{max-width:calc(100% - 24px);height:auto;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);background:#fff}
+#lvb pre{white-space:pre-wrap;background:#fff;margin:12px;padding:16px;max-width:900px;width:100%;font-size:14px}#lvb .lvmsg{margin:auto;padding:24px;text-align:center;max-width:420px}
+@media(max-width:600px){dialog#lvd{width:100%;height:94dvh;margin:auto 0 0}}
 @media print{#printArea.lease .pb{break-before:page}body.printing #printArea.lease{font:12pt/1.4 "Times New Roman",Times,serif}}
 @media print{
   @page{margin:.4in}
@@ -909,7 +921,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <p class="lhlo"><label class="chk"><input type="checkbox" id="lhlon" checked> Highlight fields</label><span class="note">Highlights show only here, never in the printed or saved lease.</span></p><div class="lprev" id="lprev" contenteditable="true" spellcheck="false"></div></div>
     <div class="w sec" id="lhw"><h4>Historical leases</h4>
     <p class="w note" style="margin:0">Past leases for this unit. Add a link (Google Drive, iCloud, Dropbox) or attach a file. Files are stored privately in Parkway's data repository. Each entry saves right away.</p>
-    <ul class="log lhist" id="lhist"></ul>
+    <div class="lhist" id="lhist"></div>
     <label>Label<input id="lhl" maxlength="120" placeholder="e.g. 2023 to 2026 lease"></label>
     <label>Lease dates or note<input id="lhp" maxlength="200" placeholder="e.g. 3/1/2023 to 2/28/2026"></label>
     <label class="w">Link<input id="lhu" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Paste a share link (optional)"></label>
@@ -917,6 +929,12 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <div class="acts w" style="margin-top:0"><button type="button" class="btn em" id="lhadd">Add to historical leases</button></div>
     </div>
   </form>
+</dialog>
+
+<dialog id="lvd">
+  <header><h3 id="lvh" tabindex="-1" autofocus>Lease</h3><p id="lvp"></p></header>
+  <div class="lvbar"><span id="lvfs" style="display:contents"></span><span class="sp"></span><button type="button" class="btn ghost" id="lvnew">Open in new tab</button><button type="button" class="btn ghost" id="lvdl">Download</button><button type="button" class="btn pri" data-close="lvd">Close</button></div>
+  <div id="lvb"></div>
 </dialog>
 
 <dialog id="md">
@@ -1013,7 +1031,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-17.14';
+const BUILD='2026-12-18.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1819,7 +1837,7 @@ function openPanel(sel){
 }
 $$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)$('#'+c.dataset.close).close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('dialog.side[open]');if(d){e.preventDefault();d.close()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lvd').open)return;const d=$('dialog.side[open]');if(d){e.preventDefault();d.close()}}});
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
 
 /* ---------- leases ---------- */
@@ -1942,8 +1960,9 @@ const fsz=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'
 const encP=p=>p.split('/').map(encodeURIComponent).join('/');
 function fillLH(){
   const u=data.units.find(x=>x.id===leU),L=[...((u&&u.leaseHist)||[])].sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#lhist').innerHTML=L.length?L.map(x=>{const lk=safeUrl(x.url);
-    return `<li><div><p>${esc(x.t||'Lease')}</p><small>${esc([x.p,'added '+new Date(x.at).toLocaleDateString('en-US')+(x.by?' by '+x.by:'')].filter(Boolean).join(' · '))}</small><div class="lks">${lk?`<a class="lk" href="${esc(lk)}" target="_blank" rel="noopener">Open link</a>`:''}${(x.files||[]).map(f=>`<button type="button" data-lhf="${esc(f.path)}" data-ty="${esc(f.type||'')}" data-n="${esc(f.name)}">${esc(f.name)} (${fsz(f.size||0)})</button>`).join('')}</div></div><button type="button" class="x" data-i="${esc(x.i)}" aria-label="Remove ${esc(x.t||'lease')}">×</button></li>`}).join(''):'<li class="empty">No historical leases yet.</li>';
+  $('#lhist').innerHTML=L.length?`<table class="stbl"><thead><tr><th>Lease</th><th>Dates or note</th><th class="lhdoc">Documents</th><th class="lhd">Added</th><th></th></tr></thead><tbody>${L.map(x=>{const lk=safeUrl(x.url),F=x.files||[];
+    const docs=[...F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`),lk?'<span>Link</span>':''].filter(Boolean).join('')||'<span>—</span>';
+    return `<tr><td class="lht">${esc(x.t||'Lease')}</td><td>${esc(x.p||'—')}</td><td class="lhdoc"><div class="lhdocs">${docs}</div></td><td class="lhd">${esc(new Date(x.at).toLocaleDateString('en-US'))}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length||lk?`<button type="button" class="btn ghost" data-lhv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-lhx="${esc(x.i)}" aria-label="Delete ${esc(x.t||'lease')}">Delete</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No historical leases yet.</p>';
 }
 const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(f)});
 async function addLH(){
@@ -1966,23 +1985,62 @@ async function addLH(){
   b.disabled=false;
   if(ok){$('#lhl').value=$('#lhp').value=$('#lhu').value=$('#lhf').value='';fillLH();toast('Added to historical leases')}
 }
-async function openLHF(btn){
-  const ty=btn.dataset.ty,view=/^(application\/pdf|image\/|text\/plain)/.test(ty),w=view?window.open('','_blank'):null;
-  const old=btn.textContent;btn.textContent='Opening…';
-  try{const r=await api('/contents/'+encP(btn.dataset.lhf),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new GHErr(r.status,'file');
-    const href=URL.createObjectURL(new Blob([await r.blob()],{type:ty||'application/octet-stream'}));
-    if(w&&!w.closed)w.location.href=href;
-    else{const a=document.createElement('a');a.href=href;a.download=btn.dataset.n;document.body.appendChild(a);a.click();a.remove()}
-    setTimeout(()=>URL.revokeObjectURL(href),60000);
-  }catch(e){console.error(e);if(w)w.close();toast(e.status===404?'That file is no longer in the data repository.':'Could not open the file. Check your connection and try again.')}
-  finally{btn.textContent=old}
+/* preview popup (Ken 12/18): view a historical lease in the app instead of downloading it */
+/* read one file out of a zip (Pages files are zips with a preview.jpg of page 1) */
+async function zipFile(blob,re){const b=new Uint8Array(await blob.arrayBuffer()),v=new DataView(b.buffer);let e=-1;
+  for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)return null;
+  let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true),td=new TextDecoder();
+  for(let k=0;k<n&&v.getUint32(p,true)===0x02014b50;k++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),fl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=td.decode(b.subarray(p+46,p+46+fl));
+    if(re.test(name)){const s0=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=b.subarray(s0,s0+cs);
+      if(m===0)return raw;if(m!==8||!window.DecompressionStream)return null;
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+    p+=46+fl+xl+cl}
+  return null}
+let mammothP=null;
+const loadMammoth=()=>mammothP||(mammothP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js';sc.onload=()=>ok(window.mammoth);sc.onerror=()=>{mammothP=null;no(new Error('mammoth'))};document.head.appendChild(sc)}));
+const LV={x:null,k:0,href:null,url:null,name:'',req:0};
+const lvMsg=h=>{$('#lvb').innerHTML=`<div class="lvmsg">${h}</div>`};
+const driveView=u=>u&&/^https:\/\/(drive|docs)\.google\.com\/(file|document|spreadsheets|presentation)\/d\/[\w-]+/.test(u)?u.replace(/^(https:\/\/[^/]+\/[^/]+\/d\/[\w-]+).*$/,'$1/preview'):null;
+function openLV(x){LV.x=x;const F=x.files||[],lk=safeUrl(x.url),n=F.length+(lk?1:0);
+  $('#lvh').textContent=x.t||'Lease';$('#lvp').textContent=[x.p,'added '+new Date(x.at).toLocaleDateString('en-US')+(x.by?' by '+x.by:'')].filter(Boolean).join(' · ');
+  $('#lvfs').innerHTML=n>1?[...F.map((f,i)=>`<button type="button" class="btn ghost" data-lvk="${i}">${esc(f.name)}</button>`),lk?`<button type="button" class="btn ghost" data-lvk="${F.length}">Link</button>`:''].join(''):'';
+  $('#lvd').showModal();showLV(0)}
+async function showLV(k){
+  const x=LV.x,F=x.files||[],req=++LV.req;LV.k=k;$$('#lvfs [data-lvk]').forEach(b=>b.classList.toggle('on',+b.dataset.lvk===k));
+  if(LV.href){URL.revokeObjectURL(LV.href);LV.href=null}if(LV.pvh){URL.revokeObjectURL(LV.pvh);LV.pvh=null}LV.url=null;
+  const dl=$('#lvdl'),nw=$('#lvnew');
+  if(k>=F.length){const lk=safeUrl(x.url),dv=driveView(lk);LV.url=lk;dl.hidden=true;nw.hidden=false;
+    if(dv)$('#lvb').innerHTML=`<iframe src="${esc(dv)}" title="Lease preview" allow="fullscreen"></iframe>`;
+    else lvMsg(`<p>This link's site doesn't allow previews inside the app.</p><p><a class="btn em" href="${esc(lk)}" target="_blank" rel="noopener">Open link in a new tab</a></p>`);return}
+  const f=F[k],nm=f.name||'';LV.name=nm;dl.hidden=false;nw.hidden=true;lvMsg('<p>Loading '+esc(nm)+'…</p>');
+  try{const r=await api('/contents/'+encP(f.path),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new GHErr(r.status,'file');
+    const bl=await r.blob();if(req!==LV.req)return;
+    const ext=(nm.split('.').pop()||'').toLowerCase(),t=f.type||(ext==='pdf'?'application/pdf':/^(png|jpe?g|gif|webp)$/.test(ext)?'image/'+ext.replace('jpg','jpeg'):ext==='txt'?'text/plain':'');
+    LV.href=URL.createObjectURL(new Blob([bl],{type:t||'application/octet-stream'}));nw.hidden=!/^(application\/pdf|image\/)/.test(t);
+    if(t==='application/pdf')$('#lvb').innerHTML=`<iframe src="${LV.href}" title="${esc(nm)}"></iframe>`;
+    else if(t.startsWith('image/'))$('#lvb').innerHTML=`<img src="${LV.href}" alt="${esc(nm)}">`;
+    else if(t.startsWith('text/')){const pre=document.createElement('pre');pre.textContent=await bl.text();$('#lvb').innerHTML='';$('#lvb').appendChild(pre)}
+    else if(ext==='docx'){lvMsg('<p>Formatting '+esc(nm)+'…</p>');const m=await loadMammoth(),o=await m.convertToHtml({arrayBuffer:await bl.arrayBuffer()});if(req!==LV.req)return;
+      const d=document.createElement('div');d.className='lvdoc';d.innerHTML=o.value;d.querySelectorAll('script,iframe,object,embed,link,style').forEach(z=>z.remove());$('#lvb').innerHTML='<p class="lvnote">Text preview of the Word file. Layout may differ slightly; Download for the original.</p>';$('#lvb').appendChild(d)}
+    else if(ext==='pages'&&(LV.pv=await zipFile(bl,/^(preview\.jpg|QuickLook\/Thumbnail\.jpg)$/))){if(req!==LV.req)return;LV.pvh=URL.createObjectURL(new Blob([LV.pv],{type:'image/jpeg'}));
+      $('#lvb').innerHTML=`<p class="lvnote">Pages files only include a picture of the first page. Download to open the full document in Pages.</p><img src="${LV.pvh}" alt="First page of ${esc(nm)}">`}
+    else lvMsg(`<p><b>${esc(nm)}</b> is a ${esc(ext.toUpperCase()||'document')} file, which browsers can't show inside the app.</p><p>Use Download to open it in Word or Pages. Leases saved as PDF preview here.</p>`);
+  }catch(e){console.error(e);if(req===LV.req)lvMsg(e.status===404?'<p>That file is no longer in the data repository.</p>':'<p>Could not load the file. Check your connection and try again.</p>')}
 }
+$('#lvfs').addEventListener('click',e=>{const b=e.target.closest('[data-lvk]');if(b)showLV(+b.dataset.lvk)});
+$('#lvdl').onclick=()=>{if(!LV.href)return;const a=document.createElement('a');a.href=LV.href;a.download=LV.name;document.body.appendChild(a);a.click();a.remove()};
+$('#lvnew').onclick=()=>{const h=LV.url||LV.href;if(h)window.open(h,'_blank','noopener')};
+$('#lvd').addEventListener('close',()=>{LV.req++;$('#lvb').innerHTML='';if(LV.href){const h=LV.href;LV.href=null;setTimeout(()=>URL.revokeObjectURL(h),60000)}});
 $('#lhadd').onclick=addLH;
-$('#lhist').addEventListener('click',async e=>{const f=e.target.closest('[data-lhf]');if(f){openLHF(f);return}
-  const b=e.target.closest('.x');if(!b)return;
-  const id=leU,u=data.units.find(x=>x.id===id),gone=((u&&u.leaseHist)||[]).find(x=>x.i===b.dataset.i);if(!gone)return;
-  if(await mutate('removed a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.leaseHist=(x.leaseHist||[]).filter(v=>v.i!==gone.i)})){fillLH();
-    toast('Removed',async()=>{if(await mutate('restored a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.leaseHist||[]).some(v=>v.i===gone.i))x.leaseHist=[...(x.leaseHist||[]),gone]}))fillLH()})}
+let lhSure=null;
+$('#lhist').addEventListener('click',async e=>{const u=data.units.find(x=>x.id===leU),H=(u&&u.leaseHist)||[];
+  const v=e.target.closest('[data-lhv]');if(v){const x=H.find(z=>z.i===v.dataset.lhv);if(x)openLV(x);return}
+  const b=e.target.closest('[data-lhx]');if(!b)return;
+  if(!b.classList.contains('sure')){$$('#lhist .sure').forEach(z=>{z.classList.remove('sure');z.textContent='Delete'});b.classList.add('sure');b.textContent='Confirm delete';clearTimeout(lhSure);lhSure=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete'},5000);return}
+  clearTimeout(lhSure);
+  const id=leU,gone=H.find(x=>x.i===b.dataset.lhx);if(!gone)return;
+  if(await mutate('deleted a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.leaseHist=(x.leaseHist||[]).filter(v=>v.i!==gone.i)})){fillLH();
+    toast('Historical lease deleted',async()=>{if(await mutate('restored a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.leaseHist||[]).some(v=>v.i===gone.i))x.leaseHist=[...(x.leaseHist||[]),gone]}))fillLH()})}
 });
 function renderLeases(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
