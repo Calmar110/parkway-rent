@@ -312,7 +312,7 @@ option.uo-h{font-weight:700}
 .showhw[hidden]{display:none!important}.showhw em{font-style:normal;color:var(--mute);margin-left:4px}.tag.hid{background:var(--soft);color:var(--mute);margin-left:4px}
 .uhidl{font-weight:600!important;display:flex!important;align-items:center;gap:8px}.uhidl input{width:22px!important;min-height:22px!important;height:22px}
 .lsum{margin:0;font-weight:800;color:var(--em)}
-.ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
+.ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl [data-lpv]{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
 @media(max-width:700px){.ltbl :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
 .lprev,#printArea.lease{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;color:#111}
 .lprev{background:#fff;border:2px solid var(--line);border-radius:12px;padding:28px 32px;max-height:70vh;overflow:auto}
@@ -1030,7 +1030,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.5';
+const BUILD='2026-12-18.6';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2058,6 +2058,8 @@ $('#lhist').addEventListener('click',async e=>{const u=data.units.find(x=>x.id==
   if(await mutate('deleted a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.leaseHist=(x.leaseHist||[]).filter(v=>v.i!==gone.i)})){fillLH();
     toast('Historical lease deleted',async()=>{if(await mutate('restored a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.leaseHist||[]).some(v=>v.i===gone.i))x.leaseHist=[...(x.leaseHist||[]),gone]}))fillLH()})}
 });
+/* Leases tab (Ken 12/18): newest historical lease that has a file or link, for the Preview latest button */
+const latestLH=u=>[...((u&&u.leaseHist)||[])].filter(x=>(x.files||[]).length||safeUrl(x.url)).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
 function renderLeases(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
   const q=($('#q6').value||'').toLowerCase(),lc=$('#lloc').value||'all',hide=!st.showH;
@@ -2066,12 +2068,12 @@ function renderLeases(){
   let h='';
   for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${t?esc(`${(t.ltype||'commercial')==='residential'?'Res.':'Comm.'} ${t.lterm||''} yr from ${fmtD(t.lstart)}`):'—'}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Saved terms</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
 $('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();
-$('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-lg]')||e.target.closest('[data-le]');if(b)openLease(b.dataset.lg||b.dataset.le)});
+$('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const pv=e.target.closest('[data-lpv]');if(pv){const x=latestLH(data.units.find(z=>z.id===pv.dataset.lpv));if(x)openLV(x);return}const b=e.target.closest('[data-lg]')||e.target.closest('[data-le]');if(b)openLease(b.dataset.lg||b.dataset.le)});
 
 document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
 /* ---------- views ---------- */
