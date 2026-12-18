@@ -313,7 +313,7 @@ option.uo-h{font-weight:700}
 .uhidl{font-weight:600!important;display:flex!important;align-items:center;gap:8px}.uhidl input{width:22px!important;min-height:22px!important;height:22px}
 .lsum{margin:0;font-weight:800;color:var(--em)}
 .ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl [data-lpv]{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
-@media(max-width:700px){.ltbl :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
+@media(max-width:700px){.ltbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
 .lprev,#printArea.lease{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;color:#111}
 .lprev{background:#fff;border:2px solid var(--line);border-radius:12px;padding:28px 32px;max-height:70vh;overflow:auto}
 :is(.lprev,#printArea.lease) h1{text-align:center;font-size:17pt;margin:0 0 14px}:is(.lprev,#printArea.lease) h2{text-align:center;font-size:14pt;margin:18px 0 6px}:is(.lprev,#printArea.lease) h3{text-align:center;font-size:12pt;margin:12px 0 8px}
@@ -1036,7 +1036,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.8';
+const BUILD='2026-12-18.9';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2103,8 +2103,8 @@ function renderLeases(){
   let h='';
   for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Status</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
 $('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();
