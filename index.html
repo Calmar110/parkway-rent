@@ -313,7 +313,7 @@ option.uo-h{font-weight:700}
 .uhidl{font-weight:600!important;display:flex!important;align-items:center;gap:8px}.uhidl input{width:22px!important;min-height:22px!important;height:22px}
 .lsum{margin:0;font-weight:800;color:var(--em)}
 .ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl [data-lpv]{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
-@media(max-width:700px){.ltbl :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
+@media(max-width:700px){.ltbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
 .lprev,#printArea.lease{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;color:#111}
 .lprev{background:#fff;border:2px solid var(--line);border-radius:12px;padding:28px 32px;max-height:70vh;overflow:auto}
 :is(.lprev,#printArea.lease) h1{text-align:center;font-size:17pt;margin:0 0 14px}:is(.lprev,#printArea.lease) h2{text-align:center;font-size:14pt;margin:18px 0 6px}:is(.lprev,#printArea.lease) h3{text-align:center;font-size:12pt;margin:12px 0 8px}
@@ -321,6 +321,7 @@ option.uo-h{font-weight:700}
 :is(.lprev,#printArea.lease) table{border-collapse:collapse;width:auto}:is(.lprev,#printArea.lease) table.rent :is(td,th){border:1px solid #000;padding:4px 10px;text-align:left}:is(.lprev,#printArea.lease) table.rent .n{text-align:right}
 :is(.lprev,#printArea.lease) :is(table.notice,table.sig) td{vertical-align:top;padding:4px 32px 12px 0}:is(.lprev,#printArea.lease) .ln{border-bottom:1px solid #000;width:2.8in;height:28px;margin-bottom:4px}
 .lprev .pb{border-top:1px dashed #bbb;margin:24px 0}
+#lf:not(.renew) .lro,#lf.renew .lnr{display:none!important}
 /* Ledger tab unit panel: one column + sticky jump buttons (Ken 12/17) */
 .jmp{display:none}
 @media(min-width:1000px){
@@ -881,8 +882,10 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
   <header><button type="button" class="sidex" data-close="ld" aria-label="Close panel">×</button><h3 id="ldh" tabindex="-1" autofocus>Lease</h3><p id="ldp"></p></header>
   <form class="body f" id="lf" onsubmit="return false">
     <div class="sec"><h4 class="sh">Lease</h4><p class="w lsum" id="lsum"></p>
-    <label>Lease type<select id="ltype"><option value="commercial">Commercial</option><option value="residential">Residential</option></select></label>
-    <label>Lease date<input type="date" id="ldate"></label>
+    <label>Lease type<select id="ltype"><option value="commercial">Commercial</option><option value="residential">Residential</option><option value="renewal">Renewal amendment</option></select></label>
+    <label><span data-rl="Amendment date">Lease date</span><input type="date" id="ldate"></label>
+    <label class="lro">Original lease date<input type="date" id="lorig"></label>
+    <label class="lro">Amendment number<select id="lnum"><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Fourth</option><option value="5">Fifth</option><option value="6">Sixth</option><option value="7">Seventh</option><option value="8">Eighth</option><option value="9">Ninth</option><option value="10">Tenth</option></select></label>
     </div><div class="sec"><h4>Tenant</h4>
     <label class="w">Tenant (legal name)<input id="lten" maxlength="160"></label>
     <label>Signs as (name)<input id="lsig" maxlength="120"></label>
@@ -894,24 +897,26 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
     <label>Space<input id="lspace" maxlength="120" placeholder="office and warehouse space"></label>
     <label>Permitted use<input id="luse" maxlength="160" placeholder="an office and warehouse"></label>
     </div><div class="sec"><h4>Term and rent</h4>
-    <label>Start date<input type="date" id="lstart"></label>
-    <label>Term (years)<input id="lterm" inputmode="numeric" maxlength="2"></label>
-    <label>Rent starts<input type="date" id="lrs"></label>
-    <label>Monthly rent, year 1<input id="lrent" class="money" inputmode="decimal"></label>
-    <label>Increase each year ($/mo)<input id="linc" class="money" inputmode="decimal"></label>
-    <label>Security deposit<input id="ldep" class="money" inputmode="decimal"></label>
-    <label>Tax base year<input id="lbase" inputmode="numeric" maxlength="4"></label>
-    <label>Tenant repairs up to ($)<input id="lrep" class="money" inputmode="decimal"></label>
-    <label>Renewal options<input id="lrc" inputmode="numeric" maxlength="2"></label>
-    <label>Years per renewal<input id="lry" inputmode="numeric" maxlength="2"></label>
-    <label class="w">Broker (leave blank if none)<input id="lbro" maxlength="160"></label>
+    <label><span data-rl="Extension starts">Start date</span><input type="date" id="lstart"></label>
+    <label><span data-rl="Extension (years)">Term (years)</span><input id="lterm" inputmode="numeric" maxlength="2"></label>
+    <label class="lnr">Rent starts<input type="date" id="lrs"></label>
+    <label class="lro">Current monthly rent<input id="lold" class="money" inputmode="decimal"></label>
+    <label><span data-rl="New monthly rent">Monthly rent, year 1</span><input id="lrent" class="money" inputmode="decimal"></label>
+    <label class="lro">Rent includes utilities<select id="lutil"><option value="">No</option><option value="yes">Yes</option></select></label>
+    <label class="lnr">Increase each year ($/mo)<input id="linc" class="money" inputmode="decimal"></label>
+    <label class="lnr">Security deposit<input id="ldep" class="money" inputmode="decimal"></label>
+    <label class="lnr">Tax base year<input id="lbase" inputmode="numeric" maxlength="4"></label>
+    <label class="lnr">Tenant repairs up to ($)<input id="lrep" class="money" inputmode="decimal"></label>
+    <label class="lnr">Renewal options<input id="lrc" inputmode="numeric" maxlength="2"></label>
+    <label class="lnr">Years per renewal<input id="lry" inputmode="numeric" maxlength="2"></label>
+    <label class="lnr w">Broker (leave blank if none)<input id="lbro" maxlength="160"></label>
     </div><div class="sec"><h4>Signing for Parkway</h4>
     <label>Name<input id="lsn" maxlength="120"></label>
     <label>Title<input id="lst" maxlength="80"></label>
     </div><div class="sec"><h4>Extras</h4>
     <label class="w">Special conditions (one per line)<textarea id="lcond" rows="3" maxlength="4000" placeholder="e.g. Lessor agrees to replace the carpet in all rooms."></textarea></label>
-    <label class="w">Rent notes for Exhibit A<textarea id="lnote" rows="2" maxlength="2000" placeholder="e.g. First 2 months' rent is waived."></textarea></label>
-    <label class="w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label></div>
+    <label class="lnr w">Rent notes for Exhibit A<textarea id="lnote" rows="2" maxlength="2000" placeholder="e.g. First 2 months' rent is waived."></textarea></label>
+    <label class="lnr w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label></div>
     <div class="acts w"><button type="button" class="btn ghost l" id="lreset">Reset to unit</button><button type="button" class="btn ghost" id="lsave">Save terms</button><button type="button" class="btn ghost" id="lprevb">Preview lease</button></div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn ghost l" id="lclose">Close</button><button type="button" class="btn ghost" id="lword">Download Word file</button><button type="button" class="btn em" id="lgdoc">Open in Google Docs</button><button type="button" class="btn pri" id="lprint">Print or save PDF</button></div>
     <p class="w note" style="margin:0">Open in Google Docs copies the lease and opens a new Google Doc. Paste it in (⌘V). Save terms keeps these fields on the unit for next time.</p>
@@ -1031,7 +1036,7 @@ dialog.side #pf label:has(>#pn){grid-column:1/-1}
 
 <script>
 {
-const BUILD='2026-12-18.8';
+const BUILD='2026-12-18.10';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1884,14 +1889,22 @@ const longD=d=>d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'
 const addY=(d,n)=>{const x=new Date(d);x.setFullYear(x.getFullYear()+n);return x};
 const yrs=n=>`${words(n)} (${n}) year${n===1?'':'s'}`;
 const leaseName=u=>/^(vacant|sold|out)$/i.test((u.name||'').trim())?'':String(u.name||'').replace(/\s*\((as of|moved|sharing)[^)]*\)\s*/ig,' ').trim();
-const LF=['ltype','lten','lsig','ltitle','laddr','lph','lbld','lspace','luse','ldate','lstart','lterm','lrs','lrent','linc','ldep','lbase','lrep','lrc','lry','lbro','lsn','lst','lcond','lnote','lexb'];
+const AORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const LF=['lorig','lnum','lold','lutil','ltype','lten','lsig','ltitle','laddr','lph','lbld','lspace','luse','ldate','lstart','lterm','lrs','lrent','linc','ldep','lbase','lrep','lrc','lry','lbro','lsn','lst','lcond','lnote','lexb'];
 function leaseDefaults(u,S){
   const P=(S.properties||{})[u.loc]||{},D=S.defaults||{},n=new Date(NOW.getFullYear(),NOW.getMonth()+1,1),rent=+u.rent||0;
   const bld=[u.addr&&/^\d+$/.test(String(u.addr).trim())&&P.street?u.addr+' '+P.street:u.addr,P.city].filter(Boolean).join(', ');
   return {ltype:D.type||'commercial',lten:leaseName(u),lsig:'',ltitle:'',laddr:bld,lph:u.phone||'',lbld:bld,lspace:P.space||'office',luse:P.use||'an office',
     ldate:today(),lstart:iso(n),lterm:D.termYears||3,lrs:iso(n),lrent:rent||'',linc:D.yearlyIncrease||0,ldep:rent?Math.round(rent*(D.depositMonths??1)):'',lbase:n.getFullYear(),lrep:D.repairLimit??100,
-    lrc:D.renewCount??1,lry:D.renewYears??1,lbro:'',lsn:(S.signer||{}).name||'',lst:(S.signer||{}).title||'',lcond:'',lnote:'',lexb:''};
+    lrc:D.renewCount??1,lry:D.renewYears??1,lbro:'',lsn:(S.signer||{}).name||'',lst:(S.signer||{}).title||'',lcond:'',lnote:'',lexb:'',...amendDefaults(u)};
 }
+/* renewal amendment defaults (Ken 12/18): original lease date and next amendment number from Historical leases */
+function amendDefaults(u){const H=(u.leaseHist||[]).map(h=>({h,y:+(String(h.t||'').match(/^(\d{4})/)||[])[1]||0,t:String(h.t||'')}));
+  const isL=x=>/\blease\b/i.test(x.t)&&!/amend|letter|renewal|extension|draft|sale/i.test(x.t),isA=x=>/amend|renewal|extension/i.test(x.t)&&!/letter|draft|old|replaced/i.test(x.t);
+  const L=H.filter(isL).sort((a,b)=>b.y-a.y)[0];let orig='';
+  if(L){const m=String(L.h.p||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)orig=m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}
+  const n=H.filter(x=>isA(x)&&(!L||x.y>=L.y)).length;
+  return {lorig:orig,lnum:String(Math.min(10,n+1)),lold:+u.rent||'',lutil:''}}
 function leaseVals(){const v={};LF.forEach(k=>v[k]=$('#'+k).value);return v}
 function leaseData(){
   const v=leaseVals(),S=LK.set||{},L=S.lessor||{};
@@ -1919,6 +1932,13 @@ function leaseData(){
     conditionsHtml:cond.length?`<h3>THE PARTIES HERETO AGREE TO THE FOLLOWING CONDITIONS</h3><ul>${cond.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'',
     rentTable:`<table class="rent"><thead><tr><th>Term year</th><th>Period</th><th class="n">Annual base rent</th><th class="n">Monthly base rent</th></tr></thead><tbody>${rows.join('')}</tbody></table>`,
     rentNoteHtml:note?note.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join(''):'',
+    amendOrd:AORD[+v.lnum||1]||'first',amendOrdCap:cap(AORD[+v.lnum||1]||'first'),origLong:longD(pd(v.lorig)),signLong:longD(sd),startLong:longD(st0),tenantUpper:(v.lten.trim()||'____________________').toUpperCase(),
+    tenantAddrOnlyHtml:tAddr.map(esc).join('<br>'),tenantTitleSuffix:v.ltitle.trim()?', '+v.ltitle.trim():'',
+    rentChangeHtml:(()=>{const o=num(v.lold)||0,ut=v.lutil==='yes'?' including utilities':'',d=rent-o;
+      if(!rent)return 'The monthly gross rent paid by Tenant under the Lease shall be $________ per month'+ut+'.';
+      if(!o||d===0)return `The monthly gross rent paid by Tenant under the Lease shall ${o?'remain':'be'} ${money(rent)} per month${ut}. Total gross rent per year will ${o?'remain':'be'} ${money(rent*12)}.`;
+      return `The monthly gross rent paid by Tenant under the Lease shall ${d>0?'increase':'decrease'} from ${money(o)} to ${money(rent)} per month${ut}. This is a ${money(Math.abs(d))} ${d>0?'increase':'decrease'} (${Math.round(Math.abs(d)/o*100)}%). Total gross rent per year will ${d>0?'increase':'decrease'} to ${money(rent*12)}.`})(),
+    amendCondHtml:cond.length?cond.map((c,i)=>`<p><b>${8+i}.</b> ${esc(c)}</p>`).join(''):'',
     exhibitBHtml:exb.length?`<ul>${exb.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<p>None.</p>',
     _rent:rent,_term:term,_end:end,_start:st0
   };
@@ -1927,11 +1947,14 @@ function leaseData(){
 const FK={tenant:['lten'],tenantAddrHtml:['laddr','lph'],tenantSigner:['lsig'],tenantTitle:['ltitle'],signerName:['lsn'],signerTitle:['lst'],
   signDay:['ldate'],signMonth:['ldate'],signYear:['ldate'],startDay:['lstart'],startMonth:['lstart'],startYear:['lstart'],endLong:['lstart','lterm'],termWords:['lterm'],
   space:['lspace'],building:['lbld'],use:['luse'],renewCountWords:['lrc'],renewLenWords:['lry'],rentStartMonth:['lrs'],rentStartYear:['lrs'],baseYear:['lbase'],
-  repairLimit:['lrep'],deposit:['ldep'],depositWords:['ldep'],brokerHtml:['lbro'],conditionsHtml:['lcond'],rentTable:['lrent','linc','lstart','lterm'],rentNoteHtml:['lnote'],exhibitBHtml:['lexb']};
-const MONEYF=['lrent','linc','ldep','lrep'];
+  repairLimit:['lrep'],deposit:['ldep'],depositWords:['ldep'],brokerHtml:['lbro'],conditionsHtml:['lcond'],rentTable:['lrent','linc','lstart','lterm'],rentNoteHtml:['lnote'],exhibitBHtml:['lexb'],
+  amendOrd:['lnum'],amendOrdCap:['lnum'],origLong:['lorig'],signLong:['ldate'],startLong:['lstart'],tenantUpper:['lten'],tenantAddrOnlyHtml:['laddr'],tenantTitleSuffix:['ltitle'],rentChangeHtml:['lold','lrent','lutil'],amendCondHtml:['lcond']};
+const MONEYF=['lrent','linc','ldep','lrep','lold'];
 function lEdited(k){if(k==='ltype'||!(k in LDEF))return false;const a=$('#'+k).value,b=LDEF[k];
   if(MONEYF.includes(k))return (num(a)||0)!==(num(b)||0);return String(a??'').trim()!==String(b??'').trim()}
 const lLabel=k=>{const l=$('#'+k).closest('label');return l?l.firstChild.textContent.trim():k};
+const LTN={commercial:'Commercial lease',residential:'Residential lease',renewal:'Renewal amendment'};
+function lMode(){const r=$('#ltype').value==='renewal';$('#lf').classList.toggle('renew',r);$$('#lf [data-rl]').forEach(e=>{if(!e.dataset.ol)e.dataset.ol=e.textContent;e.textContent=r?e.dataset.rl:e.dataset.ol});$('#lprevb').textContent=$('#lprevw').hidden?(r?'Preview amendment':'Preview lease'):'Hide preview'}
 function markForm(){LF.forEach(k=>{const l=$('#'+k).closest('label');if(l)l.classList.toggle('led',lEdited(k))})}
 function leaseHtml(mark){
   const d=leaseData(),t=LK.tpl[$('#ltype').value]||'';
@@ -1942,30 +1965,32 @@ function leaseHtml(mark){
   return t.replace(/\{\{\{(\w+)\}\}\}/g,(_,k)=>w(k,String(d[k]??''),d[k]??'')).replace(/\{\{(\w+)\}\}/g,(_,k)=>w(k,esc(d[k]??''),d[k]??''));
 }
 const unmark=h=>{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('[data-lv]').forEach(e=>e.replaceWith(...e.childNodes));return t.innerHTML};
-function leaseSum(){markForm();const d=leaseData();$('#lsum').textContent=`${$('#ltype').value==='residential'?'Residential':'Commercial'} lease · ${d._term} year${d._term===1?'':'s'}${d._start?', '+longD(d._start)+' to '+longD(d._end):''}${d._rent?' · '+money(d._rent)+' a month to start':''}`}
+function leaseSum(){markForm();const d=leaseData();$('#lsum').textContent=`${LTN[$('#ltype').value]||'Lease'}${$('#ltype').value==='renewal'?' ('+AORD[+$('#lnum').value||1]+')':''} · ${d._term} year${d._term===1?'':'s'}${d._start?', '+longD(d._start)+' to '+longD(d._end):''}${d._rent?' · '+money(d._rent)+' a month to start':''}`}
 function leasePrev(){if($('#lprevw').hidden)return;$('#lprev').innerHTML=leaseHtml(true);leEdited=false;$('#lpnote').textContent='You can type in the preview to change wording. Changing a field above rebuilds it.'}
 const leaseOut=()=>leEdited?unmark($('#lprev').innerHTML):leaseHtml(false);
-const leaseFile=()=>{const u=data.units.find(x=>x.id===leU)||{};return ('Lease - '+($('#lten').value.trim()||u.name||'tenant')+(u.addr?' - '+u.addr:'')).replace(/[\\/:*?"<>|]+/g,' ').slice(0,120)};
+const leaseFile=()=>{const u=data.units.find(x=>x.id===leU)||{};return (($('#ltype').value==='renewal'?'Lease amendment - ':'Lease - ')+($('#lten').value.trim()||u.name||'tenant')+(u.addr?' - '+u.addr:'')).replace(/[\\/:*?"<>|]+/g,' ').slice(0,120)};
 async function openLease(id){
   const u=data.units.find(x=>x.id===id);if(!u)return;leU=id;
   try{await leaseKit('commercial')}catch(e){console.error(e);toast(e.status===404?'The lease templates are missing from the data repository (leases folder).':'Could not load the lease template. Check your connection and try again.');return}
   const v=Object.assign(leaseDefaults(u,LK.set),u.leaseTerms||{});LF.forEach(k=>{if(v[k]!=null)$('#'+k).value=v[k]});delete $('#ldep').dataset.touched;lDefs(u);fillLH();$('#lhl').value=$('#lhp').value=$('#lhu').value=$('#lhf').value='';
+  if($('#ltype').value!=='commercial')try{await leaseKit($('#ltype').value)}catch(e){$('#ltype').value='commercial'}
   $('#ldh').textContent='Lease for '+(u.addr?u.addr+' · ':'')+u.name;
   $('#ldp').textContent=u.leaseTerms?`Terms saved ${new Date(u.leaseTerms.at).toLocaleDateString('en-US')}${u.leaseTerms.by?' by '+u.leaseTerms.by:''}. Edit anything below.`:'Filled in from this unit. Check every field before you export.';
-  $('#lprevw').hidden=true;$('#lprevb').textContent='Preview lease';leEdited=false;leaseSum();
+  $('#lprevw').hidden=true;lMode();leEdited=false;leaseSum();
   openPanel('#ld');$('#ld').scrollTop=0;
 }
 /* the defaults a field is compared with, to flag what was changed */
-function lDefs(u){const B=leaseDefaults(u,LK.set||{});if($('#ltype').value==='residential'){B.luse='a residence';B.lspace='residence';B.lterm=1}LDEF=B}
+function lDefs(u){const B=leaseDefaults(u,LK.set||{}),t=$('#ltype').value;if(t==='residential'){B.luse='a residence';B.lspace='residence';B.lterm=1}if(t==='renewal')B.lterm=1;LDEF=B}
 async function leaseType(){try{await leaseKit($('#ltype').value)}catch(e){toast('Could not load the '+$('#ltype').value+' template.');$('#ltype').value='commercial';return}
   const res=$('#ltype').value==='residential',u=data.units.find(x=>x.id===leU)||{},P=((LK.set||{}).properties||{})[u.loc]||{};
   if(res){if($('#luse').value===(P.use||'an office'))$('#luse').value='a residence';if($('#lspace').value===(P.space||'office'))$('#lspace').value='residence';if(+$('#lterm').value===((LK.set.defaults||{}).termYears||3))$('#lterm').value=1}
   else{if($('#luse').value==='a residence')$('#luse').value=P.use||'an office';if($('#lspace').value==='residence')$('#lspace').value=P.space||'office'}
-  lDefs(u);leaseSum();leasePrev()}
+  const D3=(LK.set.defaults||{}).termYears||3;if($('#ltype').value==='renewal'&&+$('#lterm').value===D3)$('#lterm').value=1;
+  lMode();lDefs(u);leaseSum();leasePrev()}
 $('#lf').addEventListener('input',e=>{if(e.target.closest('#lprev')){leEdited=true;return}if(e.target.closest('#lhw,.lhlo'))return;if(e.target.id==='ltype')return;if(e.target.id==='lrent'&&!$('#ldep').dataset.touched){const r=num($('#lrent').value);if(r>0)$('#ldep').value=Math.round(r*(((LK.set||{}).defaults||{}).depositMonths??1))}if(e.target.id==='ldep')$('#ldep').dataset.touched=1;if(e.target.id==='lstart'){const s=pd($('#lstart').value);if(s){$('#lrs').value=$('#lstart').value;$('#lbase').value=s.getFullYear()}}leaseSum();leasePrev()});
 $('#ltype').onchange=leaseType;
 $('#lhlon').onchange=e=>$('#lprev').classList.toggle('nohl',!e.target.checked);
-$('#lprevb').onclick=()=>{const w=$('#lprevw');w.hidden=!w.hidden;$('#lprevb').textContent=w.hidden?'Preview lease':'Hide preview';if(!w.hidden){leasePrev();w.scrollIntoView({block:'start',behavior:'smooth'})}};
+$('#lprevb').onclick=()=>{const w=$('#lprevw');w.hidden=!w.hidden;lMode();if(!w.hidden){leasePrev();w.scrollIntoView({block:'start',behavior:'smooth'})}};
 $('#lclose').onclick=()=>$('#ld').close();
 $('#lprint').onclick=()=>{const h=leaseOut();$('#ld').close();doPrint(h,'lease')};
 function leaseDoc(){const css='body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35}h1{text-align:center;font-size:16pt}h2{text-align:center;font-size:14pt}h3{text-align:center;font-size:12pt}p{text-align:justify;margin:0 0 10pt}p.ind{margin-left:36pt}p.c{text-align:center}table{border-collapse:collapse}table.rent td,table.rent th{border:1px solid #000;padding:4pt 8pt}td.n,th.n{text-align:right}table.notice td,table.sig td{vertical-align:top;padding:4pt 24pt 10pt 0}.ln{border-bottom:1px solid #000;width:220pt;height:24pt;margin-bottom:4pt}.pb{page-break-before:always}';
@@ -2098,8 +2123,8 @@ function renderLeases(){
   let h='';
   for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
     h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Status</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
 $('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();
