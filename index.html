@@ -658,7 +658,16 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 }
 @media(min-width:1300px){body[data-v=grid] .top .wrap{max-width:none;padding-left:32px;padding-right:32px}}
 @media(min-width:1000px){body.side .top .wrap{max-width:none;margin:0 var(--pw) 0 0;padding-left:24px}dialog.side .stbl:not(#printArea *){font-size:13px}dialog.side .stbl:not(#printArea *) :is(th,td){padding-right:8px}}
-@media(min-width:1800px){main .stbl:not(#printArea *){font-size:15px}.mtbl tr.mgrp td{font-size:14px}.sum small,.sum span{font-size:14px}}
+@media(min-width:1800px){main .stbl:not(#printArea *){font-size:15px}.mtbl tr.mgrp td{font-size:14px}}
+/* summary boxes at the top of each tab: a little smaller (Ken 12/18) */
+.sum:not(#printArea *){margin-bottom:10px;border-width:1.5px;border-radius:10px}
+.sum:not(#printArea *)>div{padding:4px 10px 5px;line-height:1.25}
+.sum:not(#printArea *)>div+div{border-left-width:1.5px}
+.sum:not(#printArea *) small{font-size:11px;line-height:1.3}
+.sum:not(#printArea *) strong{font-size:clamp(16px,1.6vw,19px);line-height:1.15}
+.sum:not(#printArea *) span{display:block;font-size:11px;line-height:1.35}
+.sum:not(#printArea *) .meter{height:5px;margin-top:3px}
+@media(max-width:760px){.sum:not(#printArea *)>div{padding:4px 8px 5px}.sum:not(#printArea *) strong,#tsum strong,#plsum strong{font-size:16px}#tsum>div:nth-child(3),#plsum>div:nth-child(3),#chsum>div:nth-child(n+3){border-top-width:1.5px}}
 </style>
 </head>
 <body>
@@ -1061,7 +1070,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-18.23';
+const BUILD='2026-12-18.30';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
