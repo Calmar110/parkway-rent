@@ -129,7 +129,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .hb s{position:relative;display:flex;gap:2px;height:18px;text-decoration:none}
 .hb s.two{flex-direction:column;height:22px;gap:2px}.hb s.two i{height:10px;flex:none}
 .hb s i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--em);flex:none}
-.hb s i.mx{background:var(--brass)}.hb s i.tx{background:var(--burg)}.hb s i.py{background:var(--mute);opacity:.55}.hb s i.ow{background:var(--burg)}
+.hb s i.op{background:color-mix(in srgb,var(--ink) 60%,transparent)}.hb s i.mx{background:var(--brass)}.hb s i.tx{background:var(--burg)}.hb s i.py{background:var(--mute);opacity:.55}.hb s i.ow{background:var(--burg)}
 .hb s:not(.two) i:not(:last-of-type){border-radius:0}
 .hb s u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
 .hb b{text-align:right;font-variant-numeric:tabular-nums}
@@ -478,6 +478,25 @@ nav.tabs .sm{display:none}
 .pl .plm:hover rect:first-child,.pl .plm.on rect:first-child{fill:var(--soft)}
 .pl .plm{cursor:pointer}
 .plrows{display:grid;gap:4px}
+.plgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start;margin:4px 0 18px}
+.plh{font-size:18px;margin:0 0 6px}
+.pls{width:100%;border-collapse:collapse;font-size:14px}
+.pls td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.pls td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pls td.pc{width:52px;color:var(--mute);font-size:12px}
+.pls tr.hd td{font-weight:800;border-bottom:2px solid var(--ink);padding-top:12px}
+.pls tr.tt td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+.pls tr.z td{color:var(--mute)}
+.pls tr.z td small{display:none}
+.pls td small{display:block;color:var(--mute);font-size:12px}
+.pls tr.net td{font-size:16px}.pls tr.net td.neg{color:var(--burg)}
+.pls button.lnk{all:unset;cursor:pointer}.pls button.lnk:hover{text-decoration:underline}
+.plx{width:100%}
+section[data-view] .stbl.plx thead th{top:0;background:var(--card)}.plx td,.plx th{padding:5px 4px}
+.plx tbody tr{cursor:pointer}
+.plbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.plbar select{flex:1;min-width:160px}
+@media(max-width:700px){.plx{font-size:13px}.plx th:nth-child(4),.plx td:nth-child(4){display:none}.plx td.n{white-space:nowrap}}
 .plr{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 92px;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 4px;min-height:48px}
 .plr b{display:block;font-weight:700;line-height:1.2}
 .plr small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -807,9 +826,11 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
       <div class="seg" id="pls"><button data-s="net" aria-pressed="true">Sort by net</button><button data-s="unit">Sort by unit</button></div>
       <label class="chk"><input type="checkbox" id="plhide" checked> Hide units with no activity</label><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
-    <div class="plk" style="margin:0 0 10px"><span><i style="background:var(--em)"></i>Rent collected</span><span><i style="background:var(--burg)"></i>Maintenance + taxes</span></div>
-    <p class="note" style="margin:-4px 0 10px">Net (rent minus maintenance and taxes) is the number on the right. Tap a row to open that unit.</p>
     </div>
+    <div class="plgrid"><div class="chc" id="plstmt"></div><div class="chc" id="plexp"></div></div>
+    <h2 class="plh">Net by unit</h2>
+    <div class="plk" style="margin:0 0 10px"><span><i style="background:var(--em)"></i>Rent collected</span><span><i style="background:var(--burg)"></i>Expenses charged to the unit</span></div>
+    <p class="note" style="margin:-4px 0 10px">Net is rent minus that unit's maintenance, taxes and any expense entered for it. Company-wide costs such as salaries and insurance are in the statement above, not in these rows. Tap a row to open that unit.</p>
     <div id="plrows" class="plrows"></div>
   </section>
 
@@ -1003,6 +1024,24 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
   </div>
 </dialog>
 
+<dialog id="xd">
+  <header><button type="button" class="sidex" data-close="xd" aria-label="Close panel">×</button><h3 id="xdh" tabindex="-1" autofocus>Add expense</h3><p id="xdp">Shows on the P&amp;L and Charts tabs for everyone.</p></header>
+  <form class="body f" id="xf">
+    <div class="sec"><h4 class="sh">Expense</h4>
+    <label>Date paid<input type="date" id="xdd" required></label>
+    <label>Amount<input id="xa" class="money" inputmode="decimal" autocomplete="off" placeholder="0.00" required></label>
+    <label class="w">Category<select id="xc" required></select></label>
+    <p class="w note" id="xch"></p>
+    <label>Paid to<input id="xv" maxlength="120" autocomplete="off" placeholder="e.g. Erie Insurance"></label>
+    <label>Check #<input id="xck" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
+    <label class="w">Applies to<select id="xu"></select></label>
+    <label class="w">Notes<textarea id="xn" rows="2" maxlength="1000"></textarea></label>
+    <label class="chk w" id="xrw"><input type="checkbox" id="xr"> Repeat on this day every month through December</label></div>
+    <p class="w note" id="xmeta"></p>
+    <div class="acts w"><button type="button" class="btn danger l" id="xdel">Delete</button><button type="button" class="btn ghost" id="xclose">Cancel</button><button class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="dd">
   <header><button type="button" class="sidex" data-close="dd" aria-label="Close panel">×</button><h3 id="ddh" tabindex="-1" autofocus>To-do</h3><p id="ddp">Everyone sees changes right away.</p></header>
   <form class="body f" id="df">
@@ -1082,7 +1121,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.1';
+const BUILD='2026-12-19.2';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1244,9 +1283,52 @@ function renderGrid(){
   for(let m=1;m<=12;m++){const s=V.reduce((a,u)=>a+sum(pays(u,m)),0);all+=s;f+=`<td class="${m===cm?'cur':''}">${s?money(s):''}</td>`}
   $('#grid tfoot').innerHTML=f+`<td class="tot">${money(all)}</td></tr>`;
 }
+/* ---------- company expenses (Ken 12/19): data.expenses[] {i,d,a,cat,v,c,unit,n,by,at,r}. unit is '' (whole company), loc:<name>, __all, or a unit id ---------- */
+const XG=[['Payroll and people',[
+  ['payroll','Employee salaries and wages','Office staff, property manager, maintenance staff'],
+  ['ptax','Payroll taxes and benefits','Employer Social Security and Medicare, unemployment, workers comp, health insurance, retirement'],
+  ['contract','Contract labor','1099 handymen and helpers not tied to one maintenance job'],
+  ['mgmt','Management fees and commissions','Outside property manager, leasing commissions']]],
+ ['Repairs and operations',[
+  ['repairs','Repairs and maintenance','Includes every job on the Maintenance tab, plus anything entered here'],
+  ['capex','Capital improvements','Roofs, HVAC, paving, big renovations. Usually depreciated, so check with the accountant'],
+  ['supplies','Supplies and materials','Hardware, paint, bulbs, keys and locks, tools'],
+  ['util','Utilities','Water, sewer, electric and gas the landlord pays'],
+  ['trash','Trash and recycling',''],
+  ['grounds','Landscaping and snow removal','Mowing, plowing, salt, tree work'],
+  ['clean','Cleaning and janitorial','Common areas and unit turnovers'],
+  ['pest','Pest control','']]],
+ ['Ownership costs',[
+  ['tax','Property taxes','Comes from the Taxes tab'],
+  ['ins','Insurance','Property, liability, umbrella, flood'],
+  ['crnote','Crawford Realty note','Payments on the Crawford Realty note'],
+  ['interest','Mortgage and loan interest','Interest on other loans']]],
+ ['Office and administration',[
+  ['legal','Legal and accounting','Attorney, evictions, CPA, tax prep, bookkeeping'],
+  ['adv','Advertising and leasing','Listings, signs, tenant screening'],
+  ['lic','Licenses, permits and inspections','Rental licenses, fire and code inspections, filing fees'],
+  ['office','Office, phone and software','Phone, internet, software, postage, printing'],
+  ['bank','Bank and payment fees','Bank charges, check orders, card fees'],
+  ['vehicle','Vehicle, mileage and travel','Truck costs, or mileage for property trips'],
+  ['other','Other','Anything that does not fit above']]]];
+const XC=Object.fromEntries(XG.flatMap(g=>g[1]).map(c=>[c[0],c]));
+const xName=k=>(XC[k]||XC.other)[1];
+const xps=()=>data.expenses||[];
+/* hide expenses tied to a hidden unit unless hidden units are shown */
+const xShown=x=>{const u=data.units.find(z=>z.id===x.unit);return!u||st.showH||!u.hidden};
+const xMon=(y,m)=>y+'-'+String(m).padStart(2,'0');
 const incomeM=(u,m)=>sum(pays(u,m));
-const expM=(u,m)=>{const k=Y+'-'+String(m).padStart(2,'0');return{mx:sum((u.maint||[]).filter(x=>String(x.d).startsWith(k))),tx:sum(txPays(u).filter(x=>String(x.d).startsWith(k)))}};
-function plYear(u){let inc=0,mxT=0,txT=0;const months=[];for(let m=1;m<=12;m++){const i=incomeM(u,m),e=expM(u,m);inc+=i;mxT+=e.mx;txT+=e.tx;months.push({m,i,e:e.mx+e.tx,mx:e.mx,tx:e.tx})}return{inc,mxT,txT,exp:mxT+txT,net:inc-mxT-txT,months}}
+const expM=(u,m)=>{const k=xMon(Y,m);return{mx:sum((u.maint||[]).filter(x=>String(x.d).startsWith(k))),tx:sum(txPays(u).filter(x=>String(x.d).startsWith(k))),ox:sum(xps().filter(x=>x.unit===u.id&&String(x.d).startsWith(k)))}};
+function plYear(u){let inc=0,mxT=0,txT=0,oxT=0;const months=[];for(let m=1;m<=12;m++){const i=incomeM(u,m),e=expM(u,m);inc+=i;mxT+=e.mx;txT+=e.tx;oxT+=e.ox;months.push({m,i,e:e.mx+e.tx+e.ox,mx:e.mx,tx:e.tx,ox:e.ox})}return{inc,mxT,txT,oxT,exp:mxT+txT+oxT,net:inc-mxT-txT-oxT,months}}
+/* company-wide totals by category for year Y (and per month) */
+function coYear(){
+  const R=[...units(),...parcels()].map(u=>({u,...plYear(u)})),c={},mon=MON.map(()=>({tx:0,mx:0,op:0}));
+  for(const k in XC)c[k]=0;
+  let inc=0;for(const r of R){inc+=r.inc;c.repairs+=r.mxT;c.tax+=r.txT;r.months.forEach((x,i)=>{mon[i].tx+=x.tx;mon[i].mx+=x.mx})}
+  const X=xps().filter(x=>String(x.d).startsWith(Y+'-')&&xShown(x));
+  for(const x of X){const k=XC[x.cat]?x.cat:'other',a=+x.a||0;c[k]+=a;const m=+String(x.d).slice(5,7)-1;if(mon[m]){if(k==='repairs')mon[m].mx+=a;else if(k==='tax')mon[m].tx+=a;else mon[m].op+=a}}
+  const exp=Object.values(c).reduce((a,b)=>a+b,0),inM=MON.map((_,i)=>R.reduce((a,r)=>a+r.months[i].i,0));
+  return{R,c,mon,inc,inM,exp,net:inc-exp,X}}
 function renderTenants(){
   const N={active:'Active',vacant:'Vacant',out:'Moved out',sold:'Sold'};
   const q5=($('#q5').value||'').toLowerCase();
@@ -2284,22 +2366,74 @@ $('#udel').onclick=async()=>{
 };
 
 /* ---------- P&L tab ---------- */
-st.pls=st.pls||'net';if(st.plhide===undefined)st.plhide=true;
+st.pls=st.pls||'net';if(st.plhide===undefined)st.plhide=true;st.xcat=st.xcat||'';
 function renderPL(){
-  let R=[...units(),...parcels()].map(u=>({u,...plYear(u)}));
-  const T=R.reduce((a,r)=>({inc:a.inc+r.inc,exp:a.exp+r.exp,net:a.net+r.net}),{inc:0,exp:0,net:0});
-  $('#plsum').innerHTML=`<div class="a"><small>Rent collected ${Y}</small><strong>${money(T.inc)}</strong><span>All units</span></div>
-   <div class="b"><small>Maintenance + taxes ${Y}</small><strong>${money(T.exp)}</strong><span>${T.inc?Math.round(T.exp/T.inc*100)+'% of rent':'—'}</span></div>
-   <div><small>Net ${Y}</small><strong>${money(T.net)}</strong><span>${(k=>k===1?'1 unit':k+' units')(R.filter(r=>r.net<0).length)} losing money</span></div>`;
+  const C=coYear();let R=C.R;
+  $('#plsum').innerHTML=`<div class="a"><small>Rent collected ${Y}</small><strong>${money(C.inc)}</strong><span>All units</span></div>
+   <div class="b"><small>Expenses ${Y}</small><strong>${money(C.exp)}</strong><span>${C.inc?Math.round(C.exp/C.inc*100)+'% of rent':'—'}</span></div>
+   <div><small>Net ${Y}</small><strong>${money(C.net)}</strong><span>${(k=>k===1?'1 unit':k+' units')(R.filter(r=>r.net<0).length)} losing money</span></div>`;
+  /* statement */
+  const pc=v=>C.inc&&v?Math.round(v/C.inc*100)+'%':'';
+  let t=`<tr><td colspan="3" style="padding-top:2px;border:0"></td></tr><tr class="hd"><td>Income</td><td class="n"></td><td class="pc"></td></tr><tr><td>Rent collected</td><td class="n">${money(C.inc)}</td><td class="n pc"></td></tr>`;
+  for(const [g,L] of XG){const gt=L.reduce((a,c)=>a+C.c[c[0]],0);
+    t+=`<tr class="hd"><td>${esc(g)}</td><td class="n">${gt?money(gt):'—'}</td><td class="n pc">${pc(gt)}</td></tr>`+L.map(([k,n,hint])=>{const v=C.c[k];
+      return `<tr class="${v?'':'z'}"><td><button type="button" class="lnk" data-xcat="${k}" title="${esc(hint||n)}">${esc(n)}</button>${hint?`<small>${esc(hint)}</small>`:''}</td><td class="n">${v?money(v):'—'}</td><td class="n pc">${pc(v)}</td></tr>`}).join('')}
+  t+=`<tr class="tt"><td>Total expenses</td><td class="n">${money(C.exp)}</td><td class="n pc">${pc(C.exp)}</td></tr><tr class="tt net"><td>Net income</td><td class="n${C.net<0?' neg':''}">${money(C.net)}</td><td class="n pc">${pc(C.net)}</td></tr>`;
+  $('#plstmt').innerHTML=`<h2>Profit and loss, ${Y}</h2><p class="note">Cash basis: money in and out during ${Y}. Maintenance and property taxes come in from their tabs. Tap a category to list its expenses. Gray lines have nothing recorded yet.</p><table class="pls">${t}</table>`;
+  /* expenses list */
+  const XL=C.X.filter(x=>!st.xcat||x.cat===st.xcat||(st.xcat==='other'&&!XC[x.cat])).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(b.at||0)-(a.at||0)),xt=sum(XL);
+  const fopt=`<option value="">All categories</option>`+XG.map(([g,L])=>`<optgroup label="${esc(g)}">${L.filter(c=>c[0]!=='tax').map(c=>`<option value="${c[0]}"${st.xcat===c[0]?' selected':''}>${esc(c[1])}</option>`).join('')}</optgroup>`).join('');
+  const xtra=st.xcat==='repairs'?`<p class="note">Unit maintenance jobs (${money(C.c.repairs-sum(XL))} in ${Y}) are listed on the <a href="#maint">Maintenance tab</a>.</p>`:st.xcat==='tax'?`<p class="note">Property tax payments are on the <a href="#taxes">Taxes tab</a>.</p>`:'';
+  $('#plexp').innerHTML=`<h2>Expenses entered, ${Y}</h2><p class="note">Salaries, insurance, utilities and any other cost. Charge one to a unit or location, or leave it as a whole-company cost.</p>
+   <div class="plbar"><button type="button" class="btn em" id="xadd">+ Add expense</button><select id="xf2" aria-label="Show one category">${fopt}</select></div>${xtra}
+   ${XL.length?`<div class="scroll" style="max-height:640px;overflow:auto"><table class="stbl plx"><thead><tr><th>Date</th><th>Category</th><th>Paid to</th><th>Applies to</th><th class="n">Amount</th></tr></thead><tbody>${XL.map(x=>`<tr data-x="${esc(x.i)}" tabindex="0"><td>${esc(fmtD(x.d))}</td><td>${esc(xName(x.cat))}</td><td>${esc(x.v||'—')}${x.n?`<br><small class="note">${esc(String(x.n).split('\n')[0].slice(0,80))}</small>`:''}</td><td>${x.unit?uCell(x.unit):'Whole company'}</td><td class="n">${money2(+x.a||0)}</td></tr>`).join('')}</tbody></table></div><div class="tot" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:6px 4px 0;font-weight:700"><span>${XL.length} ${XL.length===1?'expense':'expenses'}</span><span>${money2(xt)}</span></div>`
+   :`<p class="empty">${st.xcat?'Nothing entered for '+esc(xName(st.xcat))+' in '+Y+'.':'No expenses entered for '+Y+' yet.'}</p>`}`;
   $$('#pls button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.pls));$('#plhide').checked=st.plhide;
   if(st.plhide)R=R.filter(r=>r.inc||r.exp);
   if(st.pls==='net')R.sort((a,b)=>b.net-a.net);
   const mx=Math.max(1,...R.map(r=>Math.max(r.inc,r.exp)));
-  $('#plrows').innerHTML=R.map(r=>{const u=r.u,tip=`${u.addr?'Unit '+u.addr:u.name}, ${Y}: rent ${money(r.inc)}, maintenance ${money(r.mxT)}, taxes ${money(r.txT)}, net ${money(r.net)}`;
+  $('#plrows').innerHTML=R.map(r=>{const u=r.u,tip=`${u.addr?'Unit '+u.addr:u.name}, ${Y}: rent ${money(r.inc)}, maintenance ${money(r.mxT)}, taxes ${money(r.txT)}${r.oxT?', other expenses '+money(r.oxT):''}, net ${money(r.net)}`;
     return `<button class="plr" data-e="${esc(u.id)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span><b>${esc(u.parcel?u.name:u.addr?'Unit '+u.addr:'No address')}</b><small>${esc(u.parcel?'Tax-only parcel':u.name)} · ${esc(u.loc||'')}</small></span>
     <span class="tr"><s style="width:${r.inc/mx*100}%;background:var(--em)"></s><s style="width:${r.exp/mx*100}%;background:var(--burg)"></s></span>
     <span class="nt${r.net<0?' neg':''}">${money(r.net)}</span></button>`}).join('')||'<p class="empty">No rent, maintenance or taxes recorded for this year.</p>';
 }
+$('#plstmt').addEventListener('click',e=>{const b=e.target.closest('[data-xcat]');if(!b)return;const k=b.dataset.xcat;if(k==='tax'){location.hash='#taxes';return}st.xcat=st.xcat===k?'':k;renderPL();$('#plexp').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('#plexp').addEventListener('change',e=>{if(e.target.id==='xf2'){st.xcat=e.target.value;renderPL()}});
+$('#plexp').addEventListener('click',e=>{if(e.target.closest('#xadd'))return openExp(null);const r=e.target.closest('[data-x]');if(r)openExp(r.dataset.x)});
+$('#plexp').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('[data-x]');if(r)openExp(r.dataset.x)});
+let xE=null,xDel=false;
+function xHint(){$('#xch').textContent=(XC[$('#xc').value]||[])[2]||''}
+function openExp(id,pre){
+  xE=id;const x=xps().find(z=>z.i===id)||{d:today(),cat:st.xcat&&st.xcat!=='tax'?st.xcat:'',unit:'',...(pre||{})};
+  $('#xdh').textContent=id?'Edit expense':'Add expense';
+  $('#xc').innerHTML='<option value="">Choose a category…</option>'+XG.map(([g,L])=>`<optgroup label="${esc(g)}">${L.filter(c=>c[0]!=='tax').map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</optgroup>`).join('');
+  $('#xu').innerHTML=unitOpts(x.unit).replace('<option value="">None</option><option value="__na">N/A</option>','<option value="">Whole company</option>');
+  $('#xdd').value=x.d||today();$('#xa').value=x.a!=null&&x.a!==''?String(x.a):'';$('#xc').value=XC[x.cat]?x.cat:(id?'other':'');$('#xv').value=x.v||'';$('#xck').value=x.c||'';$('#xu').value=x.unit||'';$('#xn').value=x.n||'';
+  $('#xr').checked=false;$('#xrw').hidden=!!id;xHint();
+  $('#xdel').hidden=!id;$('#xdel').textContent='Delete';xDel=false;
+  $('#xmeta').textContent=id&&x.by?'Added by '+x.by+(x.at?' on '+fmtStamp(x.at):'')+'.':'';
+  openPanel('#xd');$('#xd').scrollTop=0;
+}
+$('#xc').onchange=xHint;
+$('#xclose').onclick=()=>$('#xd').close();
+$('#xf').addEventListener('submit',async ev=>{ev.preventDefault();
+  const a=num($('#xa').value);if(!(a>0)){$('#xa').focus();return}
+  if(!$('#xc').value){$('#xc').focus();return}
+  const old=xps().find(z=>z.i===xE),f={d:$('#xdd').value||today(),a,cat:$('#xc').value,v:$('#xv').value.trim(),c:$('#xck').value.trim(),unit:$('#xu').value,n:$('#xn').value.trim()};
+  let L=[f];
+  if(!old&&$('#xr').checked){const[y,m,d]=f.d.split('-').map(Number),r=uid('r');L=[];for(let k=m;k<=12;k++){const dd=Math.min(d,new Date(y,k,0).getDate());L.push({...f,d:y+'-'+String(k).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),r})}}
+  $('#xd').close();
+  const what=`${xName(f.cat)} ${money2(a)}${f.v?' to '+f.v:''}`;
+  if(old){if(await mutate('updated expense: '+what,n=>{const x=(n.expenses||[]).find(z=>z.i===old.i);if(x)Object.assign(x,f)}))toast('Expense updated');return}
+  const add=L.map(x=>({i:uid('x'),...x,by:cfg.name,at:Date.now()}));
+  if(await mutate('added expense: '+what+(add.length>1?' monthly x'+add.length:''),n=>{n.expenses=[...(n.expenses||[]),...add]}))toast(add.length>1?`Added ${add.length} monthly expenses`:'Expense added');
+});
+$('#xdel').onclick=async()=>{
+  if(!xDel){xDel=true;$('#xdel').textContent='Tap again to delete';return}
+  const x=xps().find(z=>z.i===xE);if(!x)return;$('#xd').close();
+  if(await mutate(`deleted expense: ${xName(x.cat)} ${money2(+x.a||0)}`,n=>{n.expenses=(n.expenses||[]).filter(z=>z.i!==x.i)}))
+    toast('Expense deleted',()=>mutate('restored expense',n=>{n.expenses=n.expenses||[];if(!n.expenses.some(z=>z.i===x.i))n.expenses.push(x)}));
+};
 $('#pls').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.pls=b.dataset.s;renderPL()});
 $('#plhide').onchange=e=>{st.plhide=e.target.checked;renderPL()};
 $('#plrows').addEventListener('click',e=>{const r=e.target.closest('[data-e]');if(!r)return;if(data.units.some(u=>u.id===r.dataset.e))openUnit(r.dataset.e);else openTax(r.dataset.e)});
@@ -2332,12 +2466,21 @@ function renderCharts(){
     `<div class="hb">${MON.map((m,i)=>{const v=mt[i],e=mex[i],f=!e&&!v;
       return row(m,`<i style="width:${wP(v,mx)}"></i>${e?`<u style="left:${wP(e,mx)}"></u>`:''}`,v?money(v):'—',e?pct(v,e):'',`${FULL[i]} ${Y}: collected ${money(v)}${e?', expected '+money(e)+' ('+pct(v,e)+')':', not yet due'}`,f?'fut':'')}).join('')}</div>
      <div class="tot"><span>Total ${Y}</span><span>${money(colT)}</span></div>`,K('var(--em)','Collected')+'<span><i class="tick"></i>Expected</span>')}
-  /* 5. expenses by month */
-  {const E=[...U,...parcels()].map(plYear),em=MON.map((_,i)=>E.reduce((a,p)=>({mx:a.mx+p.months[i].mx,tx:a.tx+p.months[i].tx}),{mx:0,tx:0}));
-   const mxT=em.reduce((a,e)=>a+e.mx,0),txT=em.reduce((a,e)=>a+e.tx,0),mx=Math.max(1,...em.map(e=>e.mx+e.tx));
-   h+=CH.exp=card('Expenses by month, '+Y,'Maintenance and tax payments for all units and tax parcels. Net profit by unit is on the P&amp;L tab.',
-    mxT+txT?`<div class="hb np">${MON.map((m,i)=>{const e=em[i],t=e.mx+e.tx;return row(m,`${e.tx?`<i class="tx" style="width:${wP(e.tx,mx)}"></i>`:''}${e.mx?`<i class="mx" style="width:${wP(e.mx,mx)}"></i>`:''}`,t?money(t):'—',null,`${FULL[i]} ${Y}: taxes ${money(e.tx)}, maintenance ${money(e.mx)}`,t?'':'fut')}).join('')}</div>
-     <div class="tot"><span>Taxes ${money(txT)} · Maintenance ${money(mxT)}</span><span>${money(mxT+txT)}</span></div>`:'<p class="empty">No maintenance or tax payments recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance'))}
+  /* 5. expenses by month: taxes, maintenance + repairs, everything else (Ken 12/19) */
+  const C=coYear();
+  {const em=C.mon,T=em.reduce((a,e)=>({tx:a.tx+e.tx,mx:a.mx+e.mx,op:a.op+e.op}),{tx:0,mx:0,op:0}),mx=Math.max(1,...em.map(e=>e.mx+e.tx+e.op));
+   h+=CH.exp=card('Expenses by month, '+Y,'Every expense: property taxes, maintenance and repairs, and all other costs entered on the P&amp;L tab.',
+    T.tx+T.mx+T.op?`<div class="hb np">${MON.map((m,i)=>{const e=em[i],t=e.mx+e.tx+e.op;return row(m,`${e.tx?`<i class="tx" style="width:${wP(e.tx,mx)}"></i>`:''}${e.mx?`<i class="mx" style="width:${wP(e.mx,mx)}"></i>`:''}${e.op?`<i class="op" style="width:${wP(e.op,mx)}"></i>`:''}`,t?money(t):'—',null,`${FULL[i]} ${Y}: taxes ${money(e.tx)}, maintenance and repairs ${money(e.mx)}, other expenses ${money(e.op)}`,t?'':'fut')}).join('')}</div>
+     <div class="tot"><span>Taxes ${money(T.tx)} · Repairs ${money(T.mx)} · Other ${money(T.op)}</span><span>${money(T.tx+T.mx+T.op)}</span></div>`:'<p class="empty">No expenses recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance and repairs')+K('color-mix(in srgb,var(--ink) 60%,transparent)','Other expenses'))}
+  /* 6. expenses by category */
+  {const L=XG.flatMap(g=>g[1]).map(c=>({k:c[0],n:c[1],v:C.c[c[0]]})).filter(r=>r.v).sort((a,b)=>b.v-a.v),mx=Math.max(1,...L.map(r=>r.v));
+   h+=CH.cat=card('Expenses by category, '+Y,'Where the money went, largest first, with each category\u2019s share of all expenses. Categories with nothing recorded are left out.',
+    L.length?`<div class="hb" style="--lw:clamp(120px,38%,260px)">${L.map(r=>row(esc(r.n),`<i class="${r.k==='tax'?'tx':r.k==='repairs'?'mx':'op'}" style="width:${wP(r.v,mx)}"></i>`,money(r.v),pct(r.v,C.exp),`${r.n}, ${Y}: ${money(r.v)} (${pct(r.v,C.exp)} of expenses${C.inc?', '+pct(r.v,C.inc)+' of rent':''})`)).join('')}</div><div class="tot"><span>Total expenses</span><span>${money(C.exp)}</span></div>`:'<p class="empty">No expenses recorded for this year.</p>')}
+  /* 7. rent in vs expenses out, by month */
+  {const mx=Math.max(1,...C.inM,...C.mon.map(e=>e.tx+e.mx+e.op));
+   h+=CH.net=card('Rent in vs expenses out, '+Y,'Green is rent collected, red is all expenses. The number is that month\u2019s net.',
+    `<div class="hb np">${MON.map((m,i)=>{const a=C.inM[i],e=C.mon[i],x=e.tx+e.mx+e.op,n=a-x;return row(m,`<i style="width:${wP(a,mx)}"></i><i class="ow" style="width:${wP(x,mx)}"></i>`,a||x?`<span style="${n<0?'color:var(--burg)':''}">${money(n)}</span>`:'—',null,`${FULL[i]} ${Y}: rent ${money(a)}, expenses ${money(x)}, net ${money(n)}`,a||x?'':'fut')}).join('').replace(/<s>/g,'<s class="two">')}</div>
+     <div class="tot"><span>Rent ${money(C.inc)} · Expenses ${money(C.exp)}</span><span style="${C.net<0?'color:var(--burg)':''}">Net ${money(C.net)}</span></div>`,K('var(--em)','Rent in')+K('var(--burg)','Expenses out'))}
   /* 2. by location */
   {const L=locs().map(l=>{const g=U.filter(u=>(u.loc||'Other')===l);let c=0,e=0,o=0;for(const u of g){for(let m=1;m<=12;m++)c+=sum(pays(u,m));e+=ex(u)*dm}o=O.filter(r=>(r.u.loc||'Other')===l).reduce((a,r)=>a+r.o,0);return{l,c,e,o,n:g.filter(live).length,sch:g.reduce((a,u)=>a+ex(u),0)}});
    const mx=Math.max(1,...L.map(r=>Math.max(r.c,r.e)));
@@ -2362,7 +2505,7 @@ function printCharts(){
   const hd=p=>`<div class="ph"><h1>Parkway Associates · Charts ${Y}</h1><span>${p} · printed ${esc(fmtD(today()))}</span></div>`;
   const h=`<style>@page{size:letter landscape;margin:.3in}</style>
    <div class="pg">${hd('Page 1 of 2')}<div class="sum">${$('#chsum').innerHTML}</div><div class="g3">${CH.mon}${CH.exp}${CH.yoy}</div><div class="g1">${CH.loc}</div></div>
-   <div class="pg">${hd('Page 2 of 2')}<div class="g1">${CH.out}</div></div>`;
+   <div class="pg">${hd('Page 2 of 2')}<div class="g3">${CH.cat}${CH.net}</div><div class="g1">${CH.out}</div></div>`;
   doPrint(h,'charts');
   /* shrink each page to fit one landscape letter page (10.4 x 7.9 in printable) */
   const a=$('#printArea');a.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:10.4in';
@@ -2379,16 +2522,16 @@ function fillPL(){
   const bw=W/12,b=Math.min(16,bw*0.55);
   let bars='';
   p.months.forEach((x,k)=>{const cx=k*bw+bw/2,hi=x.i/sc,he=x.e/sc;
-    const tip=`${FULL[x.m-1]} ${Y}: rent ${money(x.i)}, maintenance ${money(x.mx)}, taxes ${money(x.tx)}, net ${money(x.i-x.e)}`;
+    const tip=`${FULL[x.m-1]} ${Y}: rent ${money(x.i)}, maintenance ${money(x.mx)}, taxes ${money(x.tx)}${x.ox?', other expenses '+money(x.ox):''}, net ${money(x.i-x.e)}`;
     bars+=`<g class="plm" data-tip="${esc(tip)}"><title>${esc(tip)}</title><rect x="${k*bw}" y="${top}" width="${bw}" height="${bot-top}" fill="transparent"/>`+
       (hi>0?`<path d="M${cx-b/2},${mid} v${-Math.max(0,hi-3)} q0,-3 3,-3 h${b-6} q3,0 3,3 v${Math.max(0,hi-3)} z" fill="var(--em)"/>`:'')+
       (he>0?`<path d="M${cx-b/2},${mid+2} v${Math.max(0,he-5)} q0,3 3,3 h${b-6} q3,0 3,-3 v${-Math.max(0,he-5)} z" fill="var(--burg)"/>`:'')+
       `<text x="${cx}" y="${H-4}" text-anchor="middle">${MON[x.m-1][0]}</text></g>`});
   $('#upl').innerHTML=`<div class="pl">
-    <div class="plt"><div><small>Rent collected</small><b>${money(p.inc)}</b></div><div><small>Maintenance + taxes</small><b>${money(p.exp)}</b></div><div class="${p.net<0?'neg':'pos'}"><small>Net ${Y}</small><b>${money(p.net)}</b></div></div>
-    <div class="plk"><span><i style="background:var(--em)"></i>Rent in</span><span><i style="background:var(--burg)"></i>Maintenance + taxes out</span></div>
+    <div class="plt"><div><small>Rent collected</small><b>${money(p.inc)}</b></div><div><small>Expenses</small><b>${money(p.exp)}</b></div><div class="${p.net<0?'neg':'pos'}"><small>Net ${Y}</small><b>${money(p.net)}</b></div></div>
+    <div class="plk"><span><i style="background:var(--em)"></i>Rent in</span><span><i style="background:var(--burg)"></i>Expenses out</span></div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly rent collected versus maintenance and taxes for ${esc(u.addr||u.name)} in ${Y}. Net ${money(p.net)}.">${bars}<line x1="0" x2="${W}" y1="${mid+1}" y2="${mid+1}" stroke="var(--line)" stroke-width="1"/></svg>
-    <p class="note" id="pln" style="margin:2px 0 0">Taxes ${money(p.txT)} · maintenance ${money(p.mxT)}. Hover or tap a month for details.</p></div>`;
+    <p class="note" id="pln" style="margin:2px 0 0">Taxes ${money(p.txT)} · maintenance ${money(p.mxT)}${p.oxT?' · other '+money(p.oxT):''}. Hover or tap a month for details.</p></div>`;
 }
 
 $('#upl').addEventListener('click',e=>{const g=e.target.closest('.plm');if(!g)return;$$('#upl .plm').forEach(x=>x.classList.toggle('on',x===g));$('#pln').textContent=g.dataset.tip});
