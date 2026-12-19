@@ -621,8 +621,14 @@ div.sec{display:contents}h4.sh{display:none}
 /* all on-screen table columns left-aligned for even spacing (Ken 12/14); printouts keep right-aligned amounts */
 .stbl .n,.ltbl td.lbtn,#grid .tot,#grid tfoot td{text-align:left}#printArea .stbl .n,#printArea.uledger .stbl thead th.n{text-align:right}
 @media(min-width:701px){.stbl:not(#printArea *) :is(th,td){padding-right:16px}}
-/* Leases tab (Ken 12/19): tighter rows and columns on desktop */
-@media(min-width:701px){.ltbl:not(#printArea *) :is(th,td){padding-top:4px;padding-bottom:4px;padding-right:10px}.ltbl:not(#printArea *) [data-lpv]{min-height:28px;padding:0 8px}}
+/* every tab's tables use the Leases tab spacing (Ken 12/19): 4px rows, 10px column gap, 10px first column, 14px headers, 28px row buttons.
+   Desktop only. Year grid (two lines per row) and To-Do keep their own spacing. */
+@media(min-width:701px){
+  section[data-view]:not([data-view=grid]):not([data-view=todo]) .stbl:not(#printArea *) :is(th,td){padding:4px 10px 4px 4px}
+  section[data-view]:not([data-view=grid]):not([data-view=todo]) .stbl:not(#printArea *) tr>:first-child{padding-left:10px}
+  section[data-view]:not([data-view=grid]):not([data-view=todo]) .stbl:not(#printArea *) thead th{font-size:14px}
+  section[data-view]:not([data-view=grid]):not([data-view=todo]) .stbl:not(#printArea *) .btn{min-height:28px;padding:0 8px;font-size:13px}
+}
 /* info button lives at the right end of the tab row (Ken 12/15); turns red when saving failed or not connected */
 nav.tabs .tabinfo{flex:none;align-self:center;margin:0 4px 0 auto;width:26px;height:26px;border:1.5px solid var(--mute);background:transparent;color:var(--mute);font-size:14px;vertical-align:0}
 nav.tabs .tabinfo:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
@@ -1082,7 +1088,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.1';
+const BUILD='2026-12-19-pad';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
