@@ -358,8 +358,12 @@ dialog.side details.lgen[open]>summary{border-left-color:#14213d}
 .lhist{grid-column:1/-1;border:2px solid var(--line);border-radius:12px}
 .lhist .stbl{margin:0;font-size:14px}.lhist .stbl th{background:var(--card);box-shadow:inset 0 -2px 0 var(--ink);font-size:13px;white-space:nowrap;z-index:1}
 .lhist .stbl td{vertical-align:top;overflow-wrap:break-word}.lhist .stbl tr:last-child td{border-bottom:0}.lhist td.lht{font-weight:700}.lhist td.lhd{color:var(--mute);font-size:13px;white-space:nowrap}
-.ucols>.umxw{grid-column:1/-1;margin-top:12px}.mxall{margin-bottom:6px}.mxall td.mxu{min-width:110px}.mxall td.mxu .lnk{all:unset;cursor:pointer;display:block}.mxall td.mxu .lnk:hover b,.mxall td.mxu .lnk:focus-visible b{text-decoration:underline}.mxall td.mxu small{display:block;color:var(--mute);font-size:12px}#mxadd{max-width:220px}
-@media(max-width:600px){.mxall thead{display:none}.mxall .stbl,.mxall tbody{display:block}.mxall tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.mxall tr:last-child{border-bottom:0}.mxall .stbl td{display:block;border:0;padding:0}.mxall td.mxu{grid-column:1;grid-row:1}.mxall td.mxd{grid-column:2;grid-row:1;text-align:right}.mxall td.n{grid-column:2;grid-row:2;text-align:right}.mxall td.mxz{display:none}.mxall td.mxw{grid-column:1/-1;min-width:0}.mxall td.lha{grid-column:1/-1;text-align:left;display:flex;gap:6px;margin-top:6px}.mxall td.lha .btn{display:inline-flex;width:auto;flex:1;margin:0}}.lhist td.n,.lhist th.n{text-align:right;white-space:nowrap}.lhist td.mxw{min-width:160px}.lhist td.mxw small{display:block;color:var(--mute)}.lhist td.mxw p{margin:2px 0 0;white-space:pre-wrap;font-size:13px}.lhist td.mxd{white-space:nowrap;font-size:13px}
+.ucols>.umxw{grid-column:1/-1;margin-top:12px}#mxadd{max-width:220px}
+/* Maintenance tab table: Leases-style (Ken 12/19) */
+.mxtbl td{vertical-align:top}.mxtbl td.mxu{white-space:nowrap}.mxtbl td.mxn{min-width:120px}.mxtbl td.mxn .tag{margin-left:6px}.mxtbl td.lha{white-space:nowrap;text-align:right}.mxtbl td.lha .btn{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}.mxtbl td.lha .btn.danger.sure{background:var(--burg);color:#fff}.mxtbl td.lhd{color:var(--mute);font-size:13px;white-space:nowrap}
+.mxtbl .lhdocs{display:flex;flex-direction:column;gap:2px;font-size:13px}.mxtbl .lhdocs span{color:var(--mute)}
+@media(max-width:600px){.mxall .mxtbl thead{display:none}.mxall .mxtbl,.mxall .mxtbl tbody{display:block}.mxall .mxtbl tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.mxall .mxtbl tr.mgrp{display:block;padding:0;border:0}.mxall .mxtbl tr.mgrp td{display:block}.mxall .mxtbl tr:not(.mgrp){box-shadow:inset 4px 0 0 var(--line)}.mxall .mxtbl tr:not(.mgrp) td{display:block;border:0;padding:0;box-shadow:none!important}.mxall td.mxu{grid-column:1;grid-row:1;font-weight:700}.mxall td.mxn{grid-column:1;grid-row:2;min-width:0}.mxall td.mxd{grid-column:2;grid-row:1;text-align:right}.mxall td.n{grid-column:2;grid-row:2;text-align:right}.mxall td.mxz{display:none}.mxall td.mxw{grid-column:1/-1;min-width:0}.mxall td.lhd,.mxall td.lhdoc{display:none!important}.mxall td.lha{grid-column:1/-1;text-align:left;display:flex!important;gap:6px;margin-top:6px}.mxall td.lha .btn{display:inline-flex;width:auto;flex:1;margin:0;justify-content:center}}
+.lhist td.n,.lhist th.n{text-align:right;white-space:nowrap}:is(.lhist,.mxtbl) td.mxw{min-width:160px}:is(.lhist,.mxtbl) td.mxw small{display:block;color:var(--mute)}:is(.lhist,.mxtbl) td.mxw p{margin:2px 0 0;white-space:pre-wrap;font-size:13px}:is(.lhist,.mxtbl) td.mxd{white-space:nowrap;font-size:13px}
 .lhist td.lha{white-space:nowrap;text-align:right}.lhist td.lha .btn{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}.lhist td.lha .btn.danger.sure{background:var(--burg);color:#fff}
 .lhist .lhdocs{display:flex;flex-direction:column;gap:2px;font-size:13px}.lhist .lhdocs span{color:var(--mute)}.lhist .empty{margin:0;padding:10px 12px;color:var(--mute)}
 @media(max-width:600px){.lhist th.lhd,.lhist td.lhd,.lhist th.lhdoc,.lhist td.lhdoc{display:none}.lhist td.lha .btn{display:block;width:100%;margin:0 0 4px}}
@@ -812,7 +816,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
       <select class="ysel" aria-label="Year"></select><input type="search" id="q4" placeholder="Search tenant, address, vendor or notes" aria-label="Search maintenance"><select id="mxu" aria-label="Show one unit"></select>
       <div class="seg" id="mfx"><button data-f="all" aria-pressed="true">All years</button><button data-f="year" id="mfxy">This year</button></div><select id="mxadd" aria-label="Add maintenance or a document for a unit"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
-    <div class="key"><span>Every maintenance job and document is listed below. Tap a unit name to open its maintenance, or use Add to add one.</span></div>
+    <div class="key"><span>Every maintenance job and document is listed below. Click any row to open that unit's maintenance, or use Add to add one.</span></div>
     </div>
     <div id="mxlist"></div>
   </section>
@@ -1127,7 +1131,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.3';
+const BUILD='2026-12-19.4';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1623,9 +1627,11 @@ function renderMaint(){
     if(!R.length)continue;
     R.sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d))||(b[1].at||0)-(a[1].at||0));
     const lt=R.reduce((s,[,x])=>s+(+x.a||0),0),nd=R.filter(([,x])=>x.k==='doc').length,nj=jobs(R.map(r=>r[1]));
-    h+=`<div class="grp">${esc(l)} · ${money(lt)}${st.mf2==='year'?' in '+Y:' all years'} · ${nj} ${nj===1?'job':'jobs'}${nd?' · '+nd+' '+(nd===1?'document':'documents'):''}</div><div class="lhist mxt mxall"><table class="stbl"><thead><tr><th>Unit</th><th>Date</th><th class="n">Cost</th><th>What</th><th class="lhdoc">Documents</th><th class="lhd">Added</th><th></th></tr></thead><tbody>`+R.map(([u,x])=>{const F=x.files||[],ln=String(x.n||'').split('\n'),t=ln[0],rest=ln.slice(1).join('\n');
-      return `<tr data-mxu="${esc(u.id)}"><td class="mxu"><button type="button" class="lnk" data-mx="${esc(u.id)}" title="Open ${esc(u.name)} maintenance"><b>${esc(u.name)}</b>${u.addr||u.hidden?`<small>${esc([u.addr,u.hidden&&'hidden unit'].filter(Boolean).join(' · '))}</small>`:''}</button></td><td class="mxd">${esc(x.d?fmtD(x.d):'—')}</td><td class="n${x.k==='doc'&&!(+x.a)?' mxz':''}">${x.k==='doc'&&!(+x.a)?'—':money(+x.a||0)}</td><td class="mxw"><b>${esc(t)}</b>${x.v||x.c?`<small>${esc([x.v,x.c&&'Check #'+x.c].filter(Boolean).join(' · '))}</small>`:''}${rest?`<p>${esc(rest)}</p>`:''}</td><td class="lhdoc"><div class="lhdocs">${F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`).join('')||'<span>—</span>'}</div></td><td class="lhd">${x.at?esc(new Date(x.at).toLocaleDateString('en-US')):''}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length?`<button type="button" class="btn ghost" data-mxv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-mxx="${esc(x.i)}" aria-label="Delete ${esc(t)}">Delete</button></td></tr>`}).join('')+'</tbody></table></div>';
+    /* Leases-style table (Ken 12/19): location group rows, click anywhere on a row except its buttons to open the unit's panel */
+    h+=`<tr class="mgrp"><td colspan="8">${esc(l)}<em>${money(lt)}${st.mf2==='year'?' in '+Y:' all years'} · ${nj} ${nj===1?'job':'jobs'}${nd?' · '+nd+' '+(nd===1?'document':'documents'):''}</em></td></tr>`+R.map(([u,x])=>{const F=x.files||[],ln=String(x.n||'').split('\n'),t=ln[0],rest=ln.slice(1).join('\n');
+      return `<tr class="${u.hidden||!live(u)?'dim':''}" data-mx="${esc(u.id)}" data-mxu="${esc(u.id)}" tabindex="0" title="Open ${esc(u.name)} maintenance"><td class="mxu">${esc(u.addr||'—')}</td><td class="mxn">${esc(u.name)}${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="mxd">${esc(x.d?fmtD(x.d):'—')}</td><td class="n${x.k==='doc'&&!(+x.a)?' mxz':''}">${x.k==='doc'&&!(+x.a)?'—':money(+x.a||0)}</td><td class="mxw"><b>${esc(t)}</b>${x.v||x.c?`<small>${esc([x.v,x.c&&'Check #'+x.c].filter(Boolean).join(' · '))}</small>`:''}${rest?`<p>${esc(rest)}</p>`:''}</td><td class="lhdoc"><div class="lhdocs">${F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`).join('')||'<span>—</span>'}</div></td><td class="lhd">${x.at?esc(new Date(x.at).toLocaleDateString('en-US')):''}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length?`<button type="button" class="btn ghost" data-mxv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-mxx="${esc(x.i)}" aria-label="Delete ${esc(t)}">Delete</button></td></tr>`}).join('');
   }
+  if(h)h=`<div class="scroll mxall mxt"><table class="stbl mtbl mxtbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Date</th><th class="n">Cost</th><th>What</th><th class="lhdoc">Documents</th><th class="lhd">Added</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#mxlist').innerHTML=h||`<p class="empty">${q?'Nothing matches your search.':mxU1?'No maintenance or documents recorded for this unit'+(st.mf2==='year'?' in '+Y+'. Choose All years to see older ones.':'.'):st.mf2==='year'?'No maintenance or documents recorded for '+Y+'. Choose All years to see older ones.':'No maintenance or documents recorded yet. Use Add to add one.'}</p>`;
 }
 $('#mxu').onchange=e=>{mxU1=e.target.value;renderMaint()};
@@ -1657,8 +1663,9 @@ function fillMx(){
 }
 function openMx(id){mxU=id;$('#mdd').value=today();$('#mda').value='';$('#mdv').value='';$('#mdn').value='';fillMx();openPanel('#md');$('#md').scrollTop=0}
 $('#mdclose').onclick=()=>$('#md').close();
-document.addEventListener('click',e=>{const b=e.target.closest('#umxb');if(b){const id=editing;openMx(id)}const r=e.target.closest('#mxlist [data-mx]');if(r)openMx(r.dataset.mx);const f=e.target.closest('#mfx [data-f]');if(f){st.mf2=f.dataset.f;renderMaint()}});
-$('#q4').oninput=()=>renderMaint();
+document.addEventListener('click',e=>{const b=e.target.closest('#umxb');if(b){const id=editing;openMx(id)}const f=e.target.closest('#mfx [data-f]');if(f){st.mf2=f.dataset.f;renderMaint()}});
+$('#q4').oninput=()=>{renderMaint();applySel()};
+$('#mxlist').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label'))return;const r=e.target.closest('tr[data-mx]');if(r)openMx(r.dataset.mx)});
 $('#q5').oninput=()=>{renderTenants();applySel()};
 $('#mdf').addEventListener('submit',async e=>{e.preventDefault();
   const id=mxU,u=data.units.find(x=>x.id===id);if(!u)return;const a=num($('#mda').value);
