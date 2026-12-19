@@ -308,7 +308,6 @@ option.uo-h{font-weight:700}
 @media(max-width:700px){.calg .cd{min-height:48px;align-items:center}.calg .ce{width:6px;height:6px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--em)}.calg .ce.rm{background:var(--brass)}.calg .ce.td{background:var(--mute)}.calg .ce.more{display:none}.calh .ab{flex:1}}
 @media(min-width:1300px){body:is([data-v=todo],[data-v=calendar]){--pw:min(520px,36vw)}}
 @media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
-@media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 #tbl li{grid-template-columns:minmax(0,1fr) auto}
 .bl{display:flex;gap:4px;align-items:center}
 .bl .btn{min-height:36px;padding:0 10px;font-size:14px}
@@ -662,6 +661,26 @@ nav.tabs .tabinfo{flex:none;align-self:center;margin:0 4px 0 auto;width:26px;hei
 nav.tabs .tabinfo:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
 nav.tabs .tabinfo.warn{border-color:var(--burg);color:#fff;background:var(--burg)}
 @media(max-width:700px){nav.tabs .tabinfo{margin:0 6px 0 4px;width:30px;height:30px}}
+/* tab groups: Rent, Properties, Business, Planning */
+nav.tabs .tg{display:flex;flex-direction:column;flex:none}
+nav.tabs .tgl{display:flex;gap:4px}
+nav.tabs .tgh{border:0;background:none;padding:6px 16px 0;text-align:left;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);line-height:1.2}
+nav.tabs .tgh:hover,nav.tabs .tg.on .tgh{color:var(--brass)}
+@media(min-width:701px){nav.tabs{align-items:flex-end}nav.tabs .tg+.tg{border-left:1px solid var(--line);margin-left:6px;padding-left:6px}nav.tabs .tabinfo{align-self:center}body.side nav.tabs .tgh{padding-left:9px;padding-right:9px}}
+@media(min-width:701px) and (max-width:1500px){nav.tabs a{padding:12px 10px}nav.tabs .tgh{padding-left:10px;padding-right:10px}nav.tabs .tg+.tg{margin-left:4px;padding-left:4px}}
+@media(max-width:700px){
+  nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0;overflow:visible;padding-top:0}
+  nav.tabs .tg{display:contents}
+  nav.tabs .tgl{display:none;grid-row:1;grid-column:1/-1;gap:4px;padding:6px 0 4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  nav.tabs .tgl::-webkit-scrollbar{display:none}
+  nav.tabs .tg.on .tgl{display:flex}
+  nav.tabs .tgl a{flex:1 0 auto;min-width:64px;white-space:nowrap;font-size:14px;padding:10px 8px}
+  nav.tabs .tgh{grid-row:2;text-align:center;padding:10px 2px 8px;font-size:13px;letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--mute);border-top:3px solid transparent}
+  nav.tabs .tg.on .tgh{color:var(--ink);border-top-color:var(--brass)}
+  nav.tabs .tg:nth-child(1) .tgh{grid-column:1}nav.tabs .tg:nth-child(2) .tgh{grid-column:2}nav.tabs .tg:nth-child(3) .tgh{grid-column:3}nav.tabs .tg:nth-child(4) .tgh{grid-column:4}
+  nav.tabs .tabinfo{grid-row:2;grid-column:5;align-self:center}
+  main{padding-bottom:calc(124px + var(--sb))}
+}
 /* every tab's toolbar matches the Month tab (Ken 12/15): 34px search boxes, 32px pill buttons, small year picker. Desktop only. */
 @media(min-width:701px){
   main .shead .bar :is(input[type=search],select:not(.ysel)),main .shead #lgu{min-height:34px;border-radius:10px;font-size:15px}
@@ -734,7 +753,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#calendar" data-v="calendar">Calendar</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
+  <nav class="tabs"><div class="tg" data-g="rent"><button type="button" class="tgh" data-g="rent">Rent</button><div class="tgl"><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a></div></div><div class="tg" data-g="prop"><button type="button" class="tgh" data-g="prop">Properties</button><div class="tgl"><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></div></div><div class="tg" data-g="biz"><button type="button" class="tgh" data-g="biz">Business</button><div class="tgl"><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#history" data-v="history">History</a></div></div><div class="tg" data-g="plan"><button type="button" class="tgh" data-g="plan">Planning</button><div class="tgl"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#todo" data-v="todo">To-Do</a><a href="#calendar" data-v="calendar">Calendar</a></div></div><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -1140,7 +1159,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.6';
+const BUILD='2026-12-19.7';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2297,7 +2316,8 @@ $('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const 
 document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
 /* ---------- views ---------- */
 function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','calendar','maint','pl','charts'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
-  document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
+  document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');$$('nav.tabs .tg').forEach(t=>t.classList.toggle('on',!!ca&&t.contains(ca)));if(ca){const tg=ca.closest('.tg');try{const m=JSON.parse(localStorage.getItem('pw-tg')||'{}');m[tg.dataset.g]=v;localStorage.setItem('pw-tg',JSON.stringify(m))}catch(e){}ca.scrollIntoView({block:'nearest',inline:'center'})}}
+$$('nav.tabs .tgh').forEach(b=>b.onclick=()=>{let m={};try{m=JSON.parse(localStorage.getItem('pw-tg')||'{}')}catch(e){}const tg=b.closest('.tg'),v=m[b.dataset.g];const a=(v&&tg.querySelector(`a[data-v="${v}"]`))||tg.querySelector('a');if(a)location.hash=a.getAttribute('href')});
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
 /* ---------- toast ---------- */
