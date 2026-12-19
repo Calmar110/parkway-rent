@@ -733,6 +733,15 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 .sum:not(#printArea *) span{display:block;font-size:11px;line-height:1.35}
 .sum:not(#printArea *) .meter{height:5px;margin-top:3px}
 @media(max-width:760px){.sum:not(#printArea *)>div{padding:4px 8px 5px}.sum:not(#printArea *) strong,#tsum strong,#plsum strong{font-size:16px}#tsum>div:nth-child(3),#plsum>div:nth-child(3),#chsum>div:nth-child(n+3){border-top-width:1.5px}}
+/* phone turned sideways (Ken 12/19): header, tabs and toolbar scroll away so the Year grid gets the screen; only the month header row stays pinned */
+@media(min-width:701px) and (max-height:500px) and (orientation:landscape){
+  .top,body.side .top,nav.tabs,.shead,main.wrap>section>.shead{position:static}
+  .top .wrap{padding-top:6px;padding-bottom:6px}.top .logo{height:34px}
+  nav.tabs{padding-top:0}nav.tabs .tgh{display:none}nav.tabs a{padding:8px 10px;font-size:14px}
+  main.wrap>section{padding-top:4px}main.wrap>section>.shead{padding-top:6px;margin-top:0}
+  section[data-view=grid] .key{display:none}section[data-view=grid] .shead .bar{margin-bottom:6px}
+  #grid thead th{top:0}
+}
 </style>
 </head>
 <body>
@@ -1159,7 +1168,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.7';
+const BUILD='2026-12-19.8';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2032,7 +2041,8 @@ $('#scopy').onclick=async()=>{const u=data.units.find(x=>x.id===stU),r=stmtRows(
   try{await navigator.clipboard.writeText(t);toast('Statement copied. Paste it into an email or text.')}catch(e){toast('Copy was blocked by the browser.')}};
 
 /* ---------- side panel (wide screens) vs popup (phones) ---------- */
-const setTopH=()=>{const R=document.documentElement.style,th=$('.top').offsetHeight,n=$('nav.tabs'),nh=getComputedStyle(n).position==='fixed'?0:n.offsetHeight;R.setProperty('--toph',th+'px');R.setProperty('--stick',(th+nh)+'px');const g=$('section[data-view=grid] .shead');if(g&&g.offsetHeight)R.setProperty('--sh',g.offsetHeight+'px');$$('section[data-view]').forEach(sec=>{const sh=sec.querySelector('.shead');if(sh&&sh.offsetHeight)sec.style.setProperty('--shh',sh.offsetHeight+'px')});};
+const setTopH=()=>{const R=document.documentElement.style,st=e=>getComputedStyle(e).position==='sticky',tp=$('.top'),th=st(tp)?tp.offsetHeight:0,n=$('nav.tabs'),nh=st(n)?n.offsetHeight:0;R.setProperty('--toph',th+'px');R.setProperty('--stick',(th+nh)+'px');const g=$('section[data-view=grid] .shead');if(g&&g.offsetHeight)R.setProperty('--sh',(st(g)?g.offsetHeight:0)+'px');$$('section[data-view]').forEach(sec=>{const sh=sec.querySelector('.shead');if(sh&&sh.offsetHeight)sec.style.setProperty('--shh',(st(sh)?sh.offsetHeight:0)+'px')});};
+addEventListener('orientationchange',()=>setTimeout(setTopH,300));
 addEventListener('resize',setTopH);if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTopH());['.top','nav.tabs'].forEach(q=>ro.observe($(q)));$$('.shead').forEach(e=>ro.observe(e));}setTopH();
 const wideQ=matchMedia('(min-width:1000px)'),wide=()=>wideQ.matches;
 let selQ=null;
