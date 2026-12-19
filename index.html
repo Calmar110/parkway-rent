@@ -238,11 +238,16 @@ dialog .body{padding:16px 20px 20px}
 .sw-yellow i{background:#fff176}.sw-pink i{background:#ffb3cd}.sw-blue i{background:#b3e0ff}.sw-green i{background:#c6f2a6}.sw-orange i{background:#ffcc8f}.sw-purple i{background:#dcc4ff}
 dialog.side .ncl{font-size:12px;color:var(--mute)}dialog.side .sw i{width:24px;height:24px}
 
-/* To-Do tab calendar (Ken 12/17) */
-.tdlay{container-type:inline-size}
-.tdin{display:grid;gap:16px;align-items:start}
-@container (min-width:900px){.tdin{grid-template-columns:minmax(0,1fr) clamp(380px,34%,540px)}.tdin #tcal{position:sticky;top:calc(var(--stick) + var(--shh,0px) + 4px)}}
+/* Calendar tab (Ken 12/17; own tab since 12/19) */
 #tcal{margin-bottom:16px}
+@media(min-width:1000px){
+  .cal-month{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,28%,420px)}
+  .cal-month>.calh,.cal-month>.calsync{grid-column:1/-1}
+  .cal-month>.cagd{border-top:0;border-left:1.5px solid var(--line);grid-column:2;grid-row:2}
+  .cal-month .calg .cd{min-height:112px}
+  .cal-month .calg .ce{font-size:12px;line-height:17px}
+  .cwd{min-height:420px}
+}
 .cal{border:1.5px solid var(--line);background:var(--card)}
 .calh{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
 .calh b{font-size:15px;font-weight:800;margin:0 6px;min-width:120px}
@@ -301,7 +306,7 @@ option.uo-h{font-weight:700}
 .elk{display:flex;gap:6px;flex-wrap:wrap}.elk select{flex:1 1 180px}
 #ef .etm[hidden]{display:none}
 @media(max-width:700px){.calg .cd{min-height:48px;align-items:center}.calg .ce{width:6px;height:6px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--em)}.calg .ce.rm{background:var(--brass)}.calg .ce.td{background:var(--mute)}.calg .ce.more{display:none}.calh .ab{flex:1}}
-@media(min-width:1300px){body[data-v=todo]{--pw:min(520px,36vw)}}
+@media(min-width:1300px){body:is([data-v=todo],[data-v=calendar]){--pw:min(520px,36vw)}}
 @media(max-width:700px){.todobar{gap:6px}.todobar #addt{padding:0 12px}.todobar .seg button{padding:0 10px}.todobar .chk{min-height:36px}}
 @media(max-width:700px){nav.tabs{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{flex:1 0 auto;min-width:72px;white-space:nowrap;font-size:14px;padding:12px 10px;scroll-snap-align:center}}
 #tbl li{grid-template-columns:minmax(0,1fr) auto}
@@ -729,7 +734,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
+  <nav class="tabs"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a><a href="#tenants" data-v="tenants">Units</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#todo" data-v="todo">To-Do</a><a href="#calendar" data-v="calendar">Calendar</a><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a><a href="#history" data-v="history">History</a><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -806,7 +811,11 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
       <div class="seg tdv" id="tdv" role="group" aria-label="To-do view"><button data-tv="table" aria-pressed="true">Table</button><button data-tv="notes" aria-pressed="false">Sticky notes</button></div>
     </div>
     </div>
-    <div class="tdlay"><div class="tdin"><div id="todos"></div><aside id="tcal" aria-label="Calendar"></aside></div></div>
+    <div id="todos"></div>
+  </section>
+
+  <section data-view="calendar">
+    <aside id="tcal" aria-label="Calendar"></aside>
   </section>
 
   <section data-view="maint">
@@ -1131,7 +1140,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-19.5';
+const BUILD='2026-12-19.6';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1457,7 +1466,7 @@ $('#tdone').onchange=e=>{st.tdone=e.target.checked;keep();renderTodos()};
 $('#tdv').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;st.tv=b.dataset.tv;keep();renderTodos()});
 $('#todos').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pin[data-td]')){e.preventDefault();openTodo(e.target.dataset.td)}});
 
-/* ---------- calendar (To-Do tab, syncs with the Parkway Associates Google Calendar) ---------- */
+/* ---------- calendar (Calendar tab, syncs with the Parkway Associates Google Calendar) ---------- */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
 const fmtT=s=>{if(!s)return'';const[h,m]=s.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'a':'p')};
@@ -1497,7 +1506,7 @@ function renderCal(){
     for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const ymd=iso(d);
       if(k===35&&d.getMonth()!==m-1)break;
       const {ev,td}=calItems(ymd),all=[...ev.map(e=>`<i class="ce${e.kind==='reminder'?' rm':''}">${e.s?esc(fmtT(e.s))+' ':''}${e.kind==='reminder'?'🔔 ':''}${esc(e.t)}</i>`),...td.map(t=>`<i class="ce td ${esc(whoL(t)[0]||'')}">☐ ${esc(t.t)}</i>`)];
-      const vis=all.length>3?all.slice(0,2).concat(`<i class="ce more">+${all.length-2} more</i>`):all;
+      const mx=innerWidth>=1000?5:3,vis=all.length>mx?all.slice(0,mx-1).concat(`<i class="ce more">+${all.length-mx+1} more</i>`):all;
       const lbl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(all.length?', '+all.length+' item'+(all.length>1?'s':''):'');
       g+=`<button type="button" class="cd${d.getMonth()!==m-1?' out':''}${ymd===tdy?' today':''}${ymd===cs.sel?' sel':''}" data-cday="${ymd}" aria-label="${esc(lbl)}" aria-pressed="${ymd===cs.sel}"><span class="dn">${d.getDate()}</span><span class="ces">${vis.join('')}</span></button>`}
     body=`<div class="calg">${g}</div>`;
@@ -2287,7 +2296,7 @@ $('#lslist').addEventListener('click',e=>{if(e.target.closest('a'))return;const 
 
 document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e.target.checked;keep();render()}});
 /* ---------- views ---------- */
-function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','maint','pl','charts'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
+function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','calendar','maint','pl','charts'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
   document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');if(ca)ca.scrollIntoView({block:'nearest',inline:'center'});}
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
