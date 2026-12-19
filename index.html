@@ -321,6 +321,13 @@ details.lgen[open]>summary::before{transform:rotate(90deg)}
 details.lgen[open]>summary{margin-bottom:12px}
 dialog.side details.lgen>summary{min-height:34px;border-width:1px;border-radius:0;border-left:4px solid var(--em);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 dialog.side details.lgen[open]>summary{margin-bottom:10px}
+/* Ken 12/19: slow left-to-right brass sweep while collapsed, tint on hover, solid brass while open */
+details.lgen:not([open])>summary{background-image:linear-gradient(90deg,transparent 0%,transparent 35%,rgba(176,141,87,.32) 50%,transparent 65%,transparent 100%);background-size:300% 100%;background-repeat:no-repeat;animation:lgsweep 3s ease-in-out infinite}
+@keyframes lgsweep{0%{background-position:100% 0}70%,100%{background-position:0% 0}}
+details.lgen:not([open])>summary:hover{background-color:rgba(176,141,87,.16)}
+details.lgen[open]>summary{background:var(--brass);color:#14213d;border-color:var(--brass)}
+dialog.side details.lgen[open]>summary{border-left-color:#14213d}
+@media(prefers-reduced-motion:reduce){details.lgen:not([open])>summary{animation:none;background-image:none;background-color:rgba(176,141,87,.16)}}
 .ltbl td.lbtn{text-align:right;white-space:nowrap}.ltbl [data-lpv]{min-height:32px;padding:0 10px;font-size:13px;white-space:nowrap}.ltbl .lbtn .btn{min-height:34px;padding:0 12px;font-size:13px}.ltbl td a{color:var(--em);font-weight:700}
 @media(max-width:700px){.ltbl :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)):not(.mgrp td){display:none}}
 .lprev,#printArea.lease{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;color:#111}
@@ -614,6 +621,8 @@ div.sec{display:contents}h4.sh{display:none}
 /* all on-screen table columns left-aligned for even spacing (Ken 12/14); printouts keep right-aligned amounts */
 .stbl .n,.ltbl td.lbtn,#grid .tot,#grid tfoot td{text-align:left}#printArea .stbl .n,#printArea.uledger .stbl thead th.n{text-align:right}
 @media(min-width:701px){.stbl:not(#printArea *) :is(th,td){padding-right:16px}}
+/* Leases tab (Ken 12/19): tighter rows and columns on desktop */
+@media(min-width:701px){.ltbl:not(#printArea *) :is(th,td){padding-top:4px;padding-bottom:4px;padding-right:10px}.ltbl:not(#printArea *) [data-lpv]{min-height:28px;padding:0 8px}}
 /* info button lives at the right end of the tab row (Ken 12/15); turns red when saving failed or not connected */
 nav.tabs .tabinfo{flex:none;align-self:center;margin:0 4px 0 auto;width:26px;height:26px;border:1.5px solid var(--mute);background:transparent;color:var(--mute);font-size:14px;vertical-align:0}
 nav.tabs .tabinfo:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
@@ -755,7 +764,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
   <section data-view="leases">
     <div class="shead">
     <div class="bar"><input type="search" id="q6" placeholder="Search unit, tenant or account" aria-label="Search units" style="flex:1 1 220px"><select id="lloc" aria-label="Location"></select><label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label></div>
-    <div class="key"><span>Generate lease fills Parkway's lease with the unit's tenant, address and rent. Check the terms, then print or save a PDF, open it in Google Docs, or download a Word file.</span></div>
+    <div class="key"><span>Click a unit to open it. Use Generate a new lease in the panel to fill Parkway's lease with the unit's tenant, address and rent. Check the terms, then print or save a PDF, open it in Google Docs, or download a Word file.</span></div>
     </div>
     <div id="lslist"></div>
   </section>
@@ -1073,7 +1082,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-18.33';
+const BUILD='2026-12-19.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2161,7 +2170,7 @@ $('#lhist').addEventListener('click',async e=>{const u=data.units.find(x=>x.id==
   if(await mutate('deleted a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x)x.leaseHist=(x.leaseHist||[]).filter(v=>v.i!==gone.i)})){fillLH();
     toast('Historical lease deleted',async()=>{if(await mutate('restored a historical lease for '+u.name,n=>{const x=n.units.find(v=>v.id===id);if(x&&!(x.leaseHist||[]).some(v=>v.i===gone.i))x.leaseHist=[...(x.leaseHist||[]),gone]}))fillLH()})}
 });
-/* Leases tab (Ken 12/18): newest historical lease that has a file or link, for the Preview latest button */
+/* Leases tab (Ken 12/18): newest historical lease that has a file or link, for the Preview lease button */
 /* newest by the lease's own date (first m/d/yyyy in the note, else a year in the label or note); real leases, renewals and amendments beat letters */
 const lhDate=x=>{const t=(x.p||'')+' '+(x.t||''),m=t.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);if(m)return +new Date(+m[3],m[1]-1,+m[2]);const y=((x.t||'')+' '+(x.p||'')).match(/\b(19|20)\d{2}\b/);return y?+new Date(+y[0],0,1):0};
 const lhRank=x=>/\bletter\b/i.test(x.t||'')&&!/\b(renewal|amendment|addendum|extension)\b/i.test(x.t||'')?0:1;
@@ -2173,9 +2182,9 @@ function renderLeases(){
   const U=units().filter(u=>!(hide&&/^(sold|out)$/.test(u.status))&&(lc==='all'||(u.loc||'Other')===lc)&&(!q||[u.name,u.addr,u.acct,u.loc,u.phone,u.email].join(' ').toLowerCase().includes(q)));
   let h='';
   for(const l of ls){const g=U.filter(u=>(u.loc||'Other')===l);if(!g.length)continue;
-    h+=`<tr class="mgrp"><td colspan="7">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
-      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview latest</button>`:'—')(latestLH(u))}</td><td class="lbtn"><button type="button" class="btn em" data-lg="${esc(u.id)}">Generate lease</button></td></tr>`}).join('');}
-  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Status</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Latest lease</th><th></th></tr></thead><tbody>${h}</tbody></table></div>`;
+    h+=`<tr class="mgrp"><td colspan="6">${esc(l)}<em>${g.length}</em></td></tr>`+g.map(u=>{const k=u.status,t=u.leaseTerms,lk=safeUrl(u.lease);
+      return `<tr class="mk-${k==='active'?'full':k==='vacant'?'part':'none'}${live(u)?'':' dim'}" data-le="${esc(u.id)}" tabindex="0"><td>${esc(u.addr||'—')}</td><td>${esc(u.name)}</td><td><span class="tag ${esc(k)}">${esc(N[k]||k)}</span>${u.hidden?'<span class="tag hid">Hidden</span>':''}</td><td class="n">${u.rent?money(u.rent):'—'}</td><td>${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">Open</a>`:(u.leaseHist||[]).length?'':'—'}${(u.leaseHist||[]).length?`<small class="lpast">${lk?' · ':''}${u.leaseHist.length} past</small>`:''}</td><td>${(x=>x?`<button type="button" class="btn ghost" data-lpv="${esc(u.id)}" title="${esc(x.t||'Lease')}">Preview lease</button>`:'—')(latestLH(u))}</td></tr>`}).join('');}
+  if(h)h=`<div class="scroll"><table class="stbl mtbl ltbl"><thead><tr><th>Unit</th><th>Tenant</th><th>Status</th><th class="n">Rent/mo</th><th>Lease on file</th><th>Current lease</th></tr></thead><tbody>${h}</tbody></table></div>`;
   $('#lslist').innerHTML=h||`<p class="empty">${data.units.length?'No units match.':'No units yet.'}</p>`;
 }
 $('#q6').oninput=()=>{renderLeases();applySel()};$('#lloc').onchange=()=>renderLeases();
