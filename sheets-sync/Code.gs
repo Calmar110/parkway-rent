@@ -24,6 +24,7 @@ var CFG = {
   firstMonthCol: 5,   // column E: January "Paid"
   file: 'data.json',
   logSheet: 'Sync log',
+  failsBeforeLog: 3,  // GitHub/network hiccups in a row before the Sync log shows an error
   // Location tabs with one column per unit and one row per month. The sync writes
   // PAID or PARTIAL there to mirror the app. A hidden "App ID" row ties columns to units.
   statusTabs: ['Frey Rd (A-P)', 'Frey Rd (P-Z)', 'Old Wm Pn'],
@@ -470,8 +471,36 @@ function gh_(method, path, body) {
   if (!repo || !tok) throw new Error('Sync is not set up yet. Use Parkway > Set up sync.');
   var o = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } };
   if (body) { o.contentType = 'application/json'; o.payload = JSON.stringify(body); }
-  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + path, o);
+  var r;
+  try { r = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + path, o); }
+  catch (err) { throw passing_(err.message); }   // "Address unavailable" and the like: Google could not reach GitHub
   return { code: r.getResponseCode(), json: function () { return JSON.parse(r.getContentText()); } };
+}
+
+// A short GitHub or network hiccup. The 5-minute sync tries again on its own, so these are
+// only written to the Sync log once they keep happening (see syncNow).
+function passing_(msg) { var e = new Error(msg); e.passing = true; return e; }
+function isPassingCode_(code) { return code === 429 || code >= 500; }
+
+// Read data.json, trying up to 3 times a few seconds apart when GitHub doesn't answer,
+// answers with a server error, or the reply comes back cut short.
+function readData_() {
+  var lastErr = null;
+  for (var t = 0; t < 3; t++) {
+    if (t) Utilities.sleep(3000 * t);
+    try {
+      var g = gh_('get', '/contents/' + CFG.file);
+      if (isPassingCode_(g.code)) { lastErr = passing_('GitHub said ' + g.code + ' when reading the data.'); continue; }
+      if (g.code !== 200) throw new Error('GitHub said ' + g.code + ' when reading the data.');
+      var j = g.json();
+      var data = JSON.parse(Utilities.newBlob(Utilities.base64Decode(j.content.replace(/\s/g, ''))).getDataAsString());
+      return { j: j, data: data };
+    } catch (err) {
+      if (err.passing || err instanceof SyntaxError) { lastErr = err.passing ? err : passing_(err.message); continue; }
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 function yearOf_(ss) {
@@ -496,8 +525,27 @@ function saveBase_(year, base, oldChunks) {
 function syncNow() {
   var lock = LockService.getDocumentLock();
   if (!lock.tryLock(20000)) return 'Another sync is running.';
-  try { return sync_(); }
-  catch (err) { logRows_([['Error: ' + err.message]]); try { SpreadsheetApp.getActive().toast('Sync failed: ' + err.message); } catch (e) {} return 'Sync failed: ' + err.message; }
+  var p = props_(), fails = Number(p.getProperty('passingFails') || 0);
+  try {
+    var out = sync_();
+    if (fails) {
+      p.deleteProperty('passingFails');
+      if (fails >= CFG.failsBeforeLog) logRows_([[Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'M/d/yy h:mm a') + '  Sync is working again.']]);
+    }
+    return out;
+  }
+  catch (err) {
+    if (err.passing) {
+      // A GitHub or network hiccup: stay quiet unless it keeps happening (3 runs, about 15 minutes),
+      // then log once and again every hour while it lasts.
+      fails++; p.setProperty('passingFails', String(fails));
+      var msg = 'Sync failed ' + fails + ' times in a row, GitHub or the network not answering: ' + err.message;
+      if (fails >= CFG.failsBeforeLog && (fails - CFG.failsBeforeLog) % 12 === 0) logRows_([['Error: ' + msg]]);
+      try { SpreadsheetApp.getActive().toast('Sync will try again in 5 minutes: ' + err.message); } catch (e) {}
+      return 'Sync will try again in 5 minutes: ' + err.message;
+    }
+    logRows_([['Error: ' + err.message]]); try { SpreadsheetApp.getActive().toast('Sync failed: ' + err.message); } catch (e) {} return 'Sync failed: ' + err.message;
+  }
   finally { lock.releaseLock(); }
 }
 
@@ -505,9 +553,7 @@ function sync_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(CFG.sheet), tz = ss.getSpreadsheetTimeZone();
   var year = yearOf_(ss), currentYear = String(new Date().getFullYear()) === year;
   for (var attempt = 0; attempt < 3; attempt++) {
-    var g = gh_('get', '/contents/' + CFG.file);
-    if (g.code !== 200) throw new Error('GitHub said ' + g.code + ' when reading the data.');
-    var j = g.json(), data = JSON.parse(Utilities.newBlob(Utilities.base64Decode(j.content.replace(/\s/g, ''))).getDataAsString());
+    var got = readData_(), j = got.j, data = got.data;
     var last = sh.getLastRow(), rows = sh.getRange(1, 1, last, CFG.idCol).getValues();
     var st = loadBase_(year), n = 0;
     var res = reconcile_(rows, data, {
@@ -531,6 +577,7 @@ function sync_() {
         content: Utilities.base64Encode(Utilities.newBlob(JSON.stringify(data, null, 1)).getBytes()) };
       var p = gh_('put', '/contents/' + CFG.file, body);
       if (p.code === 409 || p.code === 422) continue;   // someone saved from the app meanwhile; start over
+      if (isPassingCode_(p.code)) throw passing_('GitHub said ' + p.code + ' when saving.');   // next run starts fresh
       if (p.code !== 200 && p.code !== 201) throw new Error('GitHub said ' + p.code + ' when saving.');
     }
     if (cs) { try { cs.after(); } catch (err) { res.log.push('Google Calendar: ' + err.message); } }
