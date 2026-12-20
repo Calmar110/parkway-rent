@@ -12,6 +12,10 @@
   A row added to the Data tab becomes a new unit in the app.
 - If the same month changed in both places since the last sync, the most recent edit wins.
   Every change and conflict is written to a **Sync log** tab.
+- A run that changes nothing writes nothing to the Sync log. When GitHub or the network briefly doesn't
+  answer, the sync tries again a few seconds later, and the next 5-minute run tries again too. The Sync log
+  only shows an error once that has happened 3 runs in a row (about 15 minutes), then once an hour while it
+  lasts, and "Sync is working again." when it recovers. Any other error (a bad token, a missing file) is logged at once.
 - Taxes, lease links, status logs and to-dos stay in the app only.
 - **Location tabs** (Frey Rd (A-P), Frey Rd (P-Z), Old Wm Pn): each month cell gets **PAID** or **PARTIAL**
   to mirror the app, using the app's rule (payments that cover the rent = PAID, less than the rent = PARTIAL).
