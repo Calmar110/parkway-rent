@@ -151,6 +151,10 @@ dialog::backdrop{background:rgba(20,33,61,.5)}
 dialog header{background:var(--em);color:var(--onem);padding:16px 20px;position:sticky;top:0;z-index:1}
 dialog header h3:focus{outline:0}dialog header h3{font-size:21px;line-height:1.15}
 dialog header p{margin:4px 0 0;font-size:15px}
+/* auto-save status in the panel header; the Add button shows only for new records */
+dialog header .asv{display:none;margin-top:4px;font-size:13px;font-weight:700}dialog.auto header .asv{display:block}
+dialog header .asv.bad{width:fit-content;padding:2px 8px;background:#fbf8f0;color:#8a1c2b}
+dialog.auto .newonly{display:none}
 dialog .body{padding:16px 20px 20px}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
 .f label{display:grid;gap:4px;font-size:14px;font-weight:700}
@@ -954,13 +958,13 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <label class="w">Email<input id="uem" type="email" maxlength="120"></label>
     <label class="w">Notes<textarea id="uno" rows="3" maxlength="1000"></textarea></label>
     </div>
-    <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Cancel</button><button class="btn pri">Save</button></div>
+    <div class="acts w" style="margin-top:0"><button type="button" class="btn danger l" id="udel">Delete</button><button type="button" class="btn ghost" id="uclose">Close</button><button class="btn pri newonly">Add unit</button></div>
     </div><div class="f ucol2">
     <div class="sec"><h4 class="h1st">Rent history and lease</h4>
     <div class="w" id="urh"></div></div>
     <div class="w sec" id="ulogw">
       <h4>Status log</h4>
-      <p class="w note" style="margin:0">Each entry is dated and saved right away, separate from the Save button.</p>
+      <p class="w note" style="margin:0">Each entry is dated and saved when you tap Add.</p>
       <div class="row2"><input id="ulogt" maxlength="2000" placeholder="Add an update, e.g. called about late rent" aria-label="New status log entry"><button type="button" class="btn em" id="ulogb">Add</button></div>
       <ul class="log" id="ulog"></ul>
     </div>
@@ -1031,9 +1035,9 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <label class="w">Special conditions (one per line)<textarea id="lcond" rows="3" maxlength="4000" placeholder="e.g. Lessor agrees to replace the carpet in all rooms."></textarea></label>
     <label class="lnr w">Rent notes for Exhibit A<textarea id="lnote" rows="2" maxlength="2000" placeholder="e.g. First 2 months' rent is waived."></textarea></label>
     <label class="lnr w">Exhibit B: pre-approved tenant improvements (one per line)<textarea id="lexb" rows="2" maxlength="2000"></textarea></label></div>
-    <div class="acts w"><button type="button" class="btn ghost l" id="lreset">Reset to unit</button><button type="button" class="btn ghost" id="lsave">Save terms</button><button type="button" class="btn ghost" id="lprevb">Preview lease</button></div>
+    <div class="acts w"><button type="button" class="btn ghost l" id="lreset">Reset to unit</button><button type="button" class="btn ghost" id="lprevb">Preview lease</button></div>
     <div class="acts w" style="margin-top:0"><button type="button" class="btn ghost l" id="lclose">Close</button><button type="button" class="btn ghost" id="lword">Download Word file</button><button type="button" class="btn em" id="lgdoc">Open in Google Docs</button><button type="button" class="btn pri" id="lprint">Print or save PDF</button></div>
-    <p class="w note" style="margin:0">Open in Google Docs copies the lease and opens a new Google Doc. Paste it in (⌘V). Save terms keeps these fields on the unit for next time.</p>
+    <p class="w note" style="margin:0">Open in Google Docs copies the lease and opens a new Google Doc. Paste it in (⌘V). Changes to these fields save on the unit by themselves. Reset to unit clears them.</p>
     <div class="w" id="lprevw" hidden><p class="note" id="lpnote" style="margin:0 0 6px"></p>
     <p class="lkey" id="lkey"><span><i class="lv"></i>Filled in, check it</span><span><i class="lv ed"></i>Changed from the unit record or defaults</span><span><i class="lv bl"></i>Still blank</span></p>
     <p class="lhlo"><label class="chk"><input type="checkbox" id="lhlon" checked> Highlight fields</label><span class="note">Highlights show only here, never in the printed or saved lease.</span></p><div class="lprev" id="lprev" contenteditable="true" spellcheck="false"></div></div>
@@ -1086,7 +1090,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <label class="w">Notes<textarea id="xn" rows="2" maxlength="1000"></textarea></label>
     <label class="chk w" id="xrw"><input type="checkbox" id="xr"> Repeat on this day every month through December</label></div>
     <p class="w note" id="xmeta"></p>
-    <div class="acts w"><button type="button" class="btn danger l" id="xdel">Delete</button><button type="button" class="btn ghost" id="xclose">Cancel</button><button class="btn pri">Save</button></div>
+    <div class="acts w"><button type="button" class="btn danger l" id="xdel">Delete</button><button type="button" class="btn ghost" id="xclose">Close</button><button class="btn pri newonly">Add expense</button></div>
   </form>
 </dialog>
 
@@ -1103,7 +1107,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <div class="sec"><h4 class="sh">Calendar</h4><label class="w">Calendar event<select id="dev"></select></label>
     <p class="w note" id="devn">Link this to-do to an event on the Parkway Associates calendar.</p></div>
     <p class="w note" id="dmeta"></p>
-    <div class="acts w"><button type="button" class="btn danger l" id="ddel">Delete</button><button type="button" class="btn ghost" id="dclose">Cancel</button><button class="btn pri">Save</button></div>
+    <div class="acts w"><button type="button" class="btn danger l" id="ddel">Delete</button><button type="button" class="btn ghost" id="dclose">Close</button><button class="btn pri newonly">Add to-do</button></div>
   </form>
 </dialog>
 
@@ -1125,7 +1129,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
     <ul class="plist w" id="etl"></ul>
     <div class="elk w"><select id="etlk" aria-label="Link a to-do"></select><button type="button" class="btn ghost" id="etlb">Link</button><button type="button" class="btn ghost" id="etnew">New to-do</button></div></div>
     <p class="w note" id="emeta"></p>
-    <div class="acts w"><button type="button" class="btn danger l" id="edel">Delete</button><button type="button" class="btn ghost" id="eclose">Cancel</button><button class="btn pri" id="esave">Save</button></div>
+    <div class="acts w"><button type="button" class="btn danger l" id="edel">Delete</button><button type="button" class="btn ghost" id="eclose">Close</button><button class="btn pri newonly" id="esave">Add to calendar</button></div>
   </form>
 </dialog>
 
@@ -1137,7 +1141,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
       <label>Next due date<input type="date" id="tnd"></label>
       <label>Next due amount<input id="tna" class="money" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
       <label class="w">Tax notes<input id="tno" maxlength="300" placeholder="e.g. county + township in spring, school in fall"></label>
-      <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button><button class="btn pri">Save details</button></div>
+      <div class="acts w"><button type="button" class="btn ghost l" id="tclose">Close</button></div>
     </form>
     <div id="tinfo"></div></div>
     </div><div>
@@ -1169,7 +1173,7 @@ dialog.side .f input.money{padding-left:22px;background-position:9px 50%}
 
 <script>
 {
-const BUILD='2026-12-20.1';
+const BUILD='2026-12-23.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -1187,7 +1191,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 let cfg=LS.get('pw-cfg',null);
 let data=LS.get('pw-cache',null)||{units:[],ledger:{}},sha=LS.get('pw-sha',null);
-let Y=CY,M=CM,busy=0;
+let Y=CY,M=CM,busy=0,saves=0,saveQ=Promise.resolve();
 const st=Object.assign({q:'',loc:'all',hide:true,mf:'all',tf:'all',thide:true,tw:'all',tdone:false,tv:'table',showH:false},LS.get('pw-ui',{}));
 const keep=()=>LS.set('pw-ui',{loc:st.loc,hide:st.hide,thide:st.thide,tw:st.tw,tdone:st.tdone,tv:st.tv,showH:st.showH});
 
@@ -1196,7 +1200,8 @@ const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{cache:'no-
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 class GHErr extends Error{constructor(s,m){super(m);this.status=s}}
-async function load(){
+async function load(bg){
+  const at=saves;
   const r=await api('/contents/'+FILE);
   if(r.status===404){const rr=await api('');if(!rr.ok)throw new GHErr(rr.status,'repo');data={units:[],ledger:{}};sha=null;return}
   if(!r.ok)throw new GHErr(r.status,'load');
@@ -1204,6 +1209,7 @@ async function load(){
   if(j.content)txt=b64d(j.content);
   else{const raw=await api('/contents/'+FILE,{headers:{Accept:'application/vnd.github.raw+json'}});txt=await raw.text()}
   const d=JSON.parse(txt);d.units=d.units||[];d.ledger=d.ledger||{};d.parcels=d.parcels||[];
+  if(bg&&at!==saves)return; /* a save went through while this was loading, so this copy is out of date */
   data=d;sha=j.sha;LS.set('pw-cache',data);LS.set('pw-sha',sha);
 }
 async function put(next,msg){
@@ -1212,8 +1218,9 @@ async function put(next,msg){
   return (await r.json()).content.sha;
 }
 /* apply a change; on a conflict with someone else's save, reload their version and re-apply */
-async function mutate(msg,fn){
-  busy++;sync('Saving…');
+/* saves run one at a time, in the order they were made */
+function mutate(msg,fn){busy++;saves++;sync('Saving…');return saveQ=saveQ.catch(()=>{}).then(()=>save1(msg,fn))}
+async function save1(msg,fn){
   try{
     for(let i=0;i<4;i++){
       const next=JSON.parse(JSON.stringify(data));fn(next);
@@ -1232,12 +1239,70 @@ function handle(e){
   sync(navigator.onLine?'Not saved':'Offline');toast(navigator.onLine?'Could not save. Try again in a moment.':'You are offline. Changes need a connection.');
 }
 async function refresh(quiet){
+  if(cfg&&!busy)SAVERS.forEach(a=>a.retry());
   if(!cfg||busy||$('dialog:modal')||(document.activeElement&&document.activeElement.closest('dialog[open]')&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
   if(!quiet)sync('Checking…');
-  try{const old=sha;await load();if(sha!==old||!quiet)render();sync('Up to date')}
+  try{const old=sha;await load(true);if(sha!==old||!quiet)render();sync('Up to date')}
   catch(e){if(e.status===401||e.status===404||e.message==='repo')handle(e);else sync(navigator.onLine?'Could not reach GitHub':'Offline, showing saved copy')}
 }
 function sync(t){$('#sync').textContent=t;const b=$('#infob');b.title='This device · '+t;b.classList.toggle('warn',/^Not /.test(t))}
+
+/* ---------- auto-save (side panels) ----------
+   Watches a panel's form while it shows an existing record and saves only the fields that changed, so it never
+   overwrites something another person edited meanwhile. Text saves after a pause in typing; everything else on change.
+   o: dlg, root, fields {key: element id(s)}, read() -> values, save(id,patch) -> true when saved,
+      optional: warn(values) -> message, expand(id,patch,values) -> patch, after(id,patch,showing) */
+const SAVERS=[];
+function autoSaver(o){
+  const d=$(o.dlg),root=$(o.root),el=document.createElement('span'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  el.className='asv';el.setAttribute('role','status');d.querySelector('header').append(el);
+  let id=null,base=null,timer=0,last=Promise.resolve(true);const flying=new Map(),stuck=new Map();
+  const tell=(t,bad)=>{if(el.textContent!==t)el.textContent=t;el.classList.toggle('bad',!!bad)};
+  const wrong=k=>[].concat(o.fields[k]||[]).map(i=>$('#'+i)).find(e=>!e.disabled&&(!e.validity.valid||(e.required&&!e.value.trim())||(e.type==='date'&&e.value&&+e.value.slice(0,4)<1900)||(e.classList.contains('money')&&e.value.trim()&&!isFinite(num(e.value)))));
+  const diff=()=>{const v=o.read(),patch={};let msg='';
+    for(const k in v){if(o.fields[k]){const e=wrong(k);if(e){const l=e.closest('label').firstChild.textContent.trim();msg=msg||(e.required&&!e.value.trim()&&!e.validity.badInput?l+' can’t be blank':'Check '+l.toLowerCase());continue}}
+      if(!same(v[k],base[k]))patch[k]=v[k]}
+    return{patch:Object.keys(patch).length&&o.expand?o.expand(id,patch,v):patch,msg}};
+  function run(k,patch,was,b){
+    flying.set(k,(flying.get(k)||0)+1);
+    return last=o.save(k,patch).then(ok=>{
+      const n=flying.get(k)-1;if(n)flying.set(k,n);else flying.delete(k);
+      const showing=b&&b===base;
+      if(ok){if(o.after)o.after(k,patch,showing);if(!showing)toast('Saved');else if(!flying.size)status()}
+      else if(showing){for(const f in patch)if(f in was&&same(b[f],patch[f]))b[f]=was[f];
+        tell('Not saved yet. Trying again soon.',true);clearTimeout(timer);timer=setTimeout(flush,30000)}
+      else stuck.set(k,{...patch,...(stuck.get(k)||{})});
+      return ok});
+  }
+  function status(){const m=diff().msg||(o.warn&&o.warn(o.read()))||'';tell(m?m+'.':'All changes saved',m)}
+  function flush(){
+    clearTimeout(timer);if(id==null)return last;
+    const {patch,msg}=diff(),k=id;
+    if(!Object.keys(patch).length){if(msg)tell(msg+'. Not saved.',true);else if(!flying.size)status();return last}
+    const was={};for(const f in patch)was[f]=base[f];Object.assign(base,patch);
+    const all={...(stuck.get(k)||{}),...patch};stuck.delete(k);
+    tell('Saving…');return run(k,all,was,base);
+  }
+  const touch=ms=>{if(id==null)return;clearTimeout(timer);timer=setTimeout(flush,ms)};
+  const end=()=>{if(id==null)return;const m=diff().msg;flush();id=base=null;if(m)toast(m+', so that change was not saved.')};
+  root.addEventListener('input',e=>{const t=e.target;if(t.matches('textarea,input')&&/^(text|tel|email|url|textarea)$/.test(t.type)&&!t.classList.contains('money'))touch(1500)});
+  root.addEventListener('change',e=>touch(/^(date|time)$/.test(e.target.type)?900:0));
+  d.addEventListener('close',()=>{if(!d.open)end()});
+  const A={flush,touch,
+    /* call before filling the form: saves the record being left; true = still saving this one, fn runs when it is done */
+    prep(k,fn){end();const q=A.q=(A.q||0)+1;if(k==null||!flying.has(k))return false;last.then(()=>{if(q===A.q)fn()});return true},
+    /* call after filling the form; null = new record, which waits for its Add button */
+    start(k){clearTimeout(timer);id=k??null;base=id==null?null:o.read();d.classList.toggle('auto',id!=null);tell('Changes save automatically')},
+    rebase(k){if(base){const v=o.read();if(k)base[k]=v[k];else base=v}},
+    set(k,v){if(base)base[k]=v},
+    drop(){clearTimeout(timer);stuck.delete(id);id=base=null},
+    retry(){for(const [k,p] of [...stuck])if(k!==id){stuck.delete(k);run(k,p)}},
+    unsaved:()=>flying.size>0||stuck.size>0||(id!=null&&Object.keys(diff().patch).length>0)};
+  SAVERS.push(A);return A;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SAVERS.forEach(a=>a.flush())});
+addEventListener('online',()=>SAVERS.forEach(a=>a.flush()));
+addEventListener('beforeunload',e=>{if(SAVERS.some(a=>a.unsaved())){SAVERS.forEach(a=>a.flush());e.preventDefault();e.returnValue=''}});
 
 /* ---------- helpers ---------- */
 const units=all=>[...data.units].filter(u=>all||st.showH||!u.hidden).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -1454,7 +1519,9 @@ function renderTodos(){
   renderCal();
 }
 let todoE=null,todoDel=false;
+const todoMeta=t=>[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. ');
 function openTodo(id,pre){
+  if(ASd.prep(id,()=>openTodo(id,pre)))return;
   todoE=id;const t=(data.todos||[]).find(x=>x.i===id)||{who:PEOPLE.includes(st.tw)?st.tw:(PEOPLE.find(p=>p.toLowerCase()===String(cfg.name).toLowerCase())||'Ken'),...(pre||{})};
   $('#ddh').textContent=id?'Edit to-do':'New to-do';
   $('#du').innerHTML=unitOpts(t.unit);
@@ -1463,25 +1530,33 @@ function openTodo(id,pre){
   const evs=evList().filter(e=>!e.ro&&(e.i===t.ev||(e.d2||e.d)>=addDays(today(),-7)));
   $('#dev').innerHTML='<option value="">None</option><option value="new">+ New calendar event on the due date</option>'+evs.map(e=>`<option value="${esc(e.i)}">${esc(fmtD(e.d))}${e.s?' '+esc(fmtT(e.s)):''} · ${esc(e.t)}${e.kind==='reminder'?' (reminder)':''}</option>`).join('');
   $('#dev').value=t.ev&&evs.some(e=>e.i===t.ev)?t.ev:'';
-  $('#dmeta').textContent=id?[t.by&&'Added by '+t.by+(t.at?' on '+fmtStamp(t.at):''),t.done&&t.doneBy&&'Done by '+t.doneBy+(t.doneAt?' on '+fmtStamp(t.doneAt):'')].filter(Boolean).join('. '):'';
-  $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;
-  openPanel('#dd');$('#dd').scrollTop=0;
+  $('#dmeta').textContent=id?todoMeta(t):'';
+  $('#ddel').hidden=!id;$('#ddel').textContent='Delete';todoDel=false;$('#dclose').textContent=id?'Close':'Cancel';
+  ASd.start(id);openPanel('#dd');$('#dd').scrollTop=0;
 }
 $('#addt').onclick=()=>openTodo(null);
 $('#dclose').onclick=()=>$('#dd').close();
+const todoVals=()=>{const c=($('#df [name=dcol]:checked')||{}).value||'yellow';
+  return{t:$('#dt').value.trim(),who:$$('#dw input:checked').map(c=>c.value).join(', '),due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done:$('#ddn').checked,ev:$('#dev').value,c:c==='yellow'?'':c}};
+const todoEvent=f=>({i:uid('e'),t:f.t.split('\n')[0].slice(0,200),d:f.due||today(),d2:'',s:'',e:'',kind:'event',rem:'',unit:f.unit,n:'',by:cfg.name,at:Date.now()});
+const ASd=autoSaver({dlg:'#dd',root:'#df',fields:{t:'dt',due:'ddue'},read:todoVals,
+  save(id,p){const old=(data.todos||[]).find(x=>x.i===id)||{},f={...p};let nev=null;
+    if(p.ev==='new'){nev=todoEvent({...old,...p});p.ev=f.ev=nev.i}
+    if('done' in p){f.doneBy=p.done?cfg.name:'';f.doneAt=p.done?Date.now():null}
+    return mutate('updated to-do: '+(p.t||old.t||'')+(nev?' (and calendar event)':''),n=>{if(nev)(n.events=n.events||[]).push(nev);const x=(n.todos||[]).find(v=>v.i===id);if(x)Object.assign(x,f)}).then(ok=>{if(!ok&&nev)p.ev='new';return ok})},
+  after(id,p,showing){if(!showing)return;const t=(data.todos||[]).find(x=>x.i===id);if(t)$('#dmeta').textContent=todoMeta(t);
+    const e=p.ev&&(data.events||[]).find(x=>x.i===p.ev),s=$('#dev');
+    if(e&&![...s.options].some(x=>x.value===e.i)){s.insertAdjacentHTML('beforeend',`<option value="${esc(e.i)}">${esc(fmtD(e.d))} · ${esc(e.t)}</option>`);if(s.value==='new')s.value=e.i;ASd.set('ev',e.i)}}});
 $('#df').addEventListener('submit',async e=>{e.preventDefault();
-  const id=todoE||uid('d'),old=(data.todos||[]).find(x=>x.i===id),done=$('#ddn').checked;
-  const f={t:$('#dt').value.trim(),who:$$('#dw input:checked').map(c=>c.value).join(', '),due:$('#ddue').value,unit:$('#du').value,n:$('#dn').value.trim(),done,ev:$('#dev').value,c:($('#df [name=dcol]:checked')||{}).value||'yellow'};
-  if(f.c==='yellow')f.c='';
-  if(done&&!old?.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
-  if(!done){f.doneBy='';f.doneAt=null}
-  let nev=null;if(f.ev==='new'){nev={i:uid('e'),t:f.t.split('\n')[0].slice(0,200),d:f.due||today(),d2:'',s:'',e:'',kind:'event',rem:'',unit:f.unit,n:'',by:cfg.name,at:Date.now()};f.ev=nev.i}
+  if(todoE){ASd.flush();return}
+  const f=todoVals(),nev=f.ev==='new'?todoEvent(f):null;if(!f.t){$('#dt').focus();return}
+  if(nev)f.ev=nev.i;if(f.done){f.doneBy=cfg.name;f.doneAt=Date.now()}
   $('#dd').close();
-  if(await mutate((old?'updated to-do: ':'added to-do for '+f.who+': ')+f.t+(nev?' (and calendar event)':''),n=>{n.todos=n.todos||[];if(nev){n.events=n.events||[];n.events.push(nev)}const x=n.todos.find(v=>v.i===id);if(x)Object.assign(x,f);else n.todos.push({i:id,by:cfg.name,at:Date.now(),...f})}))toast((old?'To-do updated':'To-do added for '+f.who)+(nev?' and put on the calendar':''));
+  if(await mutate('added to-do for '+f.who+': '+f.t+(nev?' (and calendar event)':''),n=>{if(nev)(n.events=n.events||[]).push(nev);(n.todos=n.todos||[]).push({i:uid('d'),by:cfg.name,at:Date.now(),...f})}))toast('To-do added for '+f.who+(nev?' and put on the calendar':''));
 });
 $('#ddel').onclick=async()=>{
   if(!todoDel){todoDel=true;$('#ddel').textContent='Tap again to delete';return}
-  const id=todoE,t=(data.todos||[]).find(x=>x.i===id);if(!t)return;$('#dd').close();
+  const id=todoE,t=(data.todos||[]).find(x=>x.i===id);if(!t)return;ASd.drop();$('#dd').close();
   if(await mutate('deleted to-do: '+t.t,n=>{n.todos=(n.todos||[]).filter(v=>v.i!==id)}))
     toast('To-do deleted',()=>mutate('restored to-do: '+t.t,n=>{n.todos=n.todos||[];if(!n.todos.some(v=>v.i===id))n.todos.push(t)}));
 };
@@ -1585,6 +1660,7 @@ $('#tcal').addEventListener('click',e=>{
 });
 
 let evE=null,evDel=false,evLinks=[];
+const evTitle=(id,k)=>(id?'Edit ':'New ')+(k==='reminder'?'reminder':'event');
 function evForm(){const all=$('#eall').checked;$$('#ef .etm').forEach(l=>l.hidden=all)}
 function fillEvLinks(){
   const T=data.todos||[],L=evLinks.map(i=>T.find(t=>t.i===i)).filter(Boolean),ro=!!(evE&&((data.events||[]).find(x=>x.i===evE)||{}).ro);
@@ -1594,10 +1670,11 @@ function fillEvLinks(){
   $('#etlk').disabled=$('#etlb').disabled=ro;$('#etnew').hidden=ro;
 }
 function openEvent(id,pre){
+  if(ASe.prep(id,()=>openEvent(id,pre)))return;
   evE=id;const e=(data.events||[]).find(x=>x.i===id)||{kind:'event',d:today(),s:'',e:'',rem:'',...(pre||{})};
   if(!id){if(e.kind==='reminder'){e.s='09:00';e.e='';e.rem=0}else{e.s='10:00';e.e='11:00';e.rem=30}}
   const ro=!!e.ro;
-  $('#edh').textContent=ro?'Repeating event':id?(e.kind==='reminder'?'Edit reminder':'Edit event'):(e.kind==='reminder'?'New reminder':'New event');
+  $('#edh').textContent=ro?'Repeating event':evTitle(id,e.kind);
   $('#eu').innerHTML=unitOpts(e.unit);
   $('#ek').value=e.kind==='reminder'?'reminder':'event';$('#et').value=e.t||'';$('#ed1').value=e.d||'';$('#ed2').value=e.d2&&e.d2>e.d?e.d2:'';
   $('#eall').checked=!e.s;$('#es').value=e.s||'';$('#ee').value=e.e||'';$('#erem').value=e.rem===''||e.rem==null?'':String(e.rem);
@@ -1605,37 +1682,47 @@ function openEvent(id,pre){
   $('#eu').value=e.unit||'';$('#en').value=e.n||'';evForm();
   evLinks=id?linkedTodos(id).map(t=>t.i):[];fillEvLinks();
   $$('#ef input,#ef select,#ef textarea').forEach(x=>{if(!x.closest('.elk'))x.disabled=ro});
-  $('#esave').hidden=ro;$('#edel').hidden=!id||ro;$('#edel').textContent='Delete';evDel=false;
+  $('#esave').hidden=ro;$('#eclose').textContent=id?'Close':'Cancel';$('#edel').hidden=!id||ro;$('#edel').textContent='Delete';evDel=false;
   $('#emeta').textContent=ro?'This repeats in Google Calendar. Change it there; the app shows a read-only copy.':id?[e.by&&'Added by '+e.by+(e.at?' on '+fmtStamp(e.at):''),e.ub&&'Last changed in '+e.ub,e.g?'On Google Calendar':'Goes to Google Calendar with the next sync (within 5 minutes)'].filter(Boolean).join('. ')+'.':'Goes to the Parkway Associates Google Calendar with the next sync (within 5 minutes).';
-  openPanel('#ed');$('#ed').scrollTop=0;
+  ASe.start(ro?null:id);openPanel('#ed');$('#ed').scrollTop=0;
 }
 $('#eall').onchange=()=>{if(!$('#eall').checked&&!$('#es').value){$('#es').value='10:00';$('#ee').value='11:00'}evForm()};
-$('#ek').onchange=()=>{if(!evE)$('#edh').textContent=$('#ek').value==='reminder'?'New reminder':'New event'};
+$('#ek').onchange=()=>{$('#edh').textContent=evTitle(evE,$('#ek').value)};
 $('#eclose').onclick=()=>$('#ed').close();
-$('#etl').addEventListener('click',e=>{const b=e.target.closest('[data-unlink]');if(!b)return;evLinks=evLinks.filter(i=>i!==b.dataset.unlink);fillEvLinks()});
-$('#etlb').onclick=()=>{const v=$('#etlk').value;if(!v)return;if(!evLinks.includes(v))evLinks.push(v);fillEvLinks()};
+$('#etl').addEventListener('click',e=>{const b=e.target.closest('[data-unlink]');if(!b)return;evLinks=evLinks.filter(i=>i!==b.dataset.unlink);fillEvLinks();ASe.touch(0)});
+$('#etlb').onclick=()=>{const v=$('#etlk').value;if(!v)return;if(!evLinks.includes(v))evLinks.push(v);fillEvLinks();ASe.touch(0)};
 $('#etlk').onchange=()=>$('#etlb').click();
-$('#etnew').onclick=()=>{
-  if(!evE){toast('Save the event first, then add a to-do to it.');return}
+$('#etnew').onclick=async()=>{
+  if(!evE){toast('Add the event first, then open it to add a to-do.');return}
+  await ASe.flush();
   const e=(data.events||[]).find(x=>x.i===evE);if(!e)return;
   openTodo(null,{t:e.t,due:e.d,unit:e.unit||'',ev:e.i});
 };
-$('#ef').addEventListener('submit',async ev=>{ev.preventDefault();
-  const id=evE||uid('e'),old=(data.events||[]).find(x=>x.i===id),all=$('#eall').checked;
-  const f={t:$('#et').value.trim(),kind:$('#ek').value,d:$('#ed1').value,d2:$('#ed2').value>$('#ed1').value?$('#ed2').value:'',s:all?'':$('#es').value,e:all?'':$('#ee').value,
-    rem:$('#erem').value===''?'':+$('#erem').value,unit:$('#eu').value,n:$('#en').value.trim(),at:Date.now()};
-  if(!all&&!f.s){toast('Add a start time, or check All day.');return}
+const evVals=()=>{const all=$('#eall').checked,f={t:$('#et').value.trim(),kind:$('#ek').value,d:$('#ed1').value,d2:$('#ed2').value>$('#ed1').value?$('#ed2').value:'',s:all?'':$('#es').value,e:all?'':$('#ee').value,
+    rem:$('#erem').value===''?'':+$('#erem').value,unit:$('#eu').value,n:$('#en').value.trim(),links:evLinks.slice()};
   if(f.s&&f.e&&!f.d2&&f.e<=f.s)f.e='';
-  const links=evLinks.slice();
+  if(!all&&!f.s)delete f.s; /* no start time yet: not a complete event */
+  return f};
+const evLink=(n,id,links)=>(n.todos||[]).forEach(t=>{if(links.includes(t.i))t.ev=id;else if(t.ev===id)t.ev=''});
+const evShow=d=>{cs.sel=d;cs.m=d.slice(0,7);renderCal()};
+const ASe=autoSaver({dlg:'#ed',root:'#ef',fields:{t:'et',d:'ed1',d2:'ed2',s:'es',e:'ee'},read:evVals,
+  warn:f=>!('s' in f)?'Add a start time, or check All day':!$('#eall').checked&&$('#ee').value&&!f.e?'The end time is not after the start, so no end time is saved':$('#ed2').value&&$('#ed2').value<$('#ed1').value?'The last day is before the date, so it is not saved':'',
+  save(id,p){const old=(data.events||[]).find(x=>x.i===id)||{},{links,...f}=p,m={...old,...f};f.at=Date.now();
+    return mutate('updated '+(m.kind==='reminder'?'reminder':'event')+': '+m.t+' ('+m.d+')',n=>{const x=(n.events||[]).find(v=>v.i===id);if(!x)return;Object.assign(x,f);if(links)evLink(n,id,links)})},
+  after(id,p,showing){if(showing&&p.d)evShow(p.d)}});
+$('#ef').addEventListener('submit',async ev=>{ev.preventDefault();
+  if(evE){ASe.flush();return}
+  const id=uid('e'),{links,...f}=evVals();
+  if(!f.t){$('#et').focus();return}
+  if(!('s' in f)){toast('Add a start time, or check All day.');return}
   $('#ed').close();
   const what=f.kind==='reminder'?'reminder':'event';
-  if(await mutate((old?'updated '+what+': ':'added '+what+': ')+f.t+' ('+f.d+')',n=>{n.events=n.events||[];const x=n.events.find(v=>v.i===id);if(x)Object.assign(x,f);else n.events.push({i:id,by:cfg.name,...f});
-    (n.todos||[]).forEach(t=>{if(links.includes(t.i))t.ev=id;else if(t.ev===id)t.ev=''})})){
-    cs.sel=f.d;cs.m=f.d.slice(0,7);renderCal();toast(old?'Saved':(what==='reminder'?'Reminder':'Event')+' added to the calendar')}
+  if(await mutate('added '+what+': '+f.t+' ('+f.d+')',n=>{(n.events=n.events||[]).push({i:id,by:cfg.name,at:Date.now(),...f});evLink(n,id,links)})){
+    evShow(f.d);toast((what==='reminder'?'Reminder':'Event')+' added to the calendar')}
 });
 $('#edel').onclick=async()=>{
   if(!evDel){evDel=true;$('#edel').textContent='Tap again to delete';return}
-  const id=evE,e=(data.events||[]).find(x=>x.i===id);if(!e)return;const links=linkedTodos(id).map(t=>t.i);$('#ed').close();
+  const id=evE,e=(data.events||[]).find(x=>x.i===id);if(!e)return;const links=linkedTodos(id).map(t=>t.i);ASe.drop();$('#ed').close();
   if(await mutate('deleted '+(e.kind==='reminder'?'reminder':'event')+': '+e.t,n=>{n.events=(n.events||[]).filter(v=>v.i!==id);(n.todos||[]).forEach(t=>{if(t.ev===id)t.ev=''})}))
     toast('Deleted. It comes off Google Calendar at the next sync.',()=>mutate('restored event: '+e.t,n=>{n.events=n.events||[];const r={...e};delete r.g;if(!n.events.some(v=>v.i===id))n.events.push(r);(n.todos||[]).forEach(t=>{if(links.includes(t.i))t.ev=id})}));
 };
@@ -1677,7 +1764,7 @@ $('#mxu').onchange=e=>{mxU1=e.target.value;renderMaint()};
 $('#mxadd').onchange=e=>{const id=e.target.value;e.target.value='';if(id)openMx(id)};
 function fillRentHist(){
   const u=data.units.find(x=>x.id===editing),el=$('#urh');
-  if(!u){el.innerHTML='<p class="note" style="margin:0">Save the unit first.</p>';return}
+  if(!u){el.innerHTML='<p class="note" style="margin:0">Add the unit first.</p>';return}
   const H=[...(u.rentHist||[])].sort((a,b)=>String(b.period).localeCompare(String(a.period)));
   const facts=[u.sqft&&Number(u.sqft).toLocaleString('en-US')+' sq ft',u.sqft&&u.rent&&'$'+(u.rent*12/u.sqft).toFixed(2)+'/sq ft/yr at current rent'].filter(Boolean);
   el.innerHTML=(facts.length?`<p style="margin:0 0 8px">${esc(facts.join(' · '))}</p>`:'')+(H.length?`<div class="scroll"><table class="stbl"><thead><tr><th>Period</th><th class="n">Old rent</th><th class="n">New rent</th><th class="n">Increase</th><th>Lease date</th><th>Renewed</th></tr></thead><tbody>${H.map(h=>`<tr><td>${esc(h.period)}</td><td class="n">${h.old?money(h.old):'—'}</td><td class="n">${h.new?money(h.new):esc(h.newNote||'—')}</td><td class="n">${h.inc?money(h.inc):esc(h.incNote||'—')}${h.pct?' ('+esc(h.pct)+')':''}</td><td>${esc(h.lease||'')}</td><td>${esc(h.renewed||'')}</td></tr>${h.note||h.rate?`<tr><td colspan="6" class="note" style="padding-top:0">${esc([h.rate&&'Sheet rate '+h.rate+'/sq ft',h.target&&'target at $7/sq ft: '+h.target,h.note].filter(Boolean).join(' · '))}</td></tr>`:''}`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">No rent history recorded.</p>');
@@ -1689,7 +1776,7 @@ function mxTable(u){const L=mx(u);
     return `<tr><td class="mxd">${esc(x.d?fmtD(x.d):'—')}</td><td class="n">${x.k==='doc'&&!(+x.a)?'—':money(+x.a||0)}</td><td class="mxw"><b>${esc(t)}</b>${x.v||x.c?`<small>${esc([x.v,x.c&&'Check #'+x.c].filter(Boolean).join(' · '))}</small>`:''}${rest?`<p>${esc(rest)}</p>`:''}</td><td class="lhdoc"><div class="lhdocs">${F.map(f=>`<span>${esc(f.name)} (${fsz(f.size||0)})</span>`).join('')||'<span>—</span>'}</div></td><td class="lhd">${x.at?esc(new Date(x.at).toLocaleDateString('en-US')):''}${x.by?'<br>'+esc(x.by):''}</td><td class="lha">${F.length?`<button type="button" class="btn ghost" data-mxv="${esc(x.i)}">Preview</button>`:''}<button type="button" class="btn ghost danger" data-mxx="${esc(x.i)}" aria-label="Delete ${esc(t)}">Delete</button></td></tr>`}).join('')}</tbody></table>`}
 function fillUnitMx(){
   const u=data.units.find(x=>x.id===editing);
-  if(!u){$('#umx').innerHTML='<p class="note" style="margin:0">Save the tenant first, then add maintenance.</p>';return}
+  if(!u){$('#umx').innerHTML='<p class="note" style="margin:0">Add the unit first, then open it to add maintenance.</p>';return}
   const L=mx(u),t=sum(mxIn(u,Y)),nd=L.filter(x=>x.k==='doc').length;
   $('#umx').innerHTML=`<p style="margin:0 0 8px"><b>${money(t)}</b> in ${Y} · ${money(sum(L))} all years${nd?' · '+nd+' '+(nd===1?'document':'documents'):''}</p><div class="lhist mxt">${mxTable(u)}</div><button type="button" class="btn ghost" id="umxb" style="width:100%;margin-top:10px">Add maintenance or a document</button>`;
 }
@@ -2164,15 +2251,16 @@ function leaseSum(){markForm();const d=leaseData();$('#lsum').textContent=`${LTN
 function leasePrev(){if($('#lprevw').hidden)return;$('#lprev').innerHTML=leaseHtml(true);leEdited=false;$('#lpnote').textContent='You can type in the preview to change wording. Changing a field above rebuilds it.'}
 const leaseOut=()=>leEdited?unmark($('#lprev').innerHTML):leaseHtml(false);
 const leaseFile=()=>{const u=data.units.find(x=>x.id===leU)||{};return (($('#ltype').value==='renewal'?'Lease amendment - ':'Lease - ')+($('#lten').value.trim()||u.name||'tenant')+(u.addr?' - '+u.addr:'')).replace(/[\\/:*?"<>|]+/g,' ').slice(0,120)};
+const lNote=u=>u.leaseTerms?`Terms saved ${new Date(u.leaseTerms.at).toLocaleDateString('en-US')}${u.leaseTerms.by?' by '+u.leaseTerms.by:''}. Edit anything below.`:'Filled in from this unit. Check every field before you export.';
 async function openLease(id,gen){
-  const u=data.units.find(x=>x.id===id);if(!u)return;leU=id;$('#lgen').open=!!gen;
+  const u=data.units.find(x=>x.id===id);if(!u)return;if(ASl.prep(id,()=>openLease(id,gen)))return;leU=id;$('#lgen').open=!!gen;
   try{await leaseKit('commercial')}catch(e){console.error(e);toast(e.status===404?'The lease templates are missing from the data repository (leases folder).':'Could not load the lease template. Check your connection and try again.');return}
   const v=Object.assign(leaseDefaults(u,LK.set),u.leaseTerms||{});LF.forEach(k=>{if(v[k]!=null)$('#'+k).value=v[k]});delete $('#ldep').dataset.touched;lDefs(u);fillLH();$('#lhl').value=$('#lhp').value=$('#lhu').value=$('#lhf').value='';
   if($('#ltype').value!=='commercial')try{await leaseKit($('#ltype').value)}catch(e){$('#ltype').value='commercial'}
   $('#ldh').textContent='Lease for '+(u.addr?u.addr+' · ':'')+u.name;
-  $('#ldp').textContent=u.leaseTerms?`Terms saved ${new Date(u.leaseTerms.at).toLocaleDateString('en-US')}${u.leaseTerms.by?' by '+u.leaseTerms.by:''}. Edit anything below.`:'Filled in from this unit. Check every field before you export.';
+  $('#ldp').textContent=lNote(u);
   $('#lprevw').hidden=true;lMode();leEdited=false;leaseSum();
-  openPanel('#ld');$('#ld').scrollTop=0;
+  lArm=false;$('#lreset').textContent='Reset to unit';ASl.start(id);openPanel('#ld');$('#ld').scrollTop=0;
 }
 /* the defaults a field is compared with, to flag what was changed */
 function lDefs(u){const B=leaseDefaults(u,LK.set||{}),t=$('#ltype').value;if(t==='residential'){B.luse='a residence';B.lspace='residence';B.lterm=1}if(t==='renewal')B.lterm=1;LDEF=B}
@@ -2181,7 +2269,7 @@ async function leaseType(){try{await leaseKit($('#ltype').value)}catch(e){toast(
   if(res){if($('#luse').value===(P.use||'an office'))$('#luse').value='a residence';if($('#lspace').value===(P.space||'office'))$('#lspace').value='residence';if(+$('#lterm').value===((LK.set.defaults||{}).termYears||3))$('#lterm').value=1}
   else{if($('#luse').value==='a residence')$('#luse').value=P.use||'an office';if($('#lspace').value==='residence')$('#lspace').value=P.space||'office'}
   const D3=(LK.set.defaults||{}).termYears||3;if($('#ltype').value==='renewal'&&+$('#lterm').value===D3)$('#lterm').value=1;
-  lMode();lDefs(u);leaseSum();leasePrev()}
+  lMode();lDefs(u);leaseSum();leasePrev();ASl.touch(0)}
 $('#lf').addEventListener('input',e=>{if(e.target.closest('#lprev')){leEdited=true;return}if(e.target.closest('#lhw,.lhlo'))return;if(e.target.id==='ltype')return;if(e.target.id==='lrent'&&!$('#ldep').dataset.touched){const r=num($('#lrent').value);if(r>0)$('#ldep').value=Math.round(r*(((LK.set||{}).defaults||{}).depositMonths??1))}if(e.target.id==='ldep')$('#ldep').dataset.touched=1;if(e.target.id==='lstart'){const s=pd($('#lstart').value);if(s){$('#lrs').value=$('#lstart').value;$('#lbase').value=s.getFullYear()}}leaseSum();leasePrev()});
 $('#ltype').onchange=leaseType;
 $('#lhlon').onchange=e=>$('#lprev').classList.toggle('nohl',!e.target.checked);
@@ -2195,9 +2283,20 @@ $('#lgdoc').onclick=async()=>{let ok=false;const h=leaseDoc();
   try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){const tmp=document.createElement('div');tmp.innerHTML=leaseOut();await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([tmp.innerText],{type:'text/plain'})})]);ok=true}}catch(e){}
   window.open('https://docs.new','_blank','noopener');
   toast(ok?(/Mac|iPhone|iPad/.test(navigator.userAgent)?'Lease copied. In the new Google Doc, press ⌘V to paste it.':'Lease copied. In the new Google Doc, paste it (Ctrl+V).'):'Could not copy here. Use Download Word file, then open it in Google Drive.')};
-$('#lsave').onclick=async()=>{const id=leU,u=data.units.find(x=>x.id===id);if(!u)return;const v=leaseVals();v.at=Date.now();v.by=cfg.name;
-  if(await mutate(`saved lease terms for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)x.leaseTerms=v}))toast('Lease terms saved for next time');};
-$('#lreset').onclick=()=>{const u=data.units.find(x=>x.id===leU);if(!u||!LK.set)return;const v=leaseDefaults(u,LK.set);LF.forEach(k=>$('#'+k).value=v[k]);delete $('#ldep').dataset.touched;leaseType()};
+const ASl=autoSaver({dlg:'#ld',root:'#lf',fields:{ldate:'ldate',lorig:'lorig',lstart:'lstart',lrs:'lrs',lold:'lold',lrent:'lrent',linc:'linc',ldep:'ldep',lrep:'lrep'},read:leaseVals,
+  /* the first change keeps every field, so the terms stay as they were when written */
+  expand:(id,p,v)=>(data.units.find(x=>x.id===id)||{}).leaseTerms?p:{...v,...p},
+  save(id,p){const u=data.units.find(x=>x.id===id)||{},t={...p,at:Date.now(),by:cfg.name};return mutate(`saved lease terms for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)x.leaseTerms={...(x.leaseTerms||{}),...t}})},
+  after(id,p,showing){const u=showing&&data.units.find(x=>x.id===id);if(u)$('#ldp').textContent=lNote(u)}});
+let lArm=false;
+$('#lreset').onclick=async()=>{if(!lArm){lArm=true;$('#lreset').textContent='Tap again to reset';return}
+  lArm=false;$('#lreset').textContent='Reset to unit';const id=leU,u=data.units.find(x=>x.id===id);if(!u||!LK.set)return;const was=leaseVals(),had=u.leaseTerms;
+  const put=async v=>{LF.forEach(k=>$('#'+k).value=v[k]);delete $('#ldep').dataset.touched;await leaseType()};
+  await ASl.flush();await put(leaseDefaults(u,LK.set));ASl.rebase();
+  if(!(data.units.find(x=>x.id===id)||{}).leaseTerms)return;
+  if(await mutate(`reset lease terms for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)delete x.leaseTerms})){
+    const show=()=>{const x=data.units.find(z=>z.id===id);if(x&&leU===id)$('#ldp').textContent=lNote(x)};show();
+    toast('Lease fields reset to the unit',async()=>{if(await mutate(`restored lease terms for ${u.name}`,n=>{const x=n.units.find(z=>z.id===id);if(x)x.leaseTerms={...(had||{}),...was,at:Date.now(),by:cfg.name}})&&leU===id&&$('#ld').open){LF.forEach(k=>$('#'+k).value=was[k]);await leaseType();ASl.rebase();show()}})}};
 /* ---------- historical leases (Ken 12/17): links, plus files stored in the private data repo under leases/history/<unit>/ ---------- */
 const fsz=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 const encP=p=>p.split('/').map(encodeURIComponent).join('/');
@@ -2389,14 +2488,16 @@ document.addEventListener('click',e=>{
 
 /* ---------- tenants ---------- */
 let editing=null,delArm=false;
+const unitSub=(id,name)=>id?(name||'')+' · changes save for everyone':'Changes save for everyone.',unitHd=(id,u)=>id?('Unit '+(u.addr||'')+(u.loc?' · '+u.loc:'')):'Add unit';
 function openUnit(id){
+  if(ASu.prep(id,()=>openUnit(id)))return;
   editing=id;const u=data.units.find(x=>x.id===id)||{status:'active',loc:locs()[0]||''};
-  $('#udh').textContent=id?('Unit '+(u.addr||'')+(u.loc?' · '+u.loc:'')):'Add unit';$('#udp').textContent=id?(u.name||'')+' · changes save for everyone':'Changes save for everyone.';fillPL();
+  $('#udh').textContent=unitHd(id,u);$('#udp').textContent=unitSub(id,u.name);fillPL();
   $('#un').value=u.name||'';$('#ua').value=u.acct||'';$('#uad').value=u.addr||'';$('#ul').value=u.loc||'';
   $('#ur').value=u.rent??'';$('#us').value=u.status||'active';$('#uhid').checked=!!u.hidden;$('#uph').value=u.phone||'';$('#uem').value=u.email||'';$('#uno').value=u.notes||'';
   $('#ulogw').hidden=!id;$('#ulogt').value='';fillLog();fillUnitMx();fillRentHist();
-  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;
-  openPanel('#ud');$('#ud').scrollTop=0;udJump();
+  $('#udel').hidden=!id;$('#udel').textContent='Delete';delArm=false;$('#uclose').textContent=id?'Close':'Cancel';
+  ASu.start(id);openPanel('#ud');$('#ud').scrollTop=0;udJump();
 }
 /* Ledger tab (Ken 12/17): unit panel is one column with a sticky row of jump buttons */
 function udJump(){const d=$('#ud'),on=document.body.dataset.v==='ledger'&&d.classList.contains('side');$('#udj').innerHTML='';if(!on)return;
@@ -2406,15 +2507,20 @@ function udJump(){const d=$('#ud'),on=document.body.dataset.v==='ledger'&&d.clas
 $('#udj').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const t=document.getElementById(b.dataset.j);if(t)t.scrollIntoView({block:'start',behavior:'smooth'})});
 $('#addu').onclick=()=>openUnit(null);
 $('#uclose').onclick=()=>$('#ud').close();
+const unitVals=()=>{const r=num($('#ur').value);return{name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),hidden:$('#uhid').checked}};
+const setUnit=(x,p)=>{Object.assign(x,p);if(!x.hidden)delete x.hidden;return x};
+const ASu=autoSaver({dlg:'#ud',root:'#uf',fields:{name:'un',rent:'ur',email:'uem'},read:unitVals,
+  save(id,p){const old=data.units.find(x=>x.id===id)||{};return mutate('updated '+(p.name||old.name||'unit'),n=>{const x=n.units.find(v=>v.id===id);if(x)setUnit(x,p)})},
+  after(id,p,showing){const u=showing&&data.units.find(x=>x.id===id);if(u){$('#udh').textContent=unitHd(id,u);$('#udp').textContent=unitSub(id,u.name)}}});
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
-  const old=data.units.find(x=>x.id===editing),r=num($('#ur').value);
-  const d={id:editing||uid('u'),name:$('#un').value.trim(),acct:$('#ua').value.trim(),addr:$('#uad').value.trim(),loc:$('#ul').value.trim()||'Other',rent:r>0?r:null,status:$('#us').value,phone:$('#uph').value.trim(),email:$('#uem').value.trim(),notes:$('#uno').value.trim(),lease:old?old.lease:undefined,hidden:$('#uhid').checked||undefined,order:old?old.order:Math.max(0,...data.units.map(u=>u.order||0))+1};
+  if(editing){ASu.flush();return}
+  const d=setUnit({id:uid('u'),order:Math.max(0,...data.units.map(u=>u.order||0))+1},unitVals());if(!d.name){$('#un').focus();return}
   $('#ud').close();
-  if(await mutate((old?'updated ':'added ')+d.name,n=>{const i=n.units.findIndex(x=>x.id===d.id);if(i>=0){n.units[i]={...n.units[i],...d};if(!d.hidden)delete n.units[i].hidden}else n.units.push(d)}))toast(old?'Unit updated':'Unit added');
+  if(await mutate('added '+d.name,n=>{n.units.push(d)}))toast('Unit added');
 });
 $('#udel').onclick=async()=>{
   if(!delArm){delArm=true;$('#udel').textContent='Tap again to delete';return}
-  const u=data.units.find(x=>x.id===editing);if(!u)return;$('#ud').close();
+  const u=data.units.find(x=>x.id===editing);if(!u)return;ASu.drop();$('#ud').close();
   if(await mutate('deleted '+u.name,n=>{n.units=n.units.filter(x=>x.id!==u.id)}))
     toast('Deleted '+u.name+'. Past payments are kept.',()=>mutate('restored '+u.name,n=>{if(!n.units.some(x=>x.id===u.id))n.units.push(u)}));
 };
@@ -2458,6 +2564,7 @@ $('#plexp').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.t
 let xE=null,xDel=false;
 function xHint(){$('#xch').textContent=(XC[$('#xc').value]||[])[2]||''}
 function openExp(id,pre){
+  if(ASx.prep(id,()=>openExp(id,pre)))return;
   xE=id;const x=xps().find(z=>z.i===id)||{d:today(),cat:st.xcat&&st.xcat!=='tax'?st.xcat:'',unit:'',...(pre||{})};
   $('#xdh').textContent=id?'Edit expense':'Add expense';
   $('#xc').innerHTML='<option value="">Choose a category…</option>'+XG.map(([g,L])=>`<optgroup label="${esc(g)}">${L.filter(c=>c[0]!=='tax').map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</optgroup>`).join('');
@@ -2466,25 +2573,28 @@ function openExp(id,pre){
   $('#xr').checked=false;$('#xrw').hidden=!!id;xHint();
   $('#xdel').hidden=!id;$('#xdel').textContent='Delete';xDel=false;
   $('#xmeta').textContent=id&&x.by?'Added by '+x.by+(x.at?' on '+fmtStamp(x.at):'')+'.':'';
-  openPanel('#xd');$('#xd').scrollTop=0;
+  $('#xclose').textContent=id?'Close':'Cancel';ASx.start(id);openPanel('#xd');$('#xd').scrollTop=0;
 }
 $('#xc').onchange=xHint;
 $('#xclose').onclick=()=>$('#xd').close();
+const xVals=()=>{const a=num($('#xa').value);return{d:$('#xdd').value,...(a>0?{a}:{}),cat:$('#xc').value,v:$('#xv').value.trim(),c:$('#xck').value.trim(),unit:$('#xu').value,n:$('#xn').value.trim()}};
+const xWhat=f=>`${xName(f.cat)} ${money2(+f.a||0)}${f.v?' to '+f.v:''}`;
+const ASx=autoSaver({dlg:'#xd',root:'#xf',fields:{d:'xdd',a:'xa',cat:'xc'},read:xVals,
+  warn:f=>!('a' in f)?'Enter an amount above zero':'',
+  save(id,p){const old=xps().find(z=>z.i===id)||{};return mutate('updated expense: '+xWhat({...old,...p}),n=>{const x=(n.expenses||[]).find(z=>z.i===id);if(x)Object.assign(x,p)})}});
 $('#xf').addEventListener('submit',async ev=>{ev.preventDefault();
-  const a=num($('#xa').value);if(!(a>0)){$('#xa').focus();return}
-  if(!$('#xc').value){$('#xc').focus();return}
-  const old=xps().find(z=>z.i===xE),f={d:$('#xdd').value||today(),a,cat:$('#xc').value,v:$('#xv').value.trim(),c:$('#xck').value.trim(),unit:$('#xu').value,n:$('#xn').value.trim()};
+  if(xE){ASx.flush();return}
+  const f=xVals();if(!f.a){$('#xa').focus();return}
+  if(!f.cat){$('#xc').focus();return}
   let L=[f];
-  if(!old&&$('#xr').checked){const[y,m,d]=f.d.split('-').map(Number),r=uid('r');L=[];for(let k=m;k<=12;k++){const dd=Math.min(d,new Date(y,k,0).getDate());L.push({...f,d:y+'-'+String(k).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),r})}}
+  if($('#xr').checked){const[y,m,d]=f.d.split('-').map(Number),r=uid('r');L=[];for(let k=m;k<=12;k++){const dd=Math.min(d,new Date(y,k,0).getDate());L.push({...f,d:y+'-'+String(k).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),r})}}
   $('#xd').close();
-  const what=`${xName(f.cat)} ${money2(a)}${f.v?' to '+f.v:''}`;
-  if(old){if(await mutate('updated expense: '+what,n=>{const x=(n.expenses||[]).find(z=>z.i===old.i);if(x)Object.assign(x,f)}))toast('Expense updated');return}
   const add=L.map(x=>({i:uid('x'),...x,by:cfg.name,at:Date.now()}));
-  if(await mutate('added expense: '+what+(add.length>1?' monthly x'+add.length:''),n=>{n.expenses=[...(n.expenses||[]),...add]}))toast(add.length>1?`Added ${add.length} monthly expenses`:'Expense added');
+  if(await mutate('added expense: '+xWhat(f)+(add.length>1?' monthly x'+add.length:''),n=>{n.expenses=[...(n.expenses||[]),...add]}))toast(add.length>1?`Added ${add.length} monthly expenses`:'Expense added');
 });
 $('#xdel').onclick=async()=>{
   if(!xDel){xDel=true;$('#xdel').textContent='Tap again to delete';return}
-  const x=xps().find(z=>z.i===xE);if(!x)return;$('#xd').close();
+  const x=xps().find(z=>z.i===xE);if(!x)return;ASx.drop();$('#xd').close();
   if(await mutate(`deleted expense: ${xName(x.cat)} ${money2(+x.a||0)}`,n=>{n.expenses=(n.expenses||[]).filter(z=>z.i!==x.i)}))
     toast('Expense deleted',()=>mutate('restored expense',n=>{n.expenses=n.expenses||[];if(!n.expenses.some(z=>z.i===x.i))n.expenses.push(x)}));
 };
@@ -2622,25 +2732,25 @@ function fillTax(){
   $('#tbl').innerHTML=B.length?B.map(b=>{const k=b.paidOn?'':daysTo(b.due);return `<li><div><b>${money2(+b.a||0)}</b> ${esc(billName(b))}<span>${b.paidOn?'Paid '+esc(fmtD(b.paidOn)):(k<0?'Overdue, was due ':'Due ')+esc(fmtD(b.due))}${b.alt?' · '+esc(Object.entries(b.alt).map(([k,v])=>k+' '+money2(v)).join(' · ')):''}</span></div><div class="bl">${b.paidOn?`<button type="button" class="btn ghost" data-unpay="${esc(b.i)}">Undo</button>`:`<button type="button" class="btn em" data-pay="${esc(b.i)}">Mark paid</button>`}<button class="x" data-bx="${esc(b.i)}" aria-label="Remove bill">×</button></div></li>`}).join(''):'<li class="empty">No bills yet. Add each County, Municipal and School bill below.</li>';
 }
 function openTax(id){
+  if(AStx.prep(id,()=>openTax(id)))return;
   $('#tby').value=String(Y);$('#tbd').value='';$('#tba').value='';$('#tbn').value='';
   taxU=id;const u=ent(data,id);if(!u)return;const t=tx(u),n=t.next||{};
   $('#tid').value=t.id||'';$('#tnd').value=n.d||'';$('#tna').value=n.a??'';$('#tno').value=t.notes||'';
   $('#tpd').value=today();$('#tpa').value=n.a??'';$('#tpn').value='';$('#tpck').value='';$('#tpc').checked=!!n.d;
-  fillTax();openPanel('#td');$('#td').scrollTop=0;
+  fillTax();AStx.start(id);openPanel('#td');$('#td').scrollTop=0;
 }
 const taxDetails=()=>{const a=num($('#tna').value),d=$('#tnd').value;return{id:$('#tid').value.trim(),notes:$('#tno').value.trim(),next:d||a>0?{d,a:a>0?a:null}:null}};
 $('#tclose').onclick=()=>$('#td').close();
-$('#tdf').addEventListener('submit',async e=>{e.preventDefault();
-  const id=taxU,u=ent(data,id),d=taxDetails();
-  if(await mutate('tax details for '+u.name,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...d}}))toast('Tax details saved');
-});
+const AStx=autoSaver({dlg:'#td',root:'#tdf',fields:{next:['tnd','tna']},read:taxDetails,
+  save(id,p){const u=ent(data,id)||{};return mutate('tax details for '+u.name,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...p}})}});
+$('#tdf').addEventListener('submit',e=>{e.preventDefault();AStx.flush()});
 $('#tpf').addEventListener('submit',async e=>{e.preventDefault();
   const a=num($('#tpa').value);if(!(a>0)){$('#tpa').focus();return}
-  const id=taxU,u=ent(data,id),d=taxDetails(),clear=$('#tpc').checked;
+  AStx.flush();
+  const id=taxU,u=ent(data,id),clear=$('#tpc').checked,d=clear?{next:null}:{};
   const item={i:uid('t'),d:$('#tpd').value||today(),a,n:$('#tpn').value.trim(),by:cfg.name,at:Date.now()};if($('#tpck').value.trim())item.c=$('#tpck').value.trim();
-  if(clear)d.next=null;
   if(await mutate(`tax payment ${money(a)} for ${u.name}`,n=>{const x=ent(n,id);if(x)x.tax={...(x.tax||{}),...d,pays:[...((x.tax||{}).pays||[]),item]}})){
-    toast(`Saved ${money(a)} tax payment`);$('#tpa').value='';$('#tpn').value='';$('#tpck').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value=''}}
+    toast(`Saved ${money(a)} tax payment`);if(taxU!==id)return;$('#tpa').value='';$('#tpn').value='';$('#tpck').value='';$('#tpc').checked=false;if(clear){$('#tnd').value='';$('#tna').value='';AStx.rebase('next')}}
 });
 $('#tpl').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
   const id=taxU,u=ent(data,id),gone=txPays(u).find(x=>x.i===b.dataset.i);if(!gone)return;
@@ -2705,7 +2815,7 @@ function start(){$('#setup').hidden=true;$('#app').hidden=false;route();render()
 async function checkUpdate(){
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});if(!r.ok)return;
-    const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+    const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||SAVERS.some(a=>a.unsaved()))return;
     await fetch(location.pathname,{cache:'reload'}).catch(()=>{});
     if(sessionStorage.getItem('pw-upd')===m[1])return;
     sessionStorage.setItem('pw-upd',m[1]);toast('Updating to the latest version…');setTimeout(()=>location.reload(),600);
