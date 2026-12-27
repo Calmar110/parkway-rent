@@ -1224,7 +1224,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 
 <script>
 {
-const BUILD='2026-12-27.2';
+const BUILD='2026-12-27.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2507,7 +2507,7 @@ const BLD=[
  {id:'f1405',a:['1405'],r:1,p:[[704,297,46,26,-6],[745,293,42,23,-6]]},
  {id:'p4290',k:'penn',a:['4290'],p:[[264,118,188,62,0]],porch:[[263,158,34],[300,79,26]]},
  {id:'p4280',k:'penn',a:['4280'],p:[[522,118,192,62,0],[609,160,64,52,90]],porch:[[528,155,48],[548,81,26]]},
- {id:'m4120',k:'murr',a:['4117','4120'],p:[[200,221,98,60,0]],dorm:2,win:5,hip:1,q:'4120 William Penn Hwy is confirmed. 4117 Old Wm Penn is placed here because the building has a door on each road. If that is wrong, take it off.'}];
+ {id:'m4120',k:'murr',a:['4117','4120'],p:[[200,221,98,60,0]],dorm:2,win:5,hip:1}];
 const SITE={frey:{road:'Frey Rd',re:/frey/i},penn:{road:'Old Wm Penn Hwy',re:/penn/i},murr:{road:'Murrysville office',re:/penn/i,part:1}}; /* part: shares its location with another map, so it does not list units left off */
 for(const b of BLD)b.k=b.k||'frey';
 const BX=Object.fromEntries(BLD.map(b=>[b.id,b])),onSite=(u,k)=>SITE[k].re.test(u.loc||''),stNo=u=>(String(u.addr||'').match(/\b\d{4}\b/)||[''])[0];
