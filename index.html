@@ -1224,7 +1224,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 
 <script>
 {
-const BUILD='2026-12-27.3';
+const BUILD='2026-12-27.4';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2479,7 +2479,7 @@ document.addEventListener('change',e=>{if(e.target.matches('.showh')){st.showH=e
 /* ---------- Map tab (Ken 12/27): 3D maps of the Frey Rd, Old Wm Penn Hwy and Murrysville office buildings ----------
    Units are placed by street address (BLD.a). data.bmap = {<building id>: [unit id, ...]} holds only the buildings changed by hand, and wins over the address.
    Building ids are permanent: renaming one loses its saved units.
-   Positions are pixels of Ken's overhead screenshots, with the road at the bottom. k = site, frey unless set. p = parts [center x, center y, length, width, ridge angle in degrees]; r = light metal roof;
+   Positions are pixels of Ken's overhead screenshots, with the road at the bottom. k = site, frey unless set. p = parts [center x, center y, length, width, ridge angle in degrees]; r = light metal roof, or a roof color; wl = wall color; note = shown under the building's name;
    q = the address is a best guess (from square footage and street-number order); a string says what to check. */
 const BLD=[
  {id:'f1385',a:['1385'],r:1,p:[[89,264,103,30,59],[93,232,36,13,59]]},
@@ -2505,6 +2505,7 @@ const BLD=[
  {id:'f1375',a:['1375'],r:1,p:[[482,112,50,28,2]]},
  {id:'f1401',a:['1401','1403'],p:[[613,314,104,24,-7]]},
  {id:'f1405',a:['1405'],r:1,p:[[704,297,46,26,-6],[745,293,42,23,-6]]},
+ {id:'f1475',a:['1475'],r:'#8d949c',wl:'#c5cbd1',p:[[797,421,43,24,-27],[825,407,20,26,-27]],note:'This building is down the street from the others, so it sits in its own box on the map.'},
  {id:'p4290',k:'penn',a:['4290'],p:[[264,118,188,62,0]],porch:[[263,158,34],[300,79,26]]},
  {id:'p4280',k:'penn',a:['4280'],p:[[522,118,192,62,0],[609,160,64,52,90]],porch:[[528,155,48],[548,81,26]]},
  {id:'m4120',k:'murr',a:['4117','4120'],p:[[200,221,98,60,0]],dorm:2,win:5,hip:1}];
@@ -2538,7 +2539,7 @@ function renderMap(){
     const all=units(1).filter(u=>u.status!=='sold'&&!bIds(mapB).includes(u.id)),F=all.filter(u=>onSite(u,mapK)),pool=F.length?F:all;
     const opt=u=>`<option value="${esc(u.id)}">${esc([u.addr,u.name].filter(Boolean).join(' · '))}${on.has(u.id)?' (now on '+bAddr(on.get(u.id))+')':''}</option>`,free=pool.filter(u=>!on.has(u.id)),used=pool.filter(u=>on.has(u.id));
     const was=$('#mapinfo').dataset.b===mapB?$$('#mapinfo .mapu').filter(d=>d.open).map(d=>d.dataset.id):null;
-    $('#mapinfo').innerHTML=`<div class="maphd"><h3>${bNo(mapB)}</h3><button type="button" class="btn ghost" id="mapall">Show all buildings</button></div>${U.map(card).join('')||'<p class="empty">No unit or tenant is assigned to this building yet. Choose one below.</p>'}${BX[mapB].q&&!(data.bmap||{})[mapB]?`<p class="mapck">${BX[mapB].q===1?'This building’s address is a best guess. If it is wrong, assign the right unit below.':esc(BX[mapB].q)} <button type="button" class="btn ghost" data-mo="ok">It’s right</button></p>`:''}
+    $('#mapinfo').innerHTML=`<div class="maphd"><h3>${bNo(mapB)}</h3><button type="button" class="btn ghost" id="mapall">Show all buildings</button></div>${BX[mapB].note?`<p class="note">${esc(BX[mapB].note)}</p>`:''}${U.map(card).join('')||'<p class="empty">No unit or tenant is assigned to this building yet. Choose one below.</p>'}${BX[mapB].q&&!(data.bmap||{})[mapB]?`<p class="mapck">${BX[mapB].q===1?'This building’s address is a best guess. If it is wrong, assign the right unit below.':esc(BX[mapB].q)} <button type="button" class="btn ghost" data-mo="ok">It’s right</button></p>`:''}
       <label class="mapas">${U.length?'Assign another unit and tenant':'Assign a unit and tenant'}<select id="mapadd"><option value="">Choose a unit…</option>${free.length?`<optgroup label="Not on the map yet">${free.map(opt).join('')}</optgroup>`:''}${used.length?`<optgroup label="Move here from another building">${used.map(opt).join('')}</optgroup>`:''}</select></label>`;
     if(was)$$('#mapinfo .mapu').forEach(d=>d.open=was.includes(d.dataset.id)||U.length<3);$('#mapinfo').dataset.b=mapB;
   }else{$('#mapinfo').dataset.b='';
@@ -2577,7 +2578,7 @@ function showMap(){
 }
 function makeMap(T,box,key){
   /* penn = the brick office sites, drawn at a larger scale than Frey Rd */
-  const murr=key==='murr',penn=key!=='frey',BL=BLD.filter(b=>b.k===key),[X0,X1,Z0,Z1]=murr?[0,372,14,400]:penn?[-40,765,-85,372]:[-20,995,-25,478],CX=(X0+X1)/2,CZ=(Z0+Z1)/2,W=X1-X0,D=Z1-Z0,V=(x,y,z)=>new T.Vector3(x-CX,y,z-CZ);
+  const murr=key==='murr',penn=key!=='frey',BL=BLD.filter(b=>b.k===key),INSET=[735,369,162,112],[X0,X1,Z0,Z1]=murr?[0,372,14,400]:penn?[-40,765,-85,372]:[-20,995,-25,508],CX=(X0+X1)/2,CZ=(Z0+Z1)/2,W=X1-X0,D=Z1-Z0,V=(x,y,z)=>new T.Vector3(x-CX,y,z-CZ);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const gl=new T.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;
   const cv=gl.domElement;cv.setAttribute('aria-hidden','true');box.prepend(cv);
@@ -2632,6 +2633,14 @@ function makeMap(T,box,key){
   const FREY=[[-40,240],[4,276],[50,340],[96,396],[146,426],[200,434],[260,430],[350,413],[450,399],[540,382],[650,362],[750,344],[850,328],[930,314],[1030,300]],UPR=[[828,-40],[850,-2],[900,18],[960,32],[1030,42]];
   for(const R of [FREY,UPR])road(R,17.5);
   names=[[246,431,-4],[482,393,-9],[820,333,-9]];
+  /* 1475 is farther along the road: its own framed box in the corner, turned so the road is at the bottom like the rest */
+  {const [x,z,w,h]=INSET,q=a=>a.map(([m,n])=>[x+m*.47,z+(n-40)*.47]);c.fillStyle='#fffdf6';c.fillRect(x-4,z-4,w+8,h+22);
+  c.save();c.beginPath();c.rect(x,z,w,h);c.clip();poly(WOODS,[[x,z],[x+w,z],[x+w,z+h],[x,z+h]]);
+  poly(GRASS,q([[0,30],[130,60],[250,130],[240,190],[150,262],[0,280]]));
+  poly(GRAVEL,q([[14,120],[60,84],[130,90],[186,76],[222,104],[222,160],[196,200],[140,238],[60,254],[10,250]]));
+  line('#a3bac4',6,q([[350,214],[290,160],[246,104],[214,60],[150,20]]));
+  road(q([[330,-10],[276,100],[222,192],[146,248],[-20,276]]),15);c.restore();
+  c.fillStyle='#1b2742';c.font='700 8.5px "Schibsted Grotesk",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('1475 FREY RD · DOWN THE STREET',x+w/2,z+h+9.5)}
   }
   for(const [x,y,a,txt='FREY ROAD',t=31,col='#979ea5'] of names){c.save();c.translate(x,y);c.rotate(a*Math.PI/180);c.font=`700 ${penn?15:11}px "Schibsted Grotesk",Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;{const h=penn?9:6;c.fillRect(-t,-h,t*2,h*2)}c.fillStyle='#fff';c.fillText(txt,0,.5);c.restore()}
   for(const b of BL)for(const [x,y,l,w,a] of b.p){c.save();c.translate(x,y);c.rotate(a*Math.PI/180);c.fillStyle=penn?GRASS:GRAVEL;c.fillRect(-l/2-6,-w/2-7,l+12,w+14);c.restore()}
@@ -2641,7 +2650,9 @@ function makeMap(T,box,key){
   const slab=new T.Mesh(new T.BoxGeometry(W,14,D),[mat('#c4bba8'),mat('#c4bba8'),mat('#fff',{map:tex}),mat('#c4bba8'),mat('#d2cab9'),mat('#c4bba8')]);slab.position.y=-7;slab.receiveShadow=true;scene.add(slab);
 
   /* trees */
-  const spots=[],ts=penn?2:1;for(let z=Z0+12*ts;z<Z1-10*ts;z+=17*ts)for(let x=X0+12*ts;x<X1-10*ts;x+=17*ts){const a=x+(rnd()-.5)*15*ts,b=z+(rnd()-.5)*15*ts;if(a<X0+11*ts||a>X1-11*ts||b<Z0+11*ts||b>Z1-11*ts||names.some(n=>Math.abs(n[0]-a)<(penn?150:42)&&b>n[1]&&b<n[1]+30))continue;if([[0,0],[9,0],[-9,0],[0,9],[0,-9]].every(d=>wood(a+d[0]*ts,b+d[1]*ts)))spots.push([a,b,(6.5+rnd()*4)*ts])}
+  /* no trees on or in front of the 1475 box's frame */
+  const nearBox=(a,b)=>{const [x,z,w,h]=INSET;return a>x-17&&a<x+w+17&&b>z-17&&b<z+h+46&&!(a>x+11&&a<x+w-11&&b>z+8&&b<z+h-10)};
+  const spots=[],ts=penn?2:1;for(let z=Z0+12*ts;z<Z1-10*ts;z+=17*ts)for(let x=X0+12*ts;x<X1-10*ts;x+=17*ts){const a=x+(rnd()-.5)*15*ts,b=z+(rnd()-.5)*15*ts;if(a<X0+11*ts||a>X1-11*ts||b<Z0+11*ts||b>Z1-11*ts||!penn&&nearBox(a,b)||names.some(n=>Math.abs(n[0]-a)<(penn?150:42)&&b>n[1]&&b<n[1]+30))continue;if([[0,0],[9,0],[-9,0],[0,9],[0,-9]].every(d=>wood(a+d[0]*ts,b+d[1]*ts)))spots.push([a,b,(6.5+rnd()*4)*ts])}
   if(murr)for(const [x,z,q] of [[163,256,5],[174,257,5],[185,256,5],[215,256,5],[226,257,5],[238,255,6],[222,181,8],[236,184,8],[247,176,7],[60,113,6],[122,385,8],[172,381,8],[292,366,7],[345,362,8],[352,314,8],[30,24,8],[120,22,8],[240,20,9],[300,20,8]])spots.push([x,z,q]);
   else if(penn){for(const [x,z,q] of [[108,268,19],[232,262,20],[284,272,18],[372,270,20],[62,270,16],[-14,60,17],[20,112,15],[744,150,17],[748,196,16],[738,300,15],[640,292,13],[500,286,14]])spots.push([x,z,q]);
     for(const [x,z,q] of [[374,112,9],[392,100,9],[410,114,9],[380,134,8],[404,138,8],[184,157,4],[200,157,4],[216,157,4],[312,157,4],[330,157,4],[346,157,4],[440,157,4],[456,157,4],[474,157,4],[160,100,6],[160,120,6],[160,138,6],[632,86,6],[648,110,7],[650,132,6],[536,244,6],[552,247,6],[568,250,6],[584,252,6],[600,253,6],[616,252,6],[632,250,6],[648,246,6],[664,240,6],[84,158,5],[498,238,7]])spots.push([x,z,q])}
@@ -2654,6 +2665,7 @@ function makeMap(T,box,key){
   /* cars and trailers */
   const boxm=(x,z,l,h,w,a,col,y=0)=>{const m=new T.Mesh(new T.BoxGeometry(l,h,w),mat(col));m.position.copy(V(x,y+h/2,z));m.rotation.y=-a*Math.PI/180;m.castShadow=true;scene.add(m)};
   if(!penn)[[212,208,32,-4],[532,120,25,90],[752,124,32,20],[938,212,28,66]].forEach(([x,z,l,a])=>boxm(x,z,l,7.5,8,a,'#f3f2ee'));
+  if(!penn){[0,1,2,3,4].forEach(i=>{const t=-6+i*7.6,x=808+t*.89,z=441-t*.454;boxm(x,z,10,5,4.8,63,['#e2b458','#f3f2ee','#f3f2ee','#34465e','#e2b458'][i],.8)});boxm(761,403,11,3.4,4.8,28,'#f3f2ee',.8);boxm(764,404.6,4,5.4,4.6,28,'#f3f2ee',.8)}
   const cc=['#f7f7f5','#5b6673','#b9bfc5','#34465e','#f7f7f5','#8c949c'];
   const cz=penn?2.35:1;
   (murr?[[54,166,0],[185,129,0],[193,147,0],[312,122,85],[306,252,-12],[307,275,-28],[304,298,-22],[90,58,0],[300,84,0],[335,336,-6]]:penn?[[319,24,50],[357,17,90],[372,17,90],[402,16,90],[507,12,90],[582,10,90],[374,71,90],[449,71,90],[464,71,90],[479,71,90],[509,71,90],[554,71,90],[211,72,90],[462,218,90],[477,219,90],[566,190,0],[160,328,1],[628,318,-3]]:[[322,212,0],[303,236,0],[266,274,0],[263,294,0],[321,294,75],[450,266,-70],[400,322,85],[425,314,0],[454,331,85],[462,330,88],[540,282,0],[671,321,-5],[484,136,90],[490,136,90],[505,136,95],[488,174,80],[497,173,75],[508,180,70],[516,182,70],[538,181,70],[543,183,70],[564,192,95],[590,205,70],[577,211,75],[605,206,75],[612,212,75],[621,189,85],[619,203,75],[640,186,0],[639,192,5],[642,203,20],[642,210,20],[642,216,15],[630,221,85],[871,133,20],[788,216,-5],[790,209,-10],[872,168,55],[215,187,40]]).forEach(([x,z,a],i)=>{const k=cc[i*5%6];boxm(x,z,9.5*cz,2.6*cz,4.6*cz,a,k,.8*cz);boxm(x,z,5*cz,2.2*cz,4*cz,a,'#55626e',3.4*cz)});
@@ -2667,7 +2679,7 @@ function makeMap(T,box,key){
   const ink=new T.LineBasicMaterial({color:'#2b3240',transparent:true,opacity:.5}),wallC=penn?'#a9654f':'#f5f2eb',H=penn?28:11,trim=mat('#f7f5f0');
   const B={};
   BL.forEach(b=>{
-    const G=new T.Group(),rc=b.r?'#b3bac3':penn?'#4a505b':'#596271',roof=mat(rc,{side:T.DoubleSide}),wall=mat(wallC),pick=[];
+    const G=new T.Group(),rc=b.r?(b.r===1?'#b3bac3':b.r):penn?'#4a505b':'#596271',roof=mat(rc,{side:T.DoubleSide}),wc=b.wl||wallC,wall=mat(wc),pick=[];
     const [ox,oz]=b.p[0];G.position.copy(V(ox,0,oz));
     b.p.forEach(([x,z,l,w,a],pi)=>{
       const P=new T.Group();P.position.set(x-ox,0,z-oz);P.rotation.y=-a*Math.PI/180;
@@ -2703,7 +2715,7 @@ function makeMap(T,box,key){
     pick.forEach(m=>m.userData.b=b.id);scene.add(G);
     const cx=b.p.reduce((s,p)=>s+p[0]*p[2]*p[3],0)/b.p.reduce((s,p)=>s+p[2]*p[3],0),cz=b.p.reduce((s,p)=>s+p[1]*p[2]*p[3],0)/b.p.reduce((s,p)=>s+p[2]*p[3],0);
     const el=document.createElement('button');el.type='button';el.className='maplb';el.dataset.b=b.id;box.querySelector('.maplbs').append(el);
-    B[b.id]={G,roof,wall,pick,rc:new T.Color(rc),wc:new T.Color(wallC),at:V(cx,H+(penn?24:11),cz),el};
+    B[b.id]={G,roof,wall,pick,rc:new T.Color(rc),wc:new T.Color(wc),at:V(cx,H+(penn?24:11),cz),el};
   });
   const picks=Object.values(B).flatMap(b=>b.pick);
 
@@ -2714,7 +2726,7 @@ function makeMap(T,box,key){
   /* closest distance that shows every building */
   function fit(){
     const tall=!penn&&w/h<.95;const o={t:new T.Vector3(),yaw:tall?-Math.PI/2:0,pitch:tall?1.05:penn?.72:.98,d:0};
-    const pts=BL.flatMap(b=>b.p.flatMap(([x,z,l,w,a])=>[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>{const q=a*Math.PI/180,u=i*l/2,n=j*w/2;return V(x+u*Math.cos(q)-n*Math.sin(q),H,z+u*Math.sin(q)+n*Math.cos(q))})));if(murr)pts.push(V(90,0,366),V(300,0,366),V(200,0,62));else if(penn)pts.push(V(180,0,352),V(560,0,352));
+    const pts=BL.flatMap(b=>b.p.flatMap(([x,z,l,w,a])=>[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>{const q=a*Math.PI/180,u=i*l/2,n=j*w/2;return V(x+u*Math.cos(q)-n*Math.sin(q),H,z+u*Math.sin(q)+n*Math.cos(q))})));if(murr)pts.push(V(90,0,366),V(300,0,366),V(200,0,62));else if(penn)pts.push(V(180,0,352),V(560,0,352));else if(!tall)pts.push(V(INSET[0],0,505),V(INSET[0]+INSET[2],0,505));
     let lo=200,hi=6000;for(let i=0;i<24;i++){o.d=(lo+hi)/2;
       /* centre what is seen, then test */
       for(let j=0;j<3;j++){aim(o);let a=9,b=-9,e=9,f=-9;for(const p of pts){lim.copy(p).project(cam);a=Math.min(a,lim.x);b=Math.max(b,lim.x);e=Math.min(e,lim.y);f=Math.max(f,lim.y)}
