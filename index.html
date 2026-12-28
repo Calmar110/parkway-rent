@@ -596,7 +596,9 @@ section[data-view] .stbl thead th{position:sticky;top:calc(var(--stick) + var(--
 /* the toolbar row under the tabs starts exactly where it sticks, so it no longer slides up a few px when scrolling (Ken 12/18) */
 @media(max-width:700px){#gscroll{max-height:calc(100vh - var(--stick) - var(--sh,0px) - 92px - var(--sb));max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 92px - var(--sb))}}
 @media(max-width:700px){section[data-view=grid] .shead #pr1,section[data-view=grid] .key span:last-child{display:none}section[data-view=grid] .shead select{flex:1 1 0}section[data-view=grid] .shead .key{margin:0}}
-@media(min-width:701px){#gscroll{overflow:visible;overflow-x:clip;max-height:none}body.side #gscroll{overflow-x:auto}body.side #grid thead th{top:0}#grid{min-width:0;width:100%}#grid thead th{top:calc(var(--stick) + var(--sh,0px))}#grid .t{width:200px}}
+@media(min-width:701px){#gscroll{overflow:visible;overflow-x:clip;max-height:none}#grid{min-width:0;width:100%}#grid thead th{top:calc(var(--stick) + var(--sh,0px))}#grid .t{width:200px}}
+/* year grid beside an open side panel: the table can be wider than its space, so it scrolls in its own box (both ways) and the month row stays frozen at the top of that box (Ken 12/28) */
+@media(min-width:1000px){body.side #gscroll{overflow:auto;max-height:calc(100vh - var(--stick) - var(--sh,0px) - 8px);max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 8px)}body.side #grid thead th{top:0}}
 @media(min-width:701px) and (max-width:1199px){#grid{font-size:13px}#grid .t{width:150px}#grid td.c button{padding:5px 4px}#grid .tot{padding:6px 4px}}
 /* wide desktop: year grid spans the full window (phones untouched) */
 /* wide desktop: other tabs get a wider, still readable page (1240 -> 1680px) */
@@ -1227,7 +1229,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 
 <script>
 {
-const BUILD='2026-12-27.5';
+const BUILD='2026-12-28.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2190,16 +2192,25 @@ addEventListener('resize',setTopH);if(window.ResizeObserver){const ro=new Resize
 const wideQ=matchMedia('(min-width:1000px)'),wide=()=>wideQ.matches;
 let selQ=null;
 function applySel(){$$('.sel').forEach(e=>e.classList.remove('sel'));if(selQ&&wide())$$(selQ).forEach(e=>e.classList.add('sel'))}
+/* opening or closing a side panel switches the year grid between scrolling with the page and scrolling in its own box: keep the same row in view */
+function keepGridRow(change){
+  if(document.body.dataset.v!=='grid')return change();
+  const top=()=>$('#grid thead th').getBoundingClientRect().bottom,seen=e=>{const b=e.getBoundingClientRect();return b.bottom>top()&&b.top<innerHeight};
+  const c=$(`#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`),row=c&&seen(c)?c.closest('tr'):$$('#grid tbody tr').find(seen);
+  const y=row&&row.getBoundingClientRect().top,off=()=>row.getBoundingClientRect().top-Math.max(y,top());
+  change();if(!row)return;
+  if(document.body.classList.contains('side')){scrollTo(0,0);$('#gscroll').scrollTop+=off()}else{$('#gscroll').scrollTop=0;scrollBy(0,off())}
+}
 function openPanel(sel){
   const d=$(sel);
   $$('dialog[open]').forEach(x=>{if(x!==d)x.close()});
   if(d.open)d.close();
-  if(wide()){d.classList.add('side');document.body.classList.add('side');setTopH();d.show()}
+  if(wide()){d.classList.add('side');const on=()=>{document.body.classList.add('side');setTopH()};if(document.body.classList.contains('side'))on();else keepGridRow(on);d.show()}
   else{d.classList.remove('side');d.showModal()}
   const k={'#pd':()=>`#mlist [data-u="${CSS.escape(cur.u||'')}"],#grid button[data-u="${CSS.escape(cur.u||'')}"][data-m="${cur.m}"]`,'#ud':()=>editing&&`#tlist [data-e="${CSS.escape(editing)}"],#plrows [data-e="${CSS.escape(editing)}"]`,'#td':()=>`#txlist [data-tx="${CSS.escape(taxU)}"]`,'#dd':()=>todoE&&`#todos [data-td="${CSS.escape(todoE)}"]`,'#sd':()=>`#tlist [data-e="${CSS.escape(stU)}"]`,'#ld':()=>leU&&`#lslist [data-le="${CSS.escape(leU)}"]`,'#md':()=>`#mxlist [data-mx="${CSS.escape(mxU)}"],#tlist [data-e="${CSS.escape(mxU)}"]`}[sel];
   selQ=k?k()||null:null;applySel();
 }
-$$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){document.body.classList.remove('side');selQ=null;applySel()}}));
+$$('dialog').forEach(d=>d.addEventListener('close',()=>{if(!$('dialog[open]')){if(document.body.classList.contains('side'))keepGridRow(()=>{document.body.classList.remove('side');setTopH()});selQ=null;applySel()}}));
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)$('#'+c.dataset.close).close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lvd').open)return;const d=$('dialog.side[open]');if(d){e.preventDefault();d.close()}}});
 wideQ.addEventListener('change',()=>{const d=$('dialog[open]');if(d){const id='#'+d.id;d.close();openPanel(id)}});
