@@ -788,6 +788,342 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 }
 @media(max-width:700px){section[data-view=map] .key{display:none}#mapk{width:100%}#mapk button{flex:1 1 auto;padding:0 6px;font-size:14px;white-space:nowrap}}
 </style>
+<style media="screen">
+/* ============================================================
+   Apple-style look (Ken 12/31). Screen only, so printouts keep their own styling from the sheet above.
+   The plaid header (.top) is deliberately not styled here: Ken wants it left exactly as it is.
+   Colors live in the tokens below; blue (--tint) means "you can click this", green/orange/red are paid/short/due.
+   ============================================================ */
+:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--em:#248a3d;--emd:#e4f5e8;--emi:#17692c;--pink:#ffebea;--pinkink:#c4160a;--line:#e3e3e8;--soft:#f5f5f7;--card:#fff;--brass:#ff9500;--burg:#d70015;--onem:#fff;
+  --tint:#0071e3;--tintbg:#e8f2fd;--tinttx:#0066cc;--warn:#fff1dc;--warnink:#9a4a00;--fill:#ececf0;--fillh:#e2e2e7;--thumb:#fff;--group:#f2f2f7;--field:#f5f5f7;--hair:rgba(0,0,0,.1);--glass:rgba(250,250,252,.82);--sw:0px;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%237c7c82' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");
+  --glass-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237c7c82' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.8'/%3E%3Cpath d='M10.4 10.4L14 14'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--em:#30b350;--emd:#1d3a25;--emi:#7ee296;--pink:#46201f;--pinkink:#ff9d95;--line:#38383b;--soft:#28282b;--card:#2c2c2e;--brass:#ff9f0a;--burg:#ff6b62;--onem:#06210d;
+  --tint:#0a7aef;--tintbg:#17324f;--tinttx:#5cb0ff;--warn:#45300f;--warnink:#ffbe5c;--fill:#3a3a3d;--fillh:#48484b;--thumb:#6a6a6f;--group:#1c1c1e;--field:#3a3a3d;--hair:rgba(255,255,255,.12);--glass:rgba(40,40,43,.82)}}
+#printArea{--bg:#fbf8f0;--ink:#14213d;--mute:#6b6457;--em:#1f4d3a;--emd:#dde7da;--pink:#f2dcd9;--pinkink:#6e1c27;--line:#e2d9c6;--soft:#f3eee1;--card:#fffdf7;--brass:#b08d57;--burg:#8c2f39;--onem:#fbf8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Helvetica Neue",sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+#app :is(b,strong,small,th,em,h2,h3,h4),dialog :is(b,strong,small,th,h3,h4,label){letter-spacing:normal}
+h2,#setup h2{font-weight:700;letter-spacing:-.015em}
+.lk,.stbl a,.calsync a,.htbl a,.ltbl td a{color:var(--tinttx)!important;font-weight:500;text-decoration:none}
+@media(hover:hover){.lk:hover,.stbl a:hover,.calsync a:hover{text-decoration:underline}}
+
+/* page title, placed at the top of the open tab by route() */
+.ptitle{margin:0;font-size:28px;font-weight:700;letter-spacing:-.022em;line-height:1.2}
+
+/* ---- buttons ---- */
+.btn,#app .bar .btn,#app .shead .bar .btn,#mapinfo .btn{border:0;border-radius:8px;background:var(--fill);color:var(--ink);font-weight:500;transition:background-color .15s ease,opacity .15s ease}
+.btn.pri,#app .shead .bar .btn.pri{background:var(--tint);color:#fff}
+.btn.em,#app .shead .bar .btn.em{background:var(--tintbg);color:var(--tinttx)}
+.btn.danger,#mapinfo .btn.danger{color:var(--burg)}
+.stbl .btn.danger.sure,.lhist td.lha .btn.danger.sure,.mxtbl td.lha .btn.danger.sure{background:var(--burg);color:var(--bg)}
+@media(hover:hover){.btn:hover{background:var(--fillh)}.btn.pri:hover,#app .shead .bar .btn.pri:hover{background:#0077ed}.btn.em:hover,#app .shead .bar .btn.em:hover{background:var(--tintbg);filter:brightness(.97)}}
+.btn:active{opacity:.65}
+.btn:disabled{opacity:.4}
+
+/* ---- segmented controls and the month strip ---- */
+.seg,#app .shead .bar .seg,#app .chips,#app .acnav{border:0;border-radius:9px;background:var(--fill);padding:2px;gap:0}
+.seg button,#app .shead .bar .seg button,#app .chips button{border:0;border-radius:7px;background:transparent;color:var(--ink);font-weight:500;transition:background-color .18s ease}
+.seg button[aria-pressed=true],#app .shead .bar .seg button[aria-pressed=true],#app .chips button[aria-pressed=true]{background:var(--thumb);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05)}
+#app .chips button.now:not([aria-pressed=true]){color:var(--tinttx)}
+#app .acnav{background:none;padding:0;gap:8px}
+#app .acnav button{border:0;border-radius:99px;background:var(--fill);color:var(--ink);font-weight:500}
+#app .acnav button[aria-pressed=true]{background:var(--tint);color:#fff}
+#app .acnav button em{font-weight:600;background:none!important;padding:0;color:var(--mute)}
+#app .acnav button.hot em{color:var(--burg)}#app .acnav button[aria-pressed=true] em{color:#fff;opacity:.85}
+
+/* ---- fields ---- */
+#app :is(.bar,.plbar) :is(input[type=search],select),#app #lgu,#app .ysel,#app .mapas select{border:0;border-radius:8px;background-color:var(--fill);color:var(--ink);font-weight:400;-webkit-appearance:none;appearance:none}
+#app .bar input[type=search]{background-image:var(--glass-i);background-repeat:no-repeat;background-position:9px 50%;padding-left:32px}
+#app :is(.bar,.plbar) select,#app #lgu,#app .ysel,#app .mapas select{background-image:var(--chev);background-repeat:no-repeat;background-position:right 9px center;background-size:10px 14px;padding:0 28px 0 11px}
+#app .ysel{font-weight:600}
+.ysel option{background:var(--card);color:var(--ink)}
+::placeholder{color:var(--mute);opacity:1}
+.f label,.f .dwho legend,.ncl{font-weight:500;color:var(--mute);font-size:13px}
+.f label.chk{color:var(--ink);font-weight:400!important;font-size:15px}
+.f :is(input,select,textarea){border:0;border-radius:10px;background-color:var(--field);color:var(--ink)}
+.f select{background-image:var(--chev);background-position:right 11px center;background-size:10px 14px}
+.f input.money{background-color:var(--field)}
+.f input[type=file]{padding-top:11px;font-size:14px}
+.f h4{border-top-color:transparent;font-weight:600}
+#lf label.led>:is(input,textarea,select){background-color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--brass)}
+::file-selector-button{border:0;border-radius:7px;background:var(--fillh);color:var(--ink);font:inherit;font-weight:500;padding:3px 12px;margin-right:10px;cursor:pointer}
+.plist .pdep input{border:0;border-radius:7px;background:var(--fill);color:var(--ink);padding:4px 8px}
+.tag,.mst{white-space:nowrap}
+input[type=checkbox]{accent-color:var(--tint)}
+/* on/off settings are switches */
+#app .chk input,#uhid,#eall,#xr,#lhlon{-webkit-appearance:none!important;appearance:none!important;flex:none;width:38px!important;height:23px!important;min-height:0!important;padding:0;margin:0;border:0;border-radius:99px;cursor:pointer;background:radial-gradient(circle closest-side,#fff 96%,transparent) no-repeat 2px 50%/19px 19px,var(--fillh)!important;transition:background-position .2s ease,background-color .2s ease}
+#app .chk input:checked,#uhid:checked,#eall:checked,#xr:checked,#lhlon:checked{background:radial-gradient(circle closest-side,#fff 96%,transparent) no-repeat 17px 50%/19px 19px,#34c759!important}
+#app .chk{color:var(--ink);font-size:14px}#app .chk em{margin-left:0}
+.sw i{border:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sw input:checked+i{outline:2.5px solid var(--tint)}
+
+/* ---- summary tiles ---- */
+#app .sum{border:0;border-radius:0;overflow:visible;gap:12px}
+#app .sum>div,#app .sum>div+div{border:0;border-radius:12px;background:var(--soft);color:var(--ink);padding:10px 14px 11px}
+#app .sum small{font-size:12px;font-weight:500;color:var(--mute)}
+#app .sum strong{font-size:22px;font-weight:600;letter-spacing:-.018em;line-height:1.25;font-variant-numeric:tabular-nums}
+#app .sum span{font-size:12px;color:var(--mute)}
+#app .sum .b strong{color:var(--burg)}
+#app .sum .meter{background:var(--fillh);height:5px;margin-top:6px}#app .sum .meter i{border-radius:4px}
+#sum>[data-mf][aria-pressed=true]:not([data-mf=all]){box-shadow:inset 0 0 0 2px var(--tint)}
+#sum>[data-mf]:focus-visible{outline-color:var(--tint)}
+
+/* ---- tables ---- */
+#app .stbl{font-variant-numeric:tabular-nums}
+#app .stbl thead th,#app #grid thead th{font-size:12px!important;font-weight:500;color:var(--mute);background:var(--bg);box-shadow:inset 0 -1px 0 var(--line)}
+#app .stbl :is(th,td){border-bottom-color:var(--line)}
+#app .stbl tbody td:first-child{box-shadow:none}
+#app .mtbl tbody tr[tabindex] td:first-child,#app .lhist td.lht,#app .dtbl .tt b{font-weight:600}
+#app .mtbl.dtbl tbody tr[tabindex] td:first-child{font-weight:400}
+#app .mtbl tr.mgrp td{background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;border:0;border-radius:8px}
+#app .mtbl tr.mgrp em{font-weight:400;color:var(--mute);opacity:1}
+#app .mtbl tr.mgrp:not(:first-child) td{border-top:10px solid var(--bg);background-clip:padding-box;border-radius:18px 18px 8px 8px/18px 18px 8px 8px}
+#app .stbl .tot td,#app #grid tfoot td{border-top:1px solid var(--mute);font-weight:600}
+#app :is(.mmonth tr.mk-due,.mmonth tr.mk-part,.xtbl tr.mk-due) td:nth-child(7),#app .utbl td.neg,#app .actbl.hot td.n:last-child,#app .actbl.hot td:nth-last-child(2).n,#app .dtbl .od,#app .lgt .neg{font-weight:600}
+#app .lgt tr.lgnow td{background:var(--tintbg)}
+#app .mtbl tr.sel td{background:var(--tintbg)}
+#app .mst,#app .tag,dialog .tag,dialog .mst{border:0;border-radius:99px;font-size:12px;font-weight:500;padding:2px 9px;background:var(--fill);color:var(--ink)}
+#app .mst.none{background:none;padding:2px 0;color:var(--mute)}
+#app :is(.mst.full,.tag.active),dialog .tag.active{background:var(--emd);color:var(--emi)}
+#app :is(.mst.part,.tag.vacant),dialog .tag.vacant{background:var(--warn);color:var(--warnink)}
+#app .mst.due{background:var(--pink);color:var(--pinkink)}
+#app .tag:is(.out,.sold,.hid){background:var(--fill);color:var(--mute)}
+#app .tag.Rich{background:var(--tintbg);color:var(--tinttx)}#app .tag.Rob{background:var(--warn);color:var(--warnink)}#app .tag.Ken{background:var(--emd);color:var(--emi)}
+#app .dtbl .ck i{border:1.5px solid var(--mute);border-radius:50%}
+#app .dtbl tr.done .ck i{background:var(--tint);border-color:var(--tint)}#app .dtbl tr.done .ck i::after{left:6.5px;top:2.5px;width:5px;height:10px;border-color:#fff;border-width:0 2px 2px 0}
+#app .stbl .btn{background:var(--fill);border-radius:7px}
+.sel,.row.sel{outline:0!important}
+#app .plr.sel{background:var(--tintbg)}
+.empty{color:var(--mute)}
+/* year grid */
+#app #grid .t{border-right:1px solid var(--line)}#app #grid .t b{font-weight:600}
+#app #grid .g th{background:var(--soft);color:var(--ink);font-weight:600;font-size:13px}
+#app #grid td.c button{border-radius:7px;font-variant-numeric:tabular-nums}
+#app #grid td.c{padding:1.5px}
+#app #grid td.full button{background:var(--emd);color:var(--emi)}#app #grid td.full em{color:inherit;opacity:.85}
+#app #grid td.part button{background:var(--warn);color:var(--warnink)}
+#app #grid td.due button{box-shadow:none}
+#app #grid td.due button:empty::after{content:"Due";font-size:13px}
+#app #grid td.cur{border-left:0;border-right:0;background:var(--soft)}
+#app #grid .tot{font-weight:600}
+#app #grid td.c button.sel{box-shadow:0 0 0 2.5px var(--tint)}
+@media(hover:hover){#app #grid td.c button:hover{filter:brightness(.96)}#app #grid td.c:not(.full):not(.part) button:hover{background:var(--fill)}}
+.key{font-size:13px}.key i{border-radius:4px}
+
+/* ---- cards, charts, P&L ---- */
+#app :is(.chc,.card){border:0;border-radius:14px;background:var(--soft)}
+#app .chc h2,.plh{font-size:17px;font-weight:600}
+#app .chc .stbl thead th{background:var(--soft)}
+#app :is(.hb,.chc) b,#app .chc .tot,.plr b,.plr .nt{font-weight:600}
+#app .hb>*:hover,#app .hb>.on{background:var(--fill)}
+#app .hb s i.op{background:var(--tint)}#app .hb s i.py{background:#98989d}
+.pls tr.hd td,.pls tr.tt td{font-weight:600}.pls tr.hd td{border-bottom:1px solid var(--line)}.pls tr.tt td{border-top:1px solid var(--mute)}
+#app .plbar .btn,#app .plbar select{min-height:34px;font-size:14px}
+.pl{border:0;border-radius:12px;background:var(--card)}
+.plt small{font-weight:500}.plt b{font-weight:600}
+.lgtitle{font-size:20px;letter-spacing:-.015em}.lgtitle span{font-weight:400;font-size:13px}
+
+/* ---- calendar ---- */
+#app .cal{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+#app .calh{background:none;color:var(--ink);padding:12px 14px;gap:6px}
+#app .calh b{font-size:20px;font-weight:700;letter-spacing:-.018em;order:-1;margin:0 10px 0 0}
+#app .calh :is(.nb,.tb,.ab){border:0;border-radius:8px;background:var(--fill);color:var(--ink);font-weight:500}
+#app .calh .nb{font-size:19px;line-height:1}
+#app .calh .ab{background:var(--tint);color:#fff}#app .calh .ab.rm{background:var(--tintbg);color:var(--tinttx)}
+#app :is(.calg .dow,.cwh span,.cagd h4){text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}
+#app .calg .dow{border-top:1px solid var(--line)}
+#app .cagd h4{font-size:13px;font-weight:600;color:var(--ink)}
+#app .calg .cd .dn{font-weight:500;width:24px;height:24px;line-height:24px;font-size:13px}
+#app .calg .cd.today .dn,#app .cwd.today .cwh b{background:#e8281b;color:#fff;font-weight:600}
+#app :is(.calg .cd.sel,.cwd.sel){box-shadow:none;background:var(--tintbg)}
+#app .calg .ce{border:0;border-radius:5px;padding:0 5px;background:var(--tintbg);color:var(--tinttx);font-weight:500}
+#app .calg .ce.rm{background:var(--warn);color:var(--warnink)}
+#app .calg .ce.td{background:var(--fill);color:var(--ink)}
+#app .calg .ce.more{background:none;color:var(--mute)}
+#app .cai{border-radius:8px;padding:7px 6px}#app .cai .tm{font-weight:500}#app .cai b{font-weight:600}
+#app .cai .k{border-radius:99px;font-weight:500;padding:1px 8px;background:var(--tintbg);color:var(--tinttx)}#app .cai .k.rm{background:var(--warn);color:var(--warnink)}#app .cai .k.td{background:var(--fill);color:var(--ink)}
+#app .clist h4.tdy button{color:var(--burg)}
+
+/* ---- sticky notes: headings only, the notes themselves stay ---- */
+#app .pinh{background:none;color:var(--ink);text-transform:none;letter-spacing:-.01em;font-size:17px;font-weight:600;padding:0 6px}#app .pinh em{font-weight:400;font-size:14px;color:var(--mute);opacity:1}
+
+/* ---- map ---- */
+#app .mapbox{border:0;border-radius:14px}
+#app #mapinfo{border:0;border-radius:14px;background:var(--soft);padding:12px 14px 14px}
+#app #mapinfo .stbl thead th{background:none}#app #mapinfo .mtbl tbody tr[tabindex]:hover td{background:var(--fill)}
+#app .maphd h3,.mapt{font-weight:600}
+#app .maplb{border:0;border-radius:8px;background:rgba(255,255,255,.94);color:#1d1d1f;padding:3px 8px;box-shadow:0 1px 4px rgba(0,0,0,.28)}#app .maplb b{font-weight:600}
+#app .maplb.un{background:rgba(235,235,240,.9);color:#515156}#app .maplb.vac{background:#fff1dc;color:#9a4a00}
+#app .maplb.on{background:#0071e3;color:#fff}
+.mappic polygon.hit{stroke:#ffd60a}.mappic polygon.on{fill:rgba(0,122,255,.34);stroke:#fff;stroke-width:3}
+#app .mapz{gap:0;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.28)}
+#app .mapz button{border:0;border-radius:0;background:rgba(255,255,255,.94);color:#1d1d1f}#app .mapz button+button{border-left:1px solid rgba(0,0,0,.1)}
+.mapck{border-left:0;border-radius:10px;background:var(--warn);color:var(--ink)}
+.mapu summary{list-style-position:outside}
+
+/* ---- message bar ---- */
+#toast{background:rgba(44,44,46,.94);color:#fff;border-radius:99px;padding:8px 10px 8px 18px;font-size:15px;box-shadow:0 8px 28px rgba(0,0,0,.24)}
+#toast button{background:rgba(255,255,255,.16);color:#fff;border-radius:99px;font-weight:600;min-height:34px}
+#tundo[hidden]{display:none}#toast:has(#tundo[hidden]){padding-right:18px}
+
+/* ---- panels and sheets ---- */
+dialog{border:0;border-radius:18px;background:var(--group);box-shadow:0 24px 70px rgba(0,0,0,.32)}
+dialog::backdrop{background:rgba(0,0,0,.36)}
+dialog header{background:var(--group);color:var(--ink);border-bottom:1px solid var(--line);z-index:3}
+dialog header h3{font-weight:700;letter-spacing:-.018em}dialog header p{color:var(--mute);font-size:14px}
+dialog header .asv{font-weight:400;color:var(--mute);font-size:13px}dialog header .asv.bad{background:var(--pink);color:var(--pinkink);border-radius:99px;font-weight:600}
+dialog :is(.plist,.log,.lhist){border:0;border-radius:10px;background:var(--card)}
+dialog :is(.plist,.log) .x{color:var(--mute);border-radius:50%}
+dialog .plist .sumrow,dialog .log li span{font-weight:500}
+dialog .plist .sumrow{background:none;font-weight:600}
+dialog .plist b,dialog .log b,dialog .stbl .tot td{font-weight:600}
+dialog .stbl thead th,.lhist .stbl th{font-size:12px;font-weight:500;color:var(--mute);background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+dialog .stbl .tot td{border-top:1px solid var(--mute)}
+.lprev{border:0;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.lplist h4{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}
+#lpd .acts{background:var(--group);padding-bottom:10px}
+#lvb{background:var(--fill)}#lvb :is(img,.lvdoc){box-shadow:0 1px 8px rgba(0,0,0,.18)}#lvd .lvbar .btn.on{background:var(--tint);color:#fff}
+.lsum{color:var(--mute);font-weight:500}
+/* "Generate a new lease" keeps Ken's slow left-to-right sweep while closed, now in blue */
+details.lgen>summary,dialog.side details.lgen>summary{border:0;border-radius:10px;background-color:var(--tintbg);color:var(--tinttx);font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;min-height:44px}
+details.lgen:not([open])>summary{background-image:linear-gradient(90deg,transparent 35%,rgba(0,113,227,.2) 50%,transparent 65%)}
+details.lgen:not([open])>summary:hover{background-color:var(--tintbg)}
+details.lgen[open]>summary,dialog.side details.lgen[open]>summary{background:var(--tint);color:#fff}
+details.lgen>summary::before{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px 0 2px}details.lgen[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){details.lgen:not([open])>summary{background-image:none}}
+
+@media(min-width:1000px){
+  body.side #app .mxtbl :is(th,td){padding-right:6px}body.side #app .mxtbl td.mxw{min-width:120px}body.side #app .mxtbl td.lha .btn{margin-left:0}
+  dialog.side{border-radius:0;border-left:1px solid var(--line);background:var(--group);box-shadow:none}
+  dialog.side header{padding:13px 100px 11px 18px}
+  dialog.side header h3{font-size:19px}
+  dialog.side .sidex{top:13px;right:16px;height:30px;border:0;border-radius:99px;padding:0 14px;background:var(--tint);color:#fff;font-size:0;font-weight:600}
+  dialog.side .sidex::before{content:"Close";font-size:14px;letter-spacing:0}
+  dialog.side .sidex:hover{background:#0077ed;box-shadow:none}dialog.side .sidex:focus-visible{background:var(--tint);box-shadow:none}
+  dialog.side .body{padding:16px 18px 20px}
+  dialog.side .f label,dialog.side .f .dwho legend,dialog.side .ncl{font-size:12px;gap:4px}
+  dialog.side .f label.chk{font-size:14px;gap:9px}
+  dialog.side .f :is(input,select,textarea){border-radius:7px;min-height:32px;padding:5px 9px}
+  dialog.side .f select{background-position:right 9px center;background-size:10px 14px;padding-right:26px}
+  dialog.side .f input.money{padding-left:22px}
+  dialog.side .f input[type=file]{padding:6px 9px}
+  dialog.side .btn{border-radius:8px;min-height:32px;padding:0 14px}
+  dialog.side :is(.plist,.log,.lhist){border-radius:8px}
+  dialog.side .pl{border-radius:12px;padding:14px}
+  dialog.side .lprev{border-radius:4px}dialog.side .tag{border-radius:99px}
+  dialog.side :is(.plist,.log) .x{border-radius:50%}
+  dialog.side div.sec{border:0;border-radius:12px;padding:0 14px 14px;margin:0 0 14px;gap:10px 12px;background:var(--card)}
+  dialog.side div.sec h4,dialog.side div.sec>.f:has(>h4:only-child)>h4{margin:0!important;padding:12px 0 2px!important;border-left:0!important;background:none;color:var(--ink);font-size:14px;font-weight:600;text-transform:none;letter-spacing:-.005em}
+  dialog.side .ucols{gap:14px}
+  body[data-v=ledger] #ud.side .jmp:not(:empty){background:var(--group);border-bottom:1px solid var(--line);padding:9px 18px}
+  body[data-v=ledger] #ud.side .jmp button{border:0;border-radius:99px;background:var(--fill);font-weight:500;padding:7px 12px}
+  body[data-v=ledger] #ud.side .jmp button:hover{background:var(--fillh);color:var(--ink)}
+}
+@media(prefers-color-scheme:light){dialog.side div.sec :is(.plist,.log){background:var(--field)}}
+
+/* ---- desktop and tablet spacing ---- */
+@media(min-width:701px){
+  main.wrap>section>.shead{padding-top:18px}
+  .shead>.ptitle{flex:1 0 100%;margin:0 0 12px}
+  section[data-view=calendar]>.ptitle{margin:10px 0 12px}
+  #app .shead .bar{gap:10px}
+  #app .shead .bar .seg button{min-height:28px}
+  #app .chips{flex:0 1 auto}#app .chiprow{gap:10px;margin-bottom:12px}#app .chips button{min-height:28px;min-width:46px;padding:0 9px}#app .chiprow .ysel{margin-bottom:0}
+  section[data-view=month] .shead>.bar{margin-bottom:12px!important}
+  #app section:not([data-view=grid]):not([data-view=todo]) .stbl :is(th,td){padding-top:6px;padding-bottom:6px}
+  #app section .stbl thead th{padding-top:8px;padding-bottom:8px}
+}
+
+/* tabs along the top on tablets and small laptops */
+@media(min-width:701px){
+  nav.tabs{border-bottom:1px solid var(--line)}
+  nav.tabs a{font-weight:500;border-bottom-width:0;border-radius:8px;margin:0 0 6px;padding:7px 10px!important;font-size:14px}
+  nav.tabs a[aria-current]{background:var(--tint);color:#fff}
+  nav.tabs .tgh{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;padding-bottom:4px}
+  nav.tabs .tgh:hover,nav.tabs .tg.on .tgh{color:var(--ink)}
+}
+nav.tabs .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:none}
+nav.tabs .tabinfo{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;color:var(--mute);font:500 14px/1.2 inherit;font-family:inherit;font-style:normal}
+nav.tabs .tabinfo .ic{display:block;width:20px;height:20px}nav.tabs .tabinfo span{display:none}
+nav.tabs .tabinfo:hover{border:0}
+nav.tabs .tabinfo.warn{background:var(--burg);color:var(--bg)}
+@media(min-width:701px) and (max-width:1299px){nav.tabs .tabinfo{width:32px;height:32px;border-radius:8px}}
+
+/* sidebar on wide screens */
+@media(min-width:1300px){
+  :root{--sw:216px}
+  /* the page keeps the header's width and left edge, so on big screens it still lines up under the logo */
+  main.wrap{max-width:none;margin:0 max(0px,calc((100vw - 1680px)/2)) 0 max(var(--sw),calc((100vw - 1680px)/2));padding:0 24px}
+  body[data-v=grid] main.wrap,body[data-v=map] main.wrap{margin:0 0 0 var(--sw);padding:0 28px}
+  body.side main.wrap,body.side[data-v] main.wrap{margin:0 var(--pw) 0 var(--sw);padding:0 24px}
+  nav.tabs,body.side nav.tabs{position:fixed;left:0;top:var(--toph,0px);bottom:0;width:var(--sw);display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:10px 10px 12px;overflow:hidden auto;background:var(--soft);border:0;border-right:1px solid var(--line)}
+  nav.tabs .tg,nav.tabs .tg+.tg{display:block;border:0;margin:0 0 12px;padding:0}
+  nav.tabs .tgh,body.side nav.tabs .tgh{display:block;width:100%;padding:4px 8px;font-size:12px;font-weight:600;color:var(--mute)}
+  nav.tabs .tg.on .tgh{color:var(--mute)}
+  nav.tabs .tgl{flex-direction:column;gap:1px}
+  nav.tabs a,body.side nav.tabs a{display:flex;align-items:center;gap:9px;margin:0;padding:0 8px!important;min-height:32px;border-radius:8px;font-size:14px;font-weight:400;color:var(--ink)}
+  nav.tabs a .ic,nav.tabs .tabinfo .ic{display:block;width:19px;height:19px;color:var(--tinttx)}
+  nav.tabs a[aria-current],body.side nav.tabs a[aria-current]{background:var(--tint);color:#fff;font-weight:500}nav.tabs a[aria-current] .ic{color:#fff}
+  nav.tabs .tabinfo{margin:auto 0 0;align-self:stretch;width:auto;height:34px;padding:0 8px;border-radius:8px;justify-content:flex-start;color:var(--ink);font-weight:400}
+  nav.tabs .tabinfo span{display:block}
+  nav.tabs .tabinfo.warn{color:var(--bg)}nav.tabs .tabinfo.warn .ic{color:inherit}
+}
+@media(min-width:1300px) and (hover:hover){nav.tabs a:not([aria-current]):hover,nav.tabs .tabinfo:not(.warn):hover{background:var(--fill)}}
+/* the sidebar folds to icons while a panel is open, unless there is plenty of room */
+@media(min-width:1300px) and (max-width:1899px){
+  body.side{--sw:60px}
+  body.side nav.tabs{padding-left:9px;padding-right:9px;scrollbar-width:none}
+  body.side nav.tabs .tg{margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+  body.side nav.tabs .tgh{display:none}
+  body.side nav.tabs a{justify-content:center;font-size:0;gap:0}body.side nav.tabs :is(.lg,.tabinfo span){display:none}
+  body.side nav.tabs .tabinfo{justify-content:center}
+}
+
+/* pop-up panels (no white section cards there) use white fields */
+@media(max-width:999px){.f :is(input,select,textarea),.f input.money{background-color:var(--card)}}
+@media(min-width:701px) and (max-width:1199px){#app #grid td.c{padding:1px}#app #grid td.c button{padding:5px 2px}#app #grid td.c button em{font-size:12px}}
+
+/* ---- phone ---- */
+@media(max-width:700px){
+  main.wrap{padding:0 16px}
+  .ptitle{font-size:32px;padding:12px 0 12px}
+  main.wrap>section{padding-top:0}
+  #app .calg .ce{background:var(--tint)!important;border-radius:50%;padding:0}#app .calg .ce.rm{background:var(--brass)!important}#app .calg .ce.td{background:#98989d!important}
+  #gscroll{max-height:calc(100vh - var(--stick) - var(--sh,0px) - 146px - var(--sb));max-height:calc(100dvh - var(--stick) - var(--sh,0px) - 146px - var(--sb))}
+  main{padding-bottom:calc(136px + var(--sb))}
+  .btn{min-height:44px;border-radius:12px;padding:0 16px}
+  #app :is(.bar,.plbar) :is(input[type=search],select),#app #lgu,#app .ysel{min-height:40px;border-radius:10px}
+  #app .bar input[type=search]{padding-left:34px}
+  #app .bar .btn{min-height:40px;border-radius:10px}
+  .seg{border-radius:10px}.seg button{min-height:36px;border-radius:8px}
+  #app .chips{margin-bottom:10px;border-radius:10px}#app .chips button{min-height:36px;min-width:50px;padding:0 10px;font-size:15px}
+  #app .acnav button{min-height:36px;font-size:15px}
+  #app .sum{gap:8px}#app .sum>div{padding:9px 12px 10px}#app .sum strong{font-size:20px}
+  #app .stbl:not(.lgt) :is(th,td){padding-top:9px;padding-bottom:9px}
+  #app .mtbl tr.mgrp td{padding:7px 10px}
+  .mxall .mxtbl tr:not(.mgrp){box-shadow:none}
+  .f :is(input,select,textarea){border-radius:12px}
+  dialog .f h4{font-size:17px;letter-spacing:-.01em}
+  dialog header{padding:18px 20px 12px}
+  dialog[open]{animation:sheet .32s cubic-bezier(.2,.8,.2,1)}
+  dialog .quick{min-height:50px}
+
+  /* tab bar: the four groups, with the open group's tabs in a strip above */
+  nav.tabs{left:10px;right:10px;bottom:calc(8px + var(--sb)*.6);padding:6px;border:0;border-radius:26px;background:var(--card);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 6px 28px rgba(0,0,0,.16),0 0 0 .5px var(--hair);grid-template-columns:repeat(5,minmax(0,1fr))}
+  nav.tabs .tgl{gap:2px;margin:0 0 5px;padding:3px;border:0;border-radius:20px;background:var(--fill)}
+  nav.tabs .tgl a{min-width:56px;padding:8px 10px;border-radius:17px;font-size:14px;font-weight:500;color:var(--ink)}
+  nav.tabs .tgl a[aria-current]{background:var(--thumb);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  nav.tabs .tgh,nav.tabs .tabinfo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto;height:auto;margin:0;padding:3px 0 2px;border:0;font-size:11px;font-weight:500;letter-spacing:0;line-height:1.2;color:var(--mute);min-height:44px}
+  nav.tabs .tabinfo{grid-row:2;grid-column:5;align-self:stretch;border-radius:16px}nav.tabs .tabinfo span{display:block}
+  nav.tabs .tgh .ic,nav.tabs .tabinfo .ic{display:block;width:24px;height:24px}
+  nav.tabs .tg.on .tgh{color:var(--tinttx)}
+  #toast{bottom:calc(136px + var(--sb))}
+}
+@keyframes sheet{from{transform:translateY(40%);opacity:.4}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none!important}.btn,.seg button,#app .chk input{transition:none!important}}
+/* phone turned sideways */
+@media(min-width:701px) and (max-height:500px) and (orientation:landscape){.ptitle{display:none}main.wrap>section>.shead{padding-top:6px}}
+</style>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -807,7 +1143,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 </section>
 
 <main class="wrap" id="app" hidden>
-  <nav class="tabs"><div class="tg" data-g="plan"><button type="button" class="tgh" data-g="plan">Planning</button><div class="tgl"><a href="#actions" data-v="actions"><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#todo" data-v="todo">To-Do</a><a href="#calendar" data-v="calendar">Calendar</a></div></div><div class="tg" data-g="rent"><button type="button" class="tgh" data-g="rent">Rent</button><div class="tgl"><a href="#month" data-v="month">Month</a><a href="#ledger" data-v="ledger">Ledger</a><a href="#grid" data-v="grid">Year grid</a></div></div><div class="tg" data-g="prop"><button type="button" class="tgh" data-g="prop">Properties</button><div class="tgl"><a href="#tenants" data-v="tenants">Units</a><a href="#map" data-v="map">Map</a><a href="#leases" data-v="leases">Leases</a><a href="#taxes" data-v="taxes">Taxes</a><a href="#maint" data-v="maint"><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></div></div><div class="tg" data-g="biz"><button type="button" class="tgh" data-g="biz">Business</button><div class="tgl"><a href="#pl" data-v="pl">P&amp;L</a><a href="#charts" data-v="charts">Charts</a><a href="#history" data-v="history">History</a></div></div><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device">i</button></nav>
+  <nav class="tabs"><div class="tg" data-g="plan"><button type="button" class="tgh" data-g="plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5L5 8l3-3.2M3.5 16.5L5 18l3-3.2M12 6.5h8.5M12 16.5h8.5"/></svg>Planning</button><div class="tgl"><a href="#actions" data-v="actions" title="Action Items"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.3M12 16.2v.1"/></svg><span class="lg">Action Items</span><span class="sm">Actions</span></a><a href="#todo" data-v="todo" title="To-Do"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5L5 8l3-3.2M3.5 16.5L5 18l3-3.2M12 6.5h8.5M12 16.5h8.5"/></svg><span>To-Do</span></a><a href="#calendar" data-v="calendar" title="Calendar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></a></div></div><div class="tg" data-g="rent"><button type="button" class="tgh" data-g="rent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.4-1-1.4-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.3 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.6 0-2.7-.7-3.1-1.8M12 6.2v11.6"/></svg>Rent</button><div class="tgl"><a href="#month" data-v="month" title="Month"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.4-1-1.4-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.3 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.6 0-2.7-.7-3.1-1.8M12 6.2v11.6"/></svg><span>Month</span></a><a href="#ledger" data-v="ledger" title="Ledger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5.5A2.5 2.5 0 0 1 7.500 3H19v18H7a2 2 0 0 1 0-4h12M9.500 7.500h5.500"/></svg><span>Ledger</span></a><a href="#grid" data-v="grid" title="Year grid"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.500 9.300h17M3.500 14.700h17M9.200 4v16M14.800 4v16"/></svg><span>Year grid</span></a></div></div><div class="tg" data-g="prop"><button type="button" class="tgh" data-g="prop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 10h2.500a2 2 0 0 1 2 2v9M3 21h18M8.500 7.500h3M8.500 11.500h3M8.500 15.500h3"/></svg>Properties</button><div class="tgl"><a href="#tenants" data-v="tenants" title="Units"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 10h2.500a2 2 0 0 1 2 2v9M3 21h18M8.500 7.500h3M8.500 11.500h3M8.500 15.500h3"/></svg><span>Units</span></a><a href="#map" data-v="map" title="Map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/></svg><span>Map</span></a><a href="#leases" data-v="leases" title="Leases"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 16.500h5"/></svg><span>Leases</span></a><a href="#taxes" data-v="taxes" title="Taxes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9L12 4l8.500 5zM5.700 9v8M10 9v8M14 9v8M18.300 9v8M3.500 20h17"/></svg><span>Taxes</span></a><a href="#maint" data-v="maint" title="Maintenance"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span class="lg">Maintenance</span><span class="sm">Maint.</span></a></div></div><div class="tg" data-g="biz"><button type="button" class="tgh" data-g="biz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.500h16M6.500 17v-5M12 17V5M17.500 17V9" stroke-width="2.200"/></svg>Business</button><div class="tgl"><a href="#pl" data-v="pl" title="P&amp;L"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4v7M4 7.500h7M13 16.500h7M18.500 5.500l-13 13"/></svg><span>P&amp;L</span></a><a href="#charts" data-v="charts" title="Charts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.500h16M6.500 17v-5M12 17V5M17.500 17V9" stroke-width="2.200"/></svg><span>Charts</span></a><a href="#history" data-v="history" title="History"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100L3.500 8.400M3.500 4v4.400h4.400M12 7.500V12l3 2"/></svg><span>History</span></a></div></div><button type="button" id="infob" class="infob tabinfo" aria-label="This device: settings, backup and history" title="This device"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.800v2.700M12 18.500v2.700M21.200 12h-2.700M5.500 12H2.800M18.500 5.500l-1.900 1.900M7.400 16.600l-1.900 1.900M18.500 18.500l-1.900-1.900M7.400 7.400L5.500 5.500"/></svg><span>Device</span></button></nav>
 
   <section data-view="actions">
     <div class="shead">
@@ -856,7 +1192,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
       <label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
       <button class="btn ghost" id="pr1">Print year</button><a class="btn ghost" id="gsheet" target="_blank" rel="noopener" hidden>Google Sheet</a>
     </div>
-    <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--pink)"></i>Paid less than rent</span><span><i style="box-shadow:inset 0 0 0 1px #d9a8a6"></i>Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
+    <div class="key"><span><i style="background:var(--emd)"></i>Paid</span><span><i style="background:var(--warn)"></i>Paid less than rent</span><span><b style="color:var(--burg);font-weight:500">Due</b> Not yet recorded</span><span>Tap any month to add or change a payment.</span></div>
     </div>
     <div class="scroll" id="gscroll"><table id="grid"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
   </section>
@@ -950,7 +1286,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
       <select class="ysel" aria-label="Year"></select><input type="search" id="q3" placeholder="Search tenant, address or parcel" aria-label="Search units">
       <label class="chk showhw" hidden><input type="checkbox" class="showh"> Show hidden units<em class="showhn"></em></label>
     </div>
-    <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="box-shadow:inset 0 0 0 2px var(--em)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
+    <div class="key"><span><i style="background:var(--pink)"></i>Overdue</span><span><i style="background:var(--warn)"></i>Due in the next 30 days</span><span><i style="background:var(--emd)"></i>Paid in this year, nothing due</span><span>Tap a unit to record a tax payment or set the next bill.</span></div>
     </div>
     <div id="txlist"></div>
   </section>
@@ -1229,7 +1565,7 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
 
 <script>
 {
-const BUILD='2026-12-28.1';
+const BUILD='2026-12-31.1';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
@@ -2636,8 +2972,13 @@ function makeMap(J,box,key){
       else{glide(fit());home=true}}};
 }
 /* ---------- views ---------- */
+/* the page title sits inside the frozen toolbar on desktop; on phones it scrolls away like an iPhone large title */
+const phoneQ=matchMedia('(max-width:700px)'),ptitle=Object.assign(document.createElement('h2'),{className:'ptitle'});
+function placeTitle(){const v=document.body.dataset.v,sec=$(`section[data-view="${v}"]`),a=$(`nav.tabs a[data-v="${v}"]`);if(!sec||!a)return;
+  ptitle.textContent=a.title;((!phoneQ.matches&&sec.querySelector('.shead'))||sec).prepend(ptitle)}
+phoneQ.addEventListener('change',()=>{placeTitle();setTopH()});
 function route(){const v=['actions','month','ledger','history','grid','tenants','leases','taxes','todo','calendar','maint','pl','charts','map'].includes(location.hash.slice(1))?location.hash.slice(1):'month';
-  document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');$$('nav.tabs .tg').forEach(t=>t.classList.toggle('on',!!ca&&t.contains(ca)));if(ca){const tg=ca.closest('.tg');try{const m=JSON.parse(localStorage.getItem('pw-tg')||'{}');m[tg.dataset.g]=v;localStorage.setItem('pw-tg',JSON.stringify(m))}catch(e){}ca.scrollIntoView({block:'nearest',inline:'center'})}if(v==='map')showMap()}
+  document.body.dataset.v=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);placeTitle();setTimeout(setTopH,0);$$('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));const ca=$('nav.tabs a[aria-current]');$$('nav.tabs .tg').forEach(t=>t.classList.toggle('on',!!ca&&t.contains(ca)));if(ca){const tg=ca.closest('.tg');try{const m=JSON.parse(localStorage.getItem('pw-tg')||'{}');m[tg.dataset.g]=v;localStorage.setItem('pw-tg',JSON.stringify(m))}catch(e){}ca.scrollIntoView({block:'nearest',inline:'center'})}if(v==='map')showMap()}
 $$('nav.tabs .tgh').forEach(b=>b.onclick=()=>{let m={};try{m=JSON.parse(localStorage.getItem('pw-tg')||'{}')}catch(e){}const tg=b.closest('.tg'),v=m[b.dataset.g];const a=(v&&tg.querySelector(`a[data-v="${v}"]`))||tg.querySelector('a');if(a)location.hash=a.getAttribute('href')});
 addEventListener('hashchange',()=>{$$('dialog[open]').forEach(d=>d.close());route();scrollTo(0,0)});
 
@@ -2845,7 +3186,7 @@ function renderCharts(){
   {const em=C.mon,T=em.reduce((a,e)=>({tx:a.tx+e.tx,mx:a.mx+e.mx,op:a.op+e.op}),{tx:0,mx:0,op:0}),mx=Math.max(1,...em.map(e=>e.mx+e.tx+e.op));
    h+=CH.exp=card('Expenses by month, '+Y,'Every expense: property taxes, maintenance and repairs, and all other costs entered on the P&amp;L tab.',
     T.tx+T.mx+T.op?`<div class="hb np">${MON.map((m,i)=>{const e=em[i],t=e.mx+e.tx+e.op;return row(m,`${e.tx?`<i class="tx" style="width:${wP(e.tx,mx)}"></i>`:''}${e.mx?`<i class="mx" style="width:${wP(e.mx,mx)}"></i>`:''}${e.op?`<i class="op" style="width:${wP(e.op,mx)}"></i>`:''}`,t?money(t):'—',null,`${FULL[i]} ${Y}: taxes ${money(e.tx)}, maintenance and repairs ${money(e.mx)}, other expenses ${money(e.op)}`,t?'':'fut')}).join('')}</div>
-     <div class="tot"><span>Taxes ${money(T.tx)} · Repairs ${money(T.mx)} · Other ${money(T.op)}</span><span>${money(T.tx+T.mx+T.op)}</span></div>`:'<p class="empty">No expenses recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance and repairs')+K('color-mix(in srgb,var(--ink) 60%,transparent)','Other expenses'))}
+     <div class="tot"><span>Taxes ${money(T.tx)} · Repairs ${money(T.mx)} · Other ${money(T.op)}</span><span>${money(T.tx+T.mx+T.op)}</span></div>`:'<p class="empty">No expenses recorded for this year.</p>',K('var(--burg)','Taxes')+K('var(--brass)','Maintenance and repairs')+K('var(--tint,color-mix(in srgb,var(--ink) 60%,transparent))','Other expenses'))}
   /* 6. expenses by category */
   {const L=XG.flatMap(g=>g[1]).map(c=>({k:c[0],n:c[1],v:C.c[c[0]]})).filter(r=>r.v).sort((a,b)=>b.v-a.v),mx=Math.max(1,...L.map(r=>r.v));
    h+=CH.cat=card('Expenses by category, '+Y,'Where the money went, largest first, with each category\u2019s share of all expenses. Categories with nothing recorded are left out.',
