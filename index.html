@@ -798,12 +798,12 @@ section[data-view=map] .maptbl{margin:0}section[data-view=map] .maptbl thead th{
    Colors live in the tokens below; blue (--tint) means "you can click this", green/orange/red are paid/short/due.
    ============================================================ */
 :root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--em:#248a3d;--emd:#e4f5e8;--emi:#17692c;--pink:#ffebea;--pinkink:#c4160a;--line:#e3e3e8;--soft:#f5f5f7;--card:#fff;--brass:#ff9500;--burg:#d70015;--onem:#fff;
-  --tint:#0071e3;--tintbg:#e8f2fd;--tinttx:#0066cc;--warn:#fff1dc;--warnink:#9a4a00;--fill:#ececf0;--fillh:#e2e2e7;--thumb:#fff;--group:#f2f2f7;--field:#f5f5f7;--hair:rgba(0,0,0,.1);--glass:rgba(250,250,252,.82);--sw:0px;
+  --tint:#0071e3;--tintbg:#e8f2fd;--tinttx:#0066cc;--cost:#7a1c2c;--warn:#fff1dc;--warnink:#9a4a00;--fill:#ececf0;--fillh:#e2e2e7;--thumb:#fff;--group:#f2f2f7;--field:#f5f5f7;--hair:rgba(0,0,0,.1);--glass:rgba(250,250,252,.82);--sw:0px;
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%237c7c82' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");
   --glass-i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237c7c82' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.8'/%3E%3Cpath d='M10.4 10.4L14 14'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--em:#30b350;--emd:#1d3a25;--emi:#7ee296;--pink:#46201f;--pinkink:#ff9d95;--line:#38383b;--soft:#28282b;--card:#2c2c2e;--brass:#ff9f0a;--burg:#ff6b62;--onem:#06210d;
-  --tint:#0a7aef;--tintbg:#17324f;--tinttx:#5cb0ff;--warn:#45300f;--warnink:#ffbe5c;--fill:#3a3a3d;--fillh:#48484b;--thumb:#6a6a6f;--group:#1c1c1e;--field:#3a3a3d;--hair:rgba(255,255,255,.12);--glass:rgba(40,40,43,.82)}
+  --tint:#0a7aef;--tintbg:#17324f;--tinttx:#5cb0ff;--cost:#dcc08a;--warn:#45300f;--warnink:#ffbe5c;--fill:#3a3a3d;--fillh:#48484b;--thumb:#6a6a6f;--group:#1c1c1e;--field:#3a3a3d;--hair:rgba(255,255,255,.12);--glass:rgba(40,40,43,.82)}
 #printArea{--bg:#fbf8f0;--ink:#14213d;--mute:#6b6457;--em:#1f4d3a;--emd:#dde7da;--pink:#f2dcd9;--pinkink:#6e1c27;--line:#e2d9c6;--soft:#f3eee1;--card:#fffdf7;--brass:#b08d57;--burg:#8c2f39;--onem:#fbf8f0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Helvetica Neue",sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--tint);outline-offset:2px}
@@ -1099,23 +1099,25 @@ nav.tabs .thm{display:none}
 @media(min-width:701px) and (max-width:1199px){#app #grid td.c{padding:1px}#app #grid td.c button{padding:5px 2px}#app #grid td.c button em{font-size:12px}}
 
 /* ---- slight color accents (Ken 12/30): each tab has one accent, used softly on its tiles, location rows, unit numbers and sidebar icon.
-   Amounts keep their meaning on every tab: green came in, red is owed, orange is a cost or due soon. ---- */
+   Amounts keep their meaning on every tab: green came in, red is owed, maroon is a cost.
+   Ken 12/30: traditional colors (navy, maroon, brass, forest); no purple or pink on Taxes, no orange on Maintenance. ---- */
 :is(body,nav.tabs a):is([data-v=actions],[data-v=calendar]){--ac:206,28,36}
-:is(body,nav.tabs a):is([data-v=todo]){--ac:196,88,0}
+:is(body,nav.tabs a):is([data-v=todo]){--ac:122,88,28}
 :is(body,nav.tabs a):is([data-v=month],[data-v=map],[data-v=pl]){--ac:29,122,52}
 :is(body,nav.tabs a):is([data-v=ledger],[data-v=leases]){--ac:0,102,204}
 :is(body,nav.tabs a):is([data-v=grid]){--ac:0,116,128}
-:is(body,nav.tabs a):is([data-v=tenants],[data-v=charts]){--ac:88,80,200}
-:is(body,nav.tabs a):is([data-v=taxes]){--ac:143,58,184}
-:is(body,nav.tabs a):is([data-v=maint]){--ac:190,82,0}
+:is(body,nav.tabs a):is([data-v=tenants],[data-v=charts]){--ac:31,58,104}
+:is(body,nav.tabs a):is([data-v=taxes]){--ac:31,58,104}
+:is(body,nav.tabs a):is([data-v=maint]){--ac:122,28,44}
 :is(body,nav.tabs a):is([data-v=history]){--ac:105,95,85}
 :root[data-theme=dark] :is(body,nav.tabs a):is([data-v=actions],[data-v=calendar]){--ac:255,115,107}
-:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=todo],[data-v=maint]){--ac:255,170,70}
+:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=todo]){--ac:220,192,138}
+:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=maint]){--ac:220,192,138}
 :root[data-theme=dark] :is(body,nav.tabs a):is([data-v=month],[data-v=map],[data-v=pl]){--ac:94,214,122}
 :root[data-theme=dark] :is(body,nav.tabs a):is([data-v=ledger],[data-v=leases]){--ac:92,176,255}
 :root[data-theme=dark] :is(body,nav.tabs a):is([data-v=grid]){--ac:90,205,215}
-:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=tenants],[data-v=charts]){--ac:160,155,255}
-:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=taxes]){--ac:214,150,255}
+:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=tenants],[data-v=charts]){--ac:150,184,236}
+:root[data-theme=dark] :is(body,nav.tabs a):is([data-v=taxes]){--ac:150,184,236}
 :root[data-theme=dark] :is(body,nav.tabs a):is([data-v=history]){--ac:190,180,170}
 #app .sum>div,#app .sum>div+div{background:rgba(var(--at,var(--ac)),.08)}
 #app .sum strong{color:rgb(var(--ac))}
@@ -1126,13 +1128,18 @@ nav.tabs .thm{display:none}
 #app #grid .g th:first-child{background:linear-gradient(rgba(var(--at,var(--ac)),.1),rgba(var(--at,var(--ac)),.1)) var(--bg)}
 #app .mtbl:not(.dtbl) tbody tr[tabindex]:not(.dim) td:first-child{color:rgb(var(--ac))}
 #app .chc h2,#app .plh,#app .lgtitle,#app .pinh,#app .maphd h3{color:rgb(var(--ac))}
-#app #plexp h2{color:var(--warnink)}
+#app #plexp h2{color:var(--cost)}
+/* Taxes: overdue is solid maroon instead of pink, due soon is navy */
+:root:not([data-theme=dark]) body[data-v=taxes] [data-view=taxes]{--pink:#7a1c2c;--pinkink:#fff;--burg:#7a1c2c}
+:root[data-theme=dark] body[data-v=taxes] [data-view=taxes]{--pink:#7d2433;--pinkink:#fff}
+body[data-v=taxes] [data-view=taxes]{--cost:rgb(var(--ac))}
+:root:not([data-theme=dark]) #app [data-view=taxes] .sum .b{background:var(--soft)}
 #app #acsum>div:nth-child(3){background:rgba(255,149,0,.09)}#app #acsum>div:nth-child(3) strong{color:var(--warnink)}
 #app .stbl [data-mxv],#app .stbl [data-lpv]{background:var(--tintbg);color:var(--tinttx)}
-body:is([data-v=maint],[data-v=todo]){--at:255,149,0}
+body:is([data-v=maint],[data-v=todo]){--at:190,150,80}
 #app #grid tbody td.tot{color:rgb(var(--ac))}
-.vin{color:var(--emi);font-weight:500}.vout{color:var(--warnink);font-weight:500}.vdue{color:var(--burg);font-weight:500}
-#app .actbl.warm td.n:last-child{color:var(--warnink);font-weight:600}
+.vin{color:var(--emi);font-weight:500}.vout{color:var(--cost);font-weight:500}.vdue{color:var(--burg);font-weight:500}
+#app .actbl.warm td.n:last-child{color:var(--cost);font-weight:600}
 #app .plr .nt:not(.neg){color:var(--emi)}
 .plt .pos b{color:var(--emi)}
 @media(min-width:1300px){nav.tabs a:not([aria-current]) .ic{color:rgb(var(--ac))}}
@@ -1620,7 +1627,7 @@ body:is([data-v=maint],[data-v=todo]){--at:255,149,0}
 
 <script>
 {
-const BUILD='2026-12-31.2';
+const BUILD='2026-12-31.3';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FILE='data.json';
